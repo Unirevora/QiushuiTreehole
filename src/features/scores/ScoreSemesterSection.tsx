@@ -7,10 +7,12 @@ import { ScoreCourseRow } from './ScoreCourseRow';
 export const ScoreSemesterSection = memo(function ScoreSemesterSection({
     semester,
     collapsed,
+    hideScores,
     onToggle,
 }: {
     semester: ScoreSemester;
     collapsed: boolean;
+    hideScores: boolean;
     onToggle: (key: string) => void;
 }) {
     const listId = useId();
@@ -21,7 +23,11 @@ export const ScoreSemesterSection = memo(function ScoreSemesterSection({
                 <h3>{semester.title}</h3>
                 <div className="score-semester-stats">
                     {semester.credits && <span>{semester.credits} 学分</span>}
-                    {semester.gpa && <span className="score-semester-gpa">GPA {semester.gpa}</span>}
+                    {semester.gpa && (
+                        <span className="score-semester-gpa" data-hidden={hideScores ? '' : undefined}>
+                            GPA {semester.gpa}
+                        </span>
+                    )}
                     <button
                         type="button"
                         className="score-semester-toggle"
@@ -37,7 +43,7 @@ export const ScoreSemesterSection = memo(function ScoreSemesterSection({
             <div className="score-semester-body" data-collapsed={collapsed ? '' : undefined}>
                 <ul className="score-course-list" id={listId}>
                     {semester.courses.map((course) => (
-                        <ScoreCourseRow key={course.id} course={course} />
+                        <ScoreCourseRow key={course.id} course={course} hideScores={hideScores} />
                     ))}
                 </ul>
             </div>

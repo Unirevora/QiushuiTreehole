@@ -49,6 +49,8 @@ export interface ScoreCourse {
     gradePointValue: number | null;
     /** 不及格成绩单独着色，不能因绩点为空而与通过、缓考混淆。 */
     failing: boolean;
+    /** 有实际成绩（百分制或等级制），隐藏成绩时需要遮盖；通过、未通过等状态保持可见。 */
+    graded: boolean;
     /** 官方总学分口径：通过、免修或有绩点的课程才计入学分。 */
     countsForCredits: boolean;
     year: number;
@@ -119,9 +121,12 @@ const TEACHER_PATTERN = /^[^-]+-([^$]+)\$([^$]*)\$([^$]*)$/;
 
 const SEMESTER_LABELS = new Map<number, string>([
     [1, '秋季'],
-    [2, '夏季'],
+    [2, '春季'],
     [3, '暑假'],
 ]);
+
+/** 不计分的成绩代码：通过、未通过、免修、跨学期、缓考、退课。 */
+const UNGRADED_CODES = new Set(['P', 'NP', 'EX', 'IP', 'I', 'W']);
 
 function text(value: string | number | undefined) {
     return value === undefined || value === null ? '' : String(value).trim();
@@ -147,6 +152,7 @@ interface ParsedScore {
     text: string;
     gradePoint: number | null;
     failing: boolean;
+    graded: boolean;
     countsForCredits: boolean;
 }
 
@@ -165,6 +171,7 @@ function parseScore(raw: string | number | undefined): ParsedScore {
         text: SCORE_LABELS.get(code) ?? source,
         gradePoint,
         failing: code === 'NP' || code === 'F' || (isNumeric && numeric < 60),
+        graded: isNumeric || !UNGRADED_CODES.has(code),
         countsForCredits: code === 'P' || code === 'EX' || gradePoint !== null,
     };
 }
@@ -220,6 +227,7 @@ function toCourse(payload: RawScorePayload, raw: RawScoreCourse, index: number):
         gradePoint: formatGradePoint(score.gradePoint),
         gradePointValue: score.gradePoint,
         failing: score.failing,
+        graded: score.graded,
         countsForCredits: score.countsForCredits,
         year: numberOf(raw.xnd),
         semester: numberOf(raw.xq),

@@ -2,7 +2,14 @@ import { memo } from 'react';
 import { scoreTone, scoreToneStyle } from '../../lib/scoreColors';
 import type { ScoreCourse } from '../../lib/scores';
 
-export const ScoreCourseRow = memo(function ScoreCourseRow({ course }: { course: ScoreCourse }) {
+export const ScoreCourseRow = memo(function ScoreCourseRow({
+    course,
+    hideScores,
+}: {
+    course: ScoreCourse;
+    hideScores: boolean;
+}) {
+    const hidden = hideScores && course.graded;
     const tone = scoreTone(course.gradePointValue, course.failing);
     return (
         <li className="score-course" data-colored={tone ? '' : undefined} style={scoreToneStyle(tone)}>
@@ -19,9 +26,12 @@ export const ScoreCourseRow = memo(function ScoreCourseRow({ course }: { course:
                         .join(' · ')}
                 </span>
             </div>
-            <div className="score-course-result">
+            <div className="score-course-result" data-hidden={hidden ? '' : undefined}>
                 <strong>{course.score || '—'}</strong>
-                {course.gradePoint && <span>GPA {course.gradePoint}</span>}
+                <span className="score-course-mask" aria-hidden="true">
+                    •••
+                </span>
+                {course.gradePoint && <span className="score-course-gpa">GPA {course.gradePoint}</span>}
             </div>
         </li>
     );

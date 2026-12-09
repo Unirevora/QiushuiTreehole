@@ -11,6 +11,7 @@ export function ScoresDialog({ onClose }: { onClose: () => void }) {
     const { sheet, status, error, load, reset } = useScoreSheet();
     const dialogRef = useRef<HTMLDialogElement>(null);
     const [collapsedKeys, setCollapsedKeys] = useState<string[]>([]);
+    const [hideScores, setHideScores] = useState(false);
     const toggleSemester = useCallback((key: string) => {
         setCollapsedKeys((keys) =>
             keys.includes(key) ? keys.filter((item) => item !== key) : [...keys, key],
@@ -37,6 +38,18 @@ export function ScoresDialog({ onClose }: { onClose: () => void }) {
             onClose={onClose}
             footer={
                 <>
+                    <button
+                        type="button"
+                        className="scores-hide-toggle"
+                        role="switch"
+                        aria-checked={hideScores}
+                        onClick={() => setHideScores((value) => !value)}
+                    >
+                        <span className="scores-hide-track" aria-hidden="true">
+                            <span className="scores-hide-thumb" />
+                        </span>
+                        隐藏成绩
+                    </button>
                     <a
                         className="secondary-button"
                         href={officialScoreUrl()}
@@ -85,6 +98,7 @@ export function ScoresDialog({ onClose }: { onClose: () => void }) {
                         key={semester.key}
                         semester={semester}
                         collapsed={collapsedKeys.includes(semester.key)}
+                        hideScores={hideScores}
                         onToggle={toggleSemester}
                     />
                 ))}

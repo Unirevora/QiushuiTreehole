@@ -23,6 +23,12 @@ html.qiushui-treehole-active body.image-lightbox-open {
   overflow: hidden;
 }
 
+/* 模态弹窗打开时锁定页面滚动，避免滚轮带动背后的树洞。 */
+html.qiushui-treehole-active:has(dialog:modal),
+html.qiushui-treehole-active:has(dialog:modal) body {
+  overflow: hidden;
+}
+
 #root,
 #qiushui-treehole-root {
   min-height: 100vh;

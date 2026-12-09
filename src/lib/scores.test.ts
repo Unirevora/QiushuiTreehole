@@ -43,9 +43,9 @@ const undergraduate = {
 test('groups courses by semester, newest first', () => {
     const sheet = normalizeScoreSheet(undergraduate);
     expect(sheet.semesters.map((semester) => semester.title)).toEqual([
-        '2024年夏季',
+        '2024年春季',
         '2023年秋季',
-        '2023年夏季',
+        '2023年春季',
     ]);
     expect(sheet.semesters[1].courses[0].name).toBe('高等数学');
 });
@@ -58,6 +58,7 @@ test('keeps official wording for graded results and teacher fields', () => {
         sheet.semesters[2].courses[0],
     ];
     expect(english.score).toBe('通过');
+    expect(english.graded).toBe(false);
     expect(english.teacher).toBe('张三');
     expect(english.department).toBe('数学科学学院');
     expect(math.teacher).toBe('');
@@ -65,6 +66,7 @@ test('keeps official wording for graded results and teacher fields', () => {
     expect(sport.teacher).toBe('李四、王五');
     expect(sport.department).toBe('体育教研部');
     expect(math.gradePoint).toBe('3.88');
+    expect(math.graded).toBe(true);
     expect(math.credit).toBe('4');
 });
 
