@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## [1.1.1] - 2026-12-09
+
+- 修复 Safari 中搜索框失焦导致「最近搜索」提前收起的问题，恢复点击历史搜索词和清空历史的操作。
+- 「最近搜索」的每条记录新增删除按钮，可以单独移除指定记录，保留其余记录。
+- 感谢 [KristinaYuan](https://github.com/KristinaYuan) 的贡献（[#1](https://github.com/Unirevora/QiushuiTreehole/pull/1)）。
+
 ## [1.1.0] - 2026-12-08
 
 - 拆分顶栏、移动导航、侧栏工具及发帖草稿逻辑，统一网络鉴权和文本匹配，并复用单帖与图片请求。自定义背景改为存入 IndexedDB，兼容旧版背景设置。
