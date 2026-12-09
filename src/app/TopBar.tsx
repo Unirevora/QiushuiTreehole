@@ -25,6 +25,7 @@ export function TopBar({
     identitiesLoading,
     identitiesError,
     onNotice,
+    onOpenScores,
     searchRef,
     recentSearches,
     onSubmitSearch,
@@ -48,6 +49,7 @@ export function TopBar({
     identitiesLoading: boolean;
     identitiesError: string;
     onNotice: (message: string) => void;
+    onOpenScores: () => void;
     searchRef: RefObject<HTMLInputElement | null>;
     recentSearches: string[];
     onSubmitSearch: (event: FormEvent) => void;
@@ -97,6 +99,7 @@ export function TopBar({
                 identitiesLoading={identitiesLoading}
                 identitiesError={identitiesError}
                 onOpenChange={onAccountMenuOpenChange}
+                onOpenScores={onOpenScores}
             />
             <IconButton
                 label={mobileMenuOpen ? '关闭导航' : '打开导航'}

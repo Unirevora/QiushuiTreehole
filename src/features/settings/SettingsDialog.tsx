@@ -11,6 +11,7 @@ export function SettingsDialog({
     dismissible = true,
     role,
     descriptionId,
+    className,
     children,
     footer,
 }: {
@@ -22,6 +23,7 @@ export function SettingsDialog({
     dismissible?: boolean;
     role?: 'alertdialog';
     descriptionId?: string;
+    className?: string;
     children: ReactNode;
     footer?: ReactNode;
 }) {
@@ -38,7 +40,7 @@ export function SettingsDialog({
     return (
         <dialog
             ref={ref}
-            className="preferences-dialog"
+            className={className ? `preferences-dialog ${className}` : 'preferences-dialog'}
             role={role}
             aria-labelledby={titleId}
             aria-describedby={descriptionId}

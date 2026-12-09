@@ -1,4 +1,4 @@
-interface ApiEnvelope<T> {
+export interface ApiEnvelope<T> {
     success?: boolean;
     code?: number;
     message?: string;
@@ -80,6 +80,10 @@ async function fetchEnvelope<T>(channel: 'api' | 'chapi', path: string, init: Re
     }
 
     handleBusinessRedirect(result.code);
+    return result;
+}
+
+function unwrapEnvelope<T>(channel: 'api' | 'chapi', result: ApiEnvelope<T>) {
     if (result.success === false || (channel === 'chapi' && result.code && result.code !== 20000)) {
         throw new Error(result.message || '请求未成功');
     }
@@ -87,9 +91,14 @@ async function fetchEnvelope<T>(channel: 'api' | 'chapi', path: string, init: Re
 }
 
 export function request<T>(path: string, init: RequestInit = {}) {
-    return fetchEnvelope<T>('api', path, init);
+    return fetchEnvelope<T>('api', path, init).then((result) => unwrapEnvelope('api', result));
 }
 
 export function chapiRequest<T>(path: string, init: RequestInit = {}) {
-    return fetchEnvelope<T>('chapi', path, init);
+    return fetchEnvelope<T>('chapi', path, init).then((result) => unwrapEnvelope('chapi', result));
+}
+
+/** 返回完整信封，供需要自行判断业务码的接口使用（例如成绩查询的短信验证提示）。 */
+export function requestEnvelope<T>(path: string, init: RequestInit = {}) {
+    return fetchEnvelope<T>('api', path, init);
 }

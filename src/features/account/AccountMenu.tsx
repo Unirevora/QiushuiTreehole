@@ -1,4 +1,4 @@
-import { ExitRegular } from '@mingcute/react/core-regular';
+import { ExitRegular, SchoolRegular } from '@mingcute/react/core-regular';
 import { useEffect, useId, useRef, useState } from 'react';
 import { isDemo, logoutTreehole } from '../../api';
 import { PkuEmblem } from '../../components/PkuEmblem';
@@ -15,6 +15,7 @@ export function AccountMenu({
     identitiesLoading,
     identitiesError,
     onNotice,
+    onOpenScores,
 }: {
     mobile?: boolean;
     open: boolean;
@@ -24,6 +25,7 @@ export function AccountMenu({
     identitiesLoading: boolean;
     identitiesError: string;
     onNotice: (message: string) => void;
+    onOpenScores: () => void;
 }) {
     const root = useRef<HTMLDivElement>(null);
     const trigger = useRef<HTMLButtonElement>(null);
@@ -118,6 +120,17 @@ export function AccountMenu({
                     )}
                     {error && <small>{error}</small>}
                 </div>
+                <button
+                    type="button"
+                    className="account-scores"
+                    onClick={() => {
+                        onOpenChange(false);
+                        onOpenScores();
+                    }}
+                >
+                    <SchoolRegular size={16} />
+                    成绩查询
+                </button>
                 <button
                     type="button"
                     className="account-logout"

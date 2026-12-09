@@ -1,0 +1,209 @@
+/* 成绩查询面板：沿用设置弹窗的外壳，只补充课程行的排版。 */
+.scores-dialog {
+  width: min(560px, calc(100% - 32px));
+}
+
+.scores-dialog .settings-content {
+  display: grid;
+  align-content: start;
+  gap: var(--space-4);
+}
+
+.score-semester {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.score-semester > header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: var(--space-3);
+  padding: 2px 2px 8px;
+  border-bottom: 1px solid var(--sheet-divider);
+}
+
+.scores-dialog [data-colored] {
+  --score-ink: oklch(0.43 0.05 var(--score-hue));
+  --score-fill: oklch(0.945 0.02 var(--score-hue) / 0.78);
+  --score-fill-hover: oklch(0.92 0.027 var(--score-hue) / 0.9);
+}
+
+:root[data-treehole-theme='dark'] .scores-dialog [data-colored] {
+  --score-ink: oklch(0.8 0.045 var(--score-hue));
+  --score-fill: oklch(0.35 0.026 var(--score-hue) / 0.72);
+  --score-fill-hover: oklch(0.39 0.033 var(--score-hue) / 0.84);
+}
+
+.score-semester > header[data-colored] .score-semester-gpa {
+  color: var(--score-ink);
+}
+
+.score-semester h3 {
+  margin: 0;
+  color: var(--text);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.score-semester-stats {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.score-semester-gpa {
+  font-weight: 600;
+}
+
+.score-semester-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: transparent;
+  color: var(--text-tertiary);
+}
+
+.score-semester-toggle:hover {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+.score-semester-toggle svg {
+  transition: rotate 260ms var(--glass-ease);
+}
+
+.score-semester-toggle[aria-expanded='false'] svg {
+  rotate: -90deg;
+}
+
+.score-semester-body {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows 280ms var(--glass-ease);
+}
+
+.score-semester-body[data-collapsed] {
+  grid-template-rows: 0fr;
+}
+
+.score-semester-body > .score-course-list {
+  min-height: 0;
+  overflow: hidden;
+  transition: opacity 220ms ease;
+}
+
+.score-semester-body[data-collapsed] > .score-course-list {
+  opacity: 0;
+}
+
+.score-course-list {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.score-course {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-4);
+  padding: 9px 10px;
+  border-radius: var(--radius-sm);
+}
+
+.score-course:hover {
+  background: var(--surface-hover);
+}
+
+.score-course[data-colored] {
+  background: linear-gradient(270deg, var(--score-fill) 50%, transparent);
+}
+
+.score-course[data-colored]:hover {
+  background: linear-gradient(270deg, var(--score-fill-hover) 50%, transparent);
+}
+
+.score-course-result {
+  display: grid;
+  min-width: 58px;
+  gap: 2px;
+  justify-items: end;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-tertiary);
+  font-size: 11px;
+}
+
+.score-course-result strong {
+  color: var(--text);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.score-course:not([data-colored]) .score-course-result strong {
+  font-size: 14px;
+}
+
+.score-course[data-colored] .score-course-result strong,
+.score-course[data-colored] .score-course-result span {
+  color: var(--score-ink);
+}
+
+.score-course[data-colored] .score-course-result span {
+  opacity: 0.72;
+}
+
+.score-course-main {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+}
+
+.score-course-name {
+  color: var(--text);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.score-course-meta {
+  color: var(--text-secondary);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.scores-notice {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  padding: var(--space-6) var(--space-3);
+  color: var(--text-tertiary);
+  text-align: center;
+}
+
+.scores-notice strong {
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.scores-notice .preference-help {
+  max-width: 34ch;
+}
+
+.scores-footnote {
+  padding-top: 2px;
+}

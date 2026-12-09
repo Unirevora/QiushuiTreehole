@@ -26,6 +26,7 @@ import { AboutDialog } from '../features/settings/AboutDialog';
 import { BackgroundDialog, readBackgroundEffects } from '../features/settings/BackgroundDialog';
 import { BlockingWordsDialog } from '../features/settings/BlockingWordsDialog';
 import { ReportDialog } from '../features/settings/ReportDialog';
+import { ScoresDialog } from '../features/scores/ScoresDialog';
 import { ThemeColorDialog } from '../features/settings/ThemeColorDialog';
 import { loadCustomBackgroundUrl } from '../lib/backgroundStore';
 import { writePreference, readPreference } from '../lib/preferences';
@@ -123,6 +124,7 @@ export function AppView({ controller }: { controller: AppController }) {
     const bookmarkFallbackFocusRef = useRef<HTMLButtonElement>(null);
     const [backgroundEffects, setBackgroundEffects] = useState(readBackgroundEffects);
     const [aboutOpen, setAboutOpen] = useState(false);
+    const [scoresOpen, setScoresOpen] = useState(false);
     const [themeColorOpen, setThemeColorOpen] = useState(false);
     const [themeColor, setThemeColor] = useState(() => normalizeThemeColor(readPreference('theme-color')));
     const [reportTarget, setReportTarget] = useState<ReportTarget | null>(null);
@@ -271,6 +273,7 @@ export function AppView({ controller }: { controller: AppController }) {
                     identitiesLoading={identitiesLoading}
                     identitiesError={identitiesError}
                     onOpenChange={(open) => setAccountMenu(open ? 'desktop' : null)}
+                    onOpenScores={() => setScoresOpen(true)}
                 />
                 <nav aria-label="主导航">
                     <button type="button" className={mode === 'latest' ? 'active' : ''} onClick={goHome}>
@@ -332,6 +335,7 @@ export function AppView({ controller }: { controller: AppController }) {
                     identitiesLoading={identitiesLoading}
                     identitiesError={identitiesError}
                     onNotice={setToast}
+                    onOpenScores={() => setScoresOpen(true)}
                     searchRef={searchRef}
                     recentSearches={recentSearches}
                     onSubmitSearch={submitSearch}
@@ -615,6 +619,7 @@ export function AppView({ controller }: { controller: AppController }) {
                     document.body,
                 )}
             {aboutOpen && <AboutDialog onClose={() => setAboutOpen(false)} />}
+            {scoresOpen && <ScoresDialog onClose={() => setScoresOpen(false)} />}
             <BookmarkDeleteDialog
                 target={bookmarkDeleteTarget}
                 busy={bookmarkBusy}
