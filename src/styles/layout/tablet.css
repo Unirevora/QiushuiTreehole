@@ -3,6 +3,11 @@
 }
 
 @media (max-width: 1060px) {
+  .back-to-top {
+    /* The rail is gone here, so the button may only reach into the page margin. */
+    margin-right: clamp(-18px, calc((100% - var(--feed-width)) / 2 - 46px), var(--space-8));
+  }
+
   .desktop-account-menu .account-popover {
     width: 146px;
   }

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, renderHook } from '@testing-library/react';
+import { act, renderHook, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { PostingIdentity } from '../../types';
 import { useComposerDraft } from './useComposerDraft';
@@ -22,10 +22,14 @@ describe('useComposerDraft', () => {
         expect(second.result.current.identityTypes).toEqual([1, 2]);
     });
 
-    it('clears the stored draft after a reset', () => {
+    it('writes the draft after a short delay and clears it on reset', async () => {
         const { result } = renderHook(() => useComposerDraft(identities, { persist: true }));
         act(() => result.current.setText('草稿'));
-        expect(localStorage.getItem('qiushui-treehole-composer-draft')).toContain('草稿');
+        expect(localStorage.getItem('qiushui-treehole-composer-draft')).toBeNull();
+
+        await waitFor(() =>
+            expect(localStorage.getItem('qiushui-treehole-composer-draft')).toContain('草稿'),
+        );
 
         act(() => result.current.resetDraft());
         expect(result.current.text).toBe('');

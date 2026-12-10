@@ -11,6 +11,15 @@ export function AuthExpiredPrompt() {
         return () => window.removeEventListener(AUTH_EXPIRED_EVENT, show);
     }, []);
 
+    useEffect(() => {
+        if (!visible) return;
+        const onKeyDown = (event: KeyboardEvent) => {
+            if (event.key === 'Escape') setVisible(false);
+        };
+        document.addEventListener('keydown', onKeyDown);
+        return () => document.removeEventListener('keydown', onKeyDown);
+    }, [visible]);
+
     if (!visible) return null;
 
     return (

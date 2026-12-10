@@ -1,5 +1,12 @@
 @media (max-width: 760px) {
   .back-to-top {
     bottom: calc(72px + env(safe-area-inset-bottom));
+    margin-right: 0;
+  }
+
+  /* The toast shares the bottom-right corner on phones. */
+  .app-shell:has(.toast) .back-to-top {
+    opacity: 0;
+    pointer-events: none;
   }
 }

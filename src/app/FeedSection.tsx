@@ -9,7 +9,7 @@ import { redirectToTreeholeLogin } from '../api';
 import type { useTreeholeAccount } from '../features/account/useTreeholeAccount';
 import { FeedItems, type FeedItemsProps } from '../features/feed/FeedItems';
 import { EmptyState, LoadingRows } from '../features/feed/FeedStates';
-import type { PostActions } from '../features/feed/PostCard';
+import type { PostActions } from '../features/feed/postActions';
 import type { DiscussionCache } from '../lib/discussionCache';
 import type { ParsedQuery } from '../search';
 import type {
@@ -163,7 +163,7 @@ export const FeedSection = memo(function FeedSection({
                 </div>
             )}
 
-            <section className="feed" aria-live="polite">
+            <section className="feed">
                 {loading || (mode === 'mine' && identitiesLoading && !mineIdentity) ? (
                     <LoadingRows />
                 ) : mode === 'mine' && !mineIdentity ? (

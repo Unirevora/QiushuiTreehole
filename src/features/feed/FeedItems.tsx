@@ -2,7 +2,8 @@ import { memo, useCallback } from 'react';
 import type { DiscussionCache } from '../../lib/discussionCache';
 import type { BlockingWordMode, BookmarkGroup, CommentViewMode, Hole, PostingIdentity } from '../../types';
 import { CommentsPanel } from '../comments/CommentsPanel';
-import { PostCard, type PostActions, type PostCardProps } from './PostCard';
+import { PostCard, type PostCardProps } from './PostCard';
+import type { PostActions } from './postActions';
 
 type FeedRowProps = Omit<PostCardProps, 'actions' | 'onOpenComments' | 'collapsedLines'> & {
     actions: PostActions;

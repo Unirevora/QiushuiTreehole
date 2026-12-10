@@ -7,6 +7,7 @@
 @import './styles/layout/topbar.css';
 @import './styles/shared/controls.css';
 @import './styles/layout/back-to-top.css';
+@import './styles/layout/error-boundary.css';
 
 /* Feature and component styles. */
 @import './styles/composer/editor.css';

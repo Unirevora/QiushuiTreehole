@@ -1,0 +1,20 @@
+.app-error-boundary {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 100vh;
+  padding: 40px 20px;
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+.app-error-boundary strong {
+  color: var(--text);
+  font-size: 15px;
+}
+
+.app-error-boundary span {
+  font-size: 12px;
+}

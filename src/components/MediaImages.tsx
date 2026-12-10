@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
 import { fetchCommentImage, fetchHoleImage } from '../api';
 import { acquireMedia } from '../lib/mediaResource';
+import { useNearViewport } from '../lib/useNearViewport';
 import { ImageLightbox } from './ImageLightbox';
 
 function ZoomableImage({
@@ -47,10 +48,12 @@ function ZoomableImage({
     );
 }
 
-function useMediaSource(type: 'post' | 'thumbnail', id: number) {
+function useMediaSource(type: 'post' | 'thumbnail', id: number, anchorRef: RefObject<Element | null>) {
     const key = `${type}:${id}`;
+    const near = useNearViewport(anchorRef);
     const [source, setSource] = useState<{ key: string; url: string }>();
     useEffect(() => {
+        if (!near) return;
         const load = type === 'post' ? fetchHoleImage : fetchCommentImage;
         const lease = acquireMedia(key, (signal) => load(id, signal));
         let active = true;
@@ -61,17 +64,33 @@ function useMediaSource(type: 'post' | 'thumbnail', id: number) {
             active = false;
             lease.release();
         };
-    }, [type, id, key]);
+    }, [type, id, key, near]);
     return source?.key === key ? source.url : '';
 }
 
 export function PostImage({ pid }: { pid: number }) {
-    const url = useMediaSource('post', pid);
-    return url ? <ZoomableImage className="post-image" src={url} alt={`洞 ${pid} 的配图`} /> : null;
+    const anchorRef = useRef<HTMLSpanElement>(null);
+    const url = useMediaSource('post', pid, anchorRef);
+    return (
+        <>
+            <span className="media-anchor" ref={anchorRef} aria-hidden="true" />
+            {url && <ZoomableImage className="post-image" src={url} alt={`洞 ${pid} 的配图`} />}
+        </>
+    );
 }
 
-function MediaImage({ mediaId, className, alt }: { mediaId: number; className: string; alt: string }) {
-    const url = useMediaSource('thumbnail', mediaId);
+function MediaImage({
+    mediaId,
+    className,
+    alt,
+    anchorRef,
+}: {
+    mediaId: number;
+    className: string;
+    alt: string;
+    anchorRef: RefObject<Element | null>;
+}) {
+    const url = useMediaSource('thumbnail', mediaId, anchorRef);
     const loadOriginal = useCallback(
         (signal: AbortSignal) => fetchCommentImage(mediaId, signal, true),
         [mediaId],
@@ -82,19 +101,21 @@ function MediaImage({ mediaId, className, alt }: { mediaId: number; className: s
 }
 
 export function MediaImages({ mediaIds, variant }: { mediaIds?: string; variant: 'post' | 'comment' }) {
+    const anchorRef = useRef<HTMLDivElement>(null);
     const ids = String(mediaIds ?? '')
         .split(',')
         .map(Number)
         .filter((id) => Number.isSafeInteger(id) && id > 0);
     if (!ids.length) return null;
     return (
-        <div className={`${variant}-media-list`}>
+        <div className={`${variant}-media-list`} ref={anchorRef}>
             {ids.map((id, index) => (
                 <MediaImage
                     mediaId={id}
                     className={variant === 'post' ? 'post-image' : 'comment-image'}
                     alt={variant === 'post' ? `树洞配图 ${index + 1}` : `评论配图 ${index + 1}`}
                     key={id}
+                    anchorRef={anchorRef}
                 />
             ))}
         </div>

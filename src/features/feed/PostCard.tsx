@@ -1,6 +1,6 @@
 import { useMemo, type ComponentProps } from 'react';
-import type { AppController } from '../../app/useAppController';
 import { HoleRow } from './HoleRow';
+import type { PostActions } from './postActions';
 
 type WiredAction =
     | 'onOpenBookmarkMenu'
@@ -12,19 +12,6 @@ type WiredAction =
     | 'onTogglePraise'
     | 'onCopyPid'
     | 'onOpenReferencedHole';
-
-export type PostActions = Pick<
-    AppController,
-    | 'setBookmarkMenuPid'
-    | 'setCopyMenuPid'
-    | 'copyHole'
-    | 'toggleBookmarkDirect'
-    | 'toggleBookmarkFor'
-    | 'createBookmarkFor'
-    | 'togglePraiseFor'
-    | 'copyPid'
-    | 'openReferencedPid'
->;
 
 export type PostCardProps = Omit<ComponentProps<typeof HoleRow>, WiredAction> & {
     actions: PostActions;
