@@ -1,0 +1,38 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'qiushui-v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.2.20
+      - run: bun install --frozen-lockfile
+      - run: bun run build:userscript
+      - name: Validate artifact
+        run: |
+          version="${GITHUB_REF_NAME#qiushui-v}"
+          grep -q "^// @version ${version}$" dist/QiushuiTreehole.user.js
+          grep -q "正文和评论" dist/QiushuiTreehole.user.js
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="${GITHUB_REF_NAME#qiushui-v}"
+          notes="$(awk -v heading="## [${version}]" 'index($0, heading) == 1 { flag = 1; next } /^## \[/ { flag = 0 } flag' CHANGELOG.md)"
+          if [ -z "$notes" ]; then
+            echo "CHANGELOG.md 中没有 ${version} 的发布说明" >&2
+            exit 1
+          fi
+          gh release create "$GITHUB_REF_NAME" dist/QiushuiTreehole.user.js \
+            --title "秋水 v${version}" \
+            --notes "$notes"
