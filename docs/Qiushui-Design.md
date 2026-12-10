@@ -50,6 +50,7 @@
 
 - 桌面右栏是一整块玻璃面板，收藏夹、标签和偏好用细线分区。模块内容从上往下自然排布，内容过长时可在侧栏内滚动。两侧栏留有 28 px 的底部留白。桌面端（大于 1060 px）仅在右栏挂载一套侧栏工具，平板与手机端（1060 px 及以下）切换挂载至左栏，避免隐藏状态下重复渲染与监听。
 - 左侧主导航「最新、关注、悬赏、我的」使用 16 px 宋体。「我的」沿用信息流布局，标题显示当前昵称。点击校徽向下展开账户菜单，悬赏页标题右侧用叶子图标和数字显示当前余额。辅助栏选项的最小行高为 34 px。桌面标签详细列表跟随分组入口，鼠标在入口和浮层之间移动时保持展开，离开后短延时收起。键盘可通过焦点打开，并用 Esc 关闭。手机使用点按。
+- 手机端（760 px 及以下）左栏改为汉堡菜单抽屉，只保留收藏夹、标签、偏好和页脚；四个信息流入口由底栏承担，抽屉内不再重复。平板与桌面仍显示完整主导航。
 - 账户菜单的三项信息（当前北大账户、昵称、树叶数量）不带图标，字段值使用思源宋体，标签与值间距 2 px，项间距 12 px。菜单底部依次为「成绩查询」和「注销登录」，两者与上方信息用分隔线和 8 px 间距分开，宽度与内边距一致。
 - 偏好依次为屏蔽词、自定义背景、主题色和关于。四个窗口共用 440 px 桌面上限、21 px 宋体标题、14 px 正文和 12 px 说明文字。输入和选项沿用统一圆角、底色与焦点反馈；窄屏保留两侧外边距并在弹窗内滚动。
 
@@ -82,6 +83,7 @@
 - **网络层与文本匹配**：[网络传输](../src/api/transport.ts) 通过 `buildAuthHeaders` 与 `fetchEnvelope` 统一 `/api` 与 `/chapi` 的鉴权请求头、401 登录失效识别及非 JSON 响应兜底，[媒体接口](../src/api/media.ts) 复用同一套鉴权头并在压缩阶段保证及时释放 `ImageBitmap`。屏蔽词匹配（[blockingWords](../src/lib/blockingWords.ts)）与搜索解析（[search](../src/search.ts)）统一使用 `normalizeSearchText` 做 NFKC 与大小写折叠；[富文本组件](../src/components/RichText.tsx) 按规范化词条签名对高亮正则做定长缓存（上限 32 组）。
 - **缓存与持久化**：除评论首屏缓存（[discussionCache](../src/lib/discussionCache.ts)）与单帖缓存（[holeCache](../src/lib/holeCache.ts)）外，媒体下载池（[mediaResource](../src/lib/mediaResource.ts)）通过引用计数合并并发请求，并在消费者释放后保留最近 24 项空闲 Object URL 的 LRU 缓存；图片在容器接近视口（[useNearViewport](../src/lib/useNearViewport.ts)，提前 600 px）后才开始下载；自定义背景通过 [backgroundStore](../src/lib/backgroundStore.ts) 持久化为 `IndexedDB` 中的 `Blob`，减少对同源 `localStorage` 配额的占用。主发帖草稿通过 [draftStore](../src/lib/draftStore.ts) 写入 `qiushui-treehole-composer-draft`，只保存正文和发布身份，读取时丢弃非法值与已不存在的昵称，发布或清空后移除该键；输入停止 300 ms 后才写入，页面隐藏或组件卸载时补写一次。
 - **登录状态**：请求返回 401 时，[网络传输](../src/api/transport.ts) 抛出 `AuthError` 并派发 `qiushui-treehole:auth-expired` 事件，[登录失效提示](../src/app/AuthExpiredPrompt.tsx) 据此出现，提供「重新登录」和「稍后」。重新登录复用 [账户接口](../src/api/account.ts) 的 IAAA 跳转地址，不清除当前会话。
+- **小浮层**：操作提示（已收藏、发布成功等）与登录失效提示共用 [Notice](../src/components/Notice.tsx)，同一套毛玻璃材质、12 px 圆角和字号，固定在底部居中并按出现顺序堆叠；出现浮层时「回到顶部」按钮自动让位。手机端浮层位于底栏上方，操作按钮换行右对齐。
 
 ## CSS 模块
 

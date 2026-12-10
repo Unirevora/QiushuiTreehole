@@ -150,9 +150,9 @@ export function ExpandableRichText({
         setExpanded(false);
         const content = contentRef.current;
         if (!content) return;
-        // Read the line height once per text; the observer only compares heights afterwards.
-        const lineHeight = Number.parseFloat(getComputedStyle(content).lineHeight);
         return observeTextHeight(content, (height) => {
+            // The line height changes with the viewport, so it has to be read on every measurement.
+            const lineHeight = Number.parseFloat(getComputedStyle(content).lineHeight);
             content.parentElement?.style.setProperty('--full-text-height', `${height}px`);
             setOverflowing(Number.isFinite(lineHeight) && height > lineHeight * collapsedLines + 1);
         });

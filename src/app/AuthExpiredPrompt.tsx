@@ -1,5 +1,7 @@
+import { WarningRegular } from '@mingcute/react/core-regular';
 import { useEffect, useState } from 'react';
 import { AUTH_EXPIRED_EVENT, redirectToTreeholeLogin } from '../api';
+import { Notice } from '../components/Notice';
 
 /** Stays visible until dismissed, so an expired session always has a way back to login. */
 export function AuthExpiredPrompt() {
@@ -23,19 +25,27 @@ export function AuthExpiredPrompt() {
     if (!visible) return null;
 
     return (
-        <div className="auth-prompt" role="alert">
-            <div className="auth-prompt-text">
-                <strong>登录状态已失效</strong>
-                <span>重新登录后可以继续浏览和发布树洞。</span>
-            </div>
-            <div className="auth-prompt-actions">
-                <button type="button" className="secondary-button" onClick={() => setVisible(false)}>
-                    稍后
-                </button>
-                <button type="button" className="primary-button" onClick={() => redirectToTreeholeLogin()}>
-                    重新登录
-                </button>
-            </div>
-        </div>
+        <Notice
+            tone="warning"
+            role="alert"
+            icon={<WarningRegular size={18} />}
+            title="登录状态已失效"
+            actions={
+                <>
+                    <button type="button" className="secondary-button" onClick={() => setVisible(false)}>
+                        稍后
+                    </button>
+                    <button
+                        type="button"
+                        className="primary-button"
+                        onClick={() => redirectToTreeholeLogin()}
+                    >
+                        重新登录
+                    </button>
+                </>
+            }
+        >
+            重新登录后可以继续浏览和发布树洞。
+        </Notice>
     );
 }

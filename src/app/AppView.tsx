@@ -95,7 +95,8 @@ export function AppView({ controller }: { controller: AppController }) {
                 <button
                     type="button"
                     className="mobile-drawer-scrim"
-                    aria-label="关闭导航"
+                    aria-hidden="true"
+                    tabIndex={-1}
                     onClick={() => controller.setMobileMenuOpen(false)}
                 />
             )}

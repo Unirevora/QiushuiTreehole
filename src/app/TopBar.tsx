@@ -104,7 +104,7 @@ export const TopBar = memo(function TopBar({
                 onOpenScores={onOpenScores}
             />
             <IconButton
-                label={mobileMenuOpen ? '关闭导航' : '打开导航'}
+                label={mobileMenuOpen ? '关闭菜单' : '打开菜单'}
                 className="mobile-menu-button"
                 aria-expanded={mobileMenuOpen}
                 onClick={(event) => {

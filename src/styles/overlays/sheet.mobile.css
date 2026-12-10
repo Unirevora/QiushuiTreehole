@@ -49,11 +49,6 @@
     padding: 0;
   }
 
-  .toast {
-    right: 16px;
-    bottom: 72px;
-  }
-
   .settings-dialog {
     top: 0;
     bottom: 0;

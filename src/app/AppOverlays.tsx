@@ -2,6 +2,7 @@ import { CheckRegular } from '@mingcute/react/core-regular';
 import { memo, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import type { ReportTarget } from '../api';
+import { Notice } from '../components/Notice';
 import { BookmarkDeleteDialog } from '../features/bookmarks/BookmarkDialogs';
 import { CommentsPanel } from '../features/comments/CommentsPanel';
 import { DiscussionSheet } from '../features/comments/DiscussionSheet';
@@ -213,13 +214,10 @@ export const AppOverlays = memo(function AppOverlays({
                 fallbackFocusRef={bookmarkFallbackFocusRef}
                 onConfirm={onConfirmBookmarkDelete}
             />
-            <AuthExpiredPrompt />
-            {toast && (
-                <div className="toast" role="status">
-                    <CheckRegular size={17} />
-                    {toast}
-                </div>
-            )}
+            <div className="notice-stack">
+                <AuthExpiredPrompt />
+                {toast && <Notice icon={<CheckRegular size={17} />}>{toast}</Notice>}
+            </div>
         </>
     );
 });

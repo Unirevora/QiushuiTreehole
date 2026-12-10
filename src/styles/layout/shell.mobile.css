@@ -74,9 +74,15 @@
     display: none;
   }
 
+  /* The bottom bar already switches between the four feed modes. */
+  .left-rail nav {
+    display: none;
+  }
+
   .rail-context-tools {
-    margin-top: 10px;
-    padding-top: 10px;
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
   }
 
   .rail-context-tools .side-bookmarks-section .side-options,

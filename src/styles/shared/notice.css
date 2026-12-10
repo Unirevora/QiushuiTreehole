@@ -1,0 +1,81 @@
+.notice-stack {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  z-index: 160;
+  display: grid;
+  gap: var(--space-2);
+  width: min(520px, calc(100vw - 32px));
+  translate: -50% 0;
+  pointer-events: none;
+}
+
+.notice {
+  --frosted-fill: var(--popover-fill);
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  justify-self: center;
+  max-width: 100%;
+  min-height: 40px;
+  padding: 10px 12px 10px 14px;
+  border-radius: var(--sheet-control-radius);
+  background: var(--surface-raised);
+  color: var(--text);
+  pointer-events: auto;
+  animation: notice-in 220ms var(--glass-ease) backwards;
+}
+
+.notice-icon {
+  display: inline-flex;
+  flex: 0 0 auto;
+  color: var(--positive);
+}
+
+.notice-warning .notice-icon {
+  color: var(--warning);
+}
+
+.notice-text {
+  display: grid;
+  flex: 1 1 auto;
+  gap: 2px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.notice-text strong {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.notice-text span {
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.notice-actions {
+  display: flex;
+  flex: 0 0 auto;
+  gap: var(--space-2);
+}
+
+@keyframes notice-in {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+
+/* Below this width the notice can reach the floating button, so the button steps aside. */
+@media (max-width: 1271px) {
+  .app-shell:has(.notice-stack .notice) .back-to-top {
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 200ms ease,
+      visibility 0s linear 200ms;
+  }
+}
