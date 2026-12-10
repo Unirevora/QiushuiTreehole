@@ -16,6 +16,8 @@ html.qiushui-treehole-active body {
 
 html.qiushui-treehole-active body {
   overflow-x: hidden;
+  font-weight: var(--weight-regular);
+  font-synthesis-weight: none;
 }
 
 html.qiushui-treehole-active body.drawer-open,

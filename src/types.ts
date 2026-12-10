@@ -98,13 +98,14 @@ export interface TreeholeComment {
     name?: string;
     name_tag?: string;
     timestamp: number;
-    quote?: { name_tag: string; text: string };
+    quote?: { cid?: number; name_tag: string; text: string };
     type?: 'text' | 'image';
     likenum?: number;
     is_follow?: 0 | 1;
     media_ids?: string;
     reward_good?: 0 | 1;
     is_lz?: 0 | 1;
+    is_author?: 0 | 1;
     exclusive_id_id?: number;
     exclusive_id_info?: { exclusive_id?: string };
     identity_info?: IdentityInfo;

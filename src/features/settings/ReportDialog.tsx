@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { fetchReportReasons, reportContent, type ReportTarget } from '../../api';
+import { HoleId, TextWithHoleIds } from '../../components/HoleId';
 import { SettingsDialog } from './SettingsDialog';
 
 export function ReportDialog({
@@ -80,7 +81,10 @@ export function ReportDialog({
                     void submit();
                 }}
             >
-                <p>{target.cid === undefined ? `#${target.pid}` : `#${target.pid} · 回复 ${target.cid}`}</p>
+                <p>
+                    <HoleId pid={target.pid} />
+                    {target.cid !== undefined && ` · 回复 ${target.cid}`}
+                </p>
                 <label>
                     举报理由
                     <select
@@ -106,7 +110,11 @@ export function ReportDialog({
                         onChange={(event) => setOther(event.currentTarget.value)}
                     />
                 </label>
-                {error && <p role="alert">{error}</p>}
+                {error && (
+                    <p role="alert">
+                        <TextWithHoleIds text={error} />
+                    </p>
+                )}
                 {!loading && !reasons.length && (
                     <button
                         type="button"

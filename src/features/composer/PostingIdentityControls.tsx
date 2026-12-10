@@ -1,6 +1,8 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { CheckRegular, DownRegular, User4Regular } from '@mingcute/react/core-regular';
+import { CheckRegular, User4Regular } from '@mingcute/react/core-regular';
 import { authorizeIdentityLabels } from '../../api';
+import { DropdownCaret } from '../../components/DropdownCaret';
+import { ToggleSwitch } from '../../components/ToggleSwitch';
 import type { PostingIdentity } from '../../types';
 import { IDENTITY_LABELS } from './identityLabels';
 
@@ -20,9 +22,12 @@ export function PostingIdentityControls({
     onNotice: (message: string) => void;
 }) {
     const [open, setOpen] = useState(false);
+    const [authorizing, setAuthorizing] = useState(false);
     const rootRef = useRef<HTMLDivElement>(null);
     const listboxId = useId();
+    const identityTypesId = useId();
     const current = identities.find((identity) => identity.id === exclusiveId);
+    const showIdentityTypes = !exclusiveId && identityTypes.length > 0;
 
     useEffect(() => {
         if (!open) return;
@@ -31,13 +36,16 @@ export function PostingIdentityControls({
             setOpen(false);
         };
         const onKeyDown = (event: KeyboardEvent) => {
-            if (event.key === 'Escape') setOpen(false);
+            if (event.key !== 'Escape' || !rootRef.current?.contains(document.activeElement)) return;
+            event.preventDefault();
+            setOpen(false);
+            rootRef.current.querySelector('button')?.focus();
         };
         document.addEventListener('pointerdown', onPointerDown);
-        document.addEventListener('keydown', onKeyDown);
+        document.addEventListener('keydown', onKeyDown, true);
         return () => {
             document.removeEventListener('pointerdown', onPointerDown);
-            document.removeEventListener('keydown', onKeyDown);
+            document.removeEventListener('keydown', onKeyDown, true);
         };
     }, [open]);
 
@@ -47,10 +55,13 @@ export function PostingIdentityControls({
             return;
         }
         try {
+            setAuthorizing(true);
             await authorizeIdentityLabels();
             onIdentityTypesChange([1, 2, 3]);
         } catch (error) {
-            onNotice(error instanceof Error ? error.message : '身份标签授权失败');
+            onNotice(error instanceof Error ? error.message : '身份标识授权失败');
+        } finally {
+            setAuthorizing(false);
         }
     };
 
@@ -61,7 +72,7 @@ export function PostingIdentityControls({
     };
 
     return (
-        <div className="posting-identity">
+        <>
             <div className="identity-select" ref={rootRef}>
                 <button
                     type="button"
@@ -70,11 +81,12 @@ export function PostingIdentityControls({
                     aria-haspopup="listbox"
                     aria-expanded={open}
                     aria-controls={listboxId}
+                    disabled={authorizing}
                     onClick={() => setOpen((value) => !value)}
                 >
-                    <User4Regular size={18} />
+                    <User4Regular size={16} />
                     <span>{current?.exclusive_id ?? '匿名发布'}</span>
-                    <DownRegular className="identity-select-caret" size={13} />
+                    <DropdownCaret />
                 </button>
                 {open && (
                     <div
@@ -109,20 +121,24 @@ export function PostingIdentityControls({
                     </div>
                 )}
             </div>
-            <label
+            <ToggleSwitch
                 className="identity-toggle"
-                title={exclusiveId ? '使用昵称时不能展示身份标签' : '展示身份标签'}
+                checked={showIdentityTypes}
+                disabled={Boolean(exclusiveId) || authorizing}
+                controls={identityTypesId}
+                onChange={(enabled) => void toggleIdentityLabels(enabled)}
+                title={exclusiveId ? '使用昵称时不能展示身份标识' : '展示身份标识'}
             >
-                <input
-                    type="checkbox"
-                    checked={identityTypes.length > 0}
-                    disabled={Boolean(exclusiveId)}
-                    onChange={(event) => void toggleIdentityLabels(event.target.checked)}
-                />
-                <span>身份标签</span>
-            </label>
-            {!exclusiveId && identityTypes.length > 0 && (
-                <div className="identity-types" aria-label="选择身份标签">
+                身份标识
+            </ToggleSwitch>
+            <div
+                id={identityTypesId}
+                className="identity-types"
+                role="group"
+                aria-label="选择身份标识"
+                inert={!showIdentityTypes}
+            >
+                <div className="identity-type-options">
                     {IDENTITY_LABELS.map((item) => (
                         <label key={item.id}>
                             <input
@@ -140,7 +156,7 @@ export function PostingIdentityControls({
                         </label>
                     ))}
                 </div>
-            )}
-        </div>
+            </div>
+        </>
     );
 }

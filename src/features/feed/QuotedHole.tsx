@@ -80,6 +80,7 @@ export function QuotedHole({
             <div className="quoted-hole-meta">
                 <button
                     type="button"
+                    className="hole-id"
                     onClick={(event) => {
                         event.stopPropagation();
                         onCopyPid(hole.pid);

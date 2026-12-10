@@ -1,11 +1,11 @@
 import { AwardRegular, Loading3Regular } from '@mingcute/react/core-regular';
-import { AwardFilled } from '@mingcute/react/core-filled';
 import type { CSSProperties } from 'react';
 import type { ReportTarget } from '../../api';
 import { commentColorIndex, commentColorToken } from '../../commentColors';
+import { BountyBanner } from '../../components/BountyBanner';
 import { IdentityBadges, NamedIdentity } from '../../components/IdentityBadges';
 import { MediaImages } from '../../components/MediaImages';
-import { RichText } from '../../components/RichText';
+import { ExpandableRichText, RichText } from '../../components/RichText';
 import { THREAD_OWNER, commentAuthorKey, commentSender, formatTime, fullTime } from '../../lib/presentation';
 import { displayText } from '../../normalize';
 import type { TreeholeComment } from '../../types';
@@ -22,9 +22,13 @@ export function CommentRow({
     settingBest,
     filtered,
     replySelected,
+    located,
+    justPublished,
+    locating,
     composerId,
     onAuthorClick,
     onReply,
+    onLocateQuote,
     onReport,
     onPid,
     onSetBest,
@@ -35,9 +39,13 @@ export function CommentRow({
     settingBest: boolean;
     filtered: boolean;
     replySelected: boolean;
+    located: boolean;
+    justPublished: boolean;
+    locating: boolean;
     composerId: string;
-    onAuthorClick: (comment: TreeholeComment) => void;
+    onAuthorClick: (comment: TreeholeComment, label: string, color: string) => void;
     onReply: (comment: TreeholeComment) => void;
+    onLocateQuote: (comment: TreeholeComment) => void;
     onReport: (target: ReportTarget) => void;
     onPid: (pid: number) => void;
     onSetBest: (comment: TreeholeComment) => void;
@@ -51,33 +59,45 @@ export function CommentRow({
     const isBestAnswer = Number(comment.reward_good) === 1;
     return (
         <article
-            className={`comment-row${isThreadOwner ? ' is-thread-owner' : ''}${isBestAnswer ? ' is-best-answer' : ''}`}
+            className={`comment-row${isThreadOwner ? ' is-thread-owner' : ''}${replySelected ? ' is-reply-target' : ''}${located ? ' is-located' : ''}`}
+            data-cid={comment.cid}
+            tabIndex={-1}
             style={{ '--comment-color': color, '--quote-color': quoteColor } as CSSProperties}
-            onClick={() => onReply(comment)}
+            onClick={() => {
+                if (window.getSelection()?.isCollapsed !== false) onReply(comment);
+            }}
         >
             {isBestAnswer && (
-                <div className="best-answer-label">
-                    <AwardFilled size={17} />
-                    <strong>最佳答案</strong>
-                    {rewardCost && <span>已获得 {rewardCost} 树叶</span>}
-                </div>
+                <BountyBanner
+                    title="最佳答案"
+                    detail={rewardCost ? `已获得 ${rewardCost} 树叶` : undefined}
+                    bestAnswer
+                />
             )}
             <div className="comment-main">
                 <div className="comment-heading">
-                    <button
-                        type="button"
-                        className={`comment-author author-name ${filtered ? 'active' : ''}`}
-                        aria-pressed={filtered}
-                        title={filtered ? `取消只看 ${sender}` : `只看 ${sender}`}
-                        onClick={(event) => {
-                            event.stopPropagation();
-                            onAuthorClick(comment);
-                        }}
-                    >
-                        {nickname ? <NamedIdentity nickname={nickname} anonymous={anonymous} /> : sender}
-                    </button>
-                    <time title={fullTime(comment.timestamp)}>{formatTime(comment.timestamp)}</time>
-                    <IdentityBadges item={comment} />
+                    <div className="comment-meta">
+                        <button
+                            type="button"
+                            className={`comment-author author-name ${filtered ? 'active' : ''}`}
+                            aria-pressed={filtered}
+                            title={filtered ? `取消只看 ${sender}` : `只看 ${sender}`}
+                            onClick={(event) => {
+                                event.stopPropagation();
+                                onAuthorClick(comment, nickname || sender, color);
+                            }}
+                        >
+                            {nickname ? <NamedIdentity nickname={nickname} anonymous={anonymous} /> : sender}
+                        </button>
+                        {isThreadOwner &&
+                            sender !== THREAD_OWNER &&
+                            (!nickname || anonymous !== THREAD_OWNER) && (
+                                <span className="comment-owner-label">洞主</span>
+                            )}
+                        <time title={fullTime(comment.timestamp)}>{formatTime(comment.timestamp)}</time>
+                        <IdentityBadges item={comment} />
+                        {justPublished && <span className="comment-new-label">刚发布</span>}
+                    </div>
                     {canSetBest && (
                         <button
                             type="button"
@@ -125,10 +145,37 @@ export function CommentRow({
                     </div>
                 </div>
                 {comment.quote?.name_tag && (
-                    <div className="quote">
-                        <span>{comment.quote.name_tag}</span>
-                        <RichText text={comment.quote.text} onPid={onPid} />
-                    </div>
+                    <blockquote
+                        className="comment-quote"
+                        aria-busy={locating}
+                        onClick={(event) => {
+                            event.stopPropagation();
+                            if (!locating && window.getSelection()?.isCollapsed !== false)
+                                onLocateQuote(comment);
+                        }}
+                    >
+                        <ExpandableRichText
+                            text={comment.quote.text}
+                            onPid={onPid}
+                            className="quote-text"
+                            collapsedLines={3}
+                            expandLabel="展开引用"
+                            prefix={
+                                <button
+                                    type="button"
+                                    className="quote-author"
+                                    aria-label={`定位到 ${comment.quote.name_tag} 的原评论`}
+                                    disabled={locating}
+                                    onClick={(event) => {
+                                        event.stopPropagation();
+                                        onLocateQuote(comment);
+                                    }}
+                                >
+                                    {comment.quote.name_tag}
+                                </button>
+                            }
+                        />
+                    </blockquote>
                 )}
                 {comment.text && (
                     <p>

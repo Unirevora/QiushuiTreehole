@@ -6,9 +6,10 @@ import {
 } from '@mingcute/react/core-regular';
 import { memo, type RefObject } from 'react';
 import { redirectToTreeholeLogin } from '../api';
+import { TextWithHoleIds } from '../components/HoleId';
 import type { useTreeholeAccount } from '../features/account/useTreeholeAccount';
 import { FeedItems, type FeedItemsProps } from '../features/feed/FeedItems';
-import { EmptyState, LoadingRows } from '../features/feed/FeedStates';
+import { EmptyState, feedEmptyMessage, LoadingRows } from '../features/feed/FeedStates';
 import type { PostActions } from '../features/feed/postActions';
 import type { DiscussionCache } from '../lib/discussionCache';
 import type { ParsedQuery } from '../search';
@@ -95,7 +96,15 @@ export const FeedSection = memo(function FeedSection({
     onNotice,
     onReport,
 }: FeedSectionProps) {
-    const loginExpired = feedError.includes('登录');
+    const missingIdentity = mode === 'mine' && !mineIdentity;
+    const pending = loading || (missingIdentity && identitiesLoading);
+    const blockingError = missingIdentity ? identitiesError : !holes.length ? feedError : '';
+    const loginExpired = blockingError.includes('登录');
+    let emptyMessage = null;
+    if (!pending && !blockingError) {
+        if (missingIdentity) emptyMessage = { title: '名帖未至', subtitle: 'No approved posting identities' };
+        else if (!visibleHoles.length) emptyMessage = feedEmptyMessage(mode, isSearching);
+    }
 
     return (
         <>
@@ -143,17 +152,19 @@ export const FeedSection = memo(function FeedSection({
                 <div className="query-summary" role="status">
                     <div className="query-chips">
                         {activeQuery.orQueries.length === 1 && (
-                            <span className="query-chip neutral">搜索 · {activeQuery.baseQuery}</span>
+                            <span className="query-chip neutral">
+                                搜索 · <TextWithHoleIds text={activeQuery.baseQuery} barePid />
+                            </span>
                         )}
                         {activeQuery.orQueries.length > 1 &&
                             activeQuery.orQueries.map((term) => (
                                 <span className="query-chip neutral" key={`o-${term}`}>
-                                    或 · {term}
+                                    或 · <TextWithHoleIds text={term} barePid />
                                 </span>
                             ))}
                         {activeQuery.excludes.map((term) => (
                             <span className="query-chip exclude" key={`e-${term}`}>
-                                排除 · {term}
+                                排除 · <TextWithHoleIds text={term} />
                             </span>
                         ))}
                     </div>
@@ -164,76 +175,69 @@ export const FeedSection = memo(function FeedSection({
             )}
 
             <section className="feed">
-                {loading || (mode === 'mine' && identitiesLoading && !mineIdentity) ? (
+                <EmptyState message={emptyMessage} />
+                {pending ? (
                     <LoadingRows />
-                ) : mode === 'mine' && !mineIdentity ? (
-                    <EmptyState
-                        mode={mode}
-                        searching={false}
-                        message={identitiesError || '暂无审核通过的昵称'}
-                    />
-                ) : feedError && !holes.length ? (
+                ) : blockingError ? (
                     <div className="error-state">
                         <InformationRegular size={22} />
-                        <strong>{feedError}</strong>
-                        <button
-                            type="button"
-                            onClick={loginExpired ? () => redirectToTreeholeLogin() : onRetry}
-                        >
-                            {loginExpired ? '重新登录' : '重试'}
-                        </button>
+                        <strong>
+                            <TextWithHoleIds text={blockingError} />
+                        </strong>
+                        {!missingIdentity && (
+                            <button
+                                type="button"
+                                onClick={loginExpired ? () => redirectToTreeholeLogin() : onRetry}
+                            >
+                                {loginExpired ? '重新登录' : '重试'}
+                            </button>
+                        )}
                     </div>
-                ) : visibleHoles.length ? (
+                ) : missingIdentity ? null : (
                     <>
-                        <FeedItems
-                            actions={actions}
-                            visibleHoles={visibleHoles}
-                            bookmarkMenuPid={bookmarkMenuPid}
-                            copyMenuPid={copyMenuPid}
-                            bookmarkGroups={bookmarkGroups}
-                            bookmarkBusy={bookmarkBusy}
-                            likingPids={likingPids}
-                            commentViewMode={commentViewMode}
-                            expandedCommentPids={expandedCommentPids}
-                            postingIdentities={postingIdentities}
-                            discussionCache={discussionCache}
-                            highlightTerms={highlightTerms}
-                            blockingWords={blockingWords}
-                            blockingWordMode={blockingWordMode}
-                            onOpenComments={onOpenComments}
-                            onCloseInlineComments={onCloseInlineComments}
-                            onUpdateHole={onUpdateHole}
-                            onNotice={onNotice}
-                            onReport={onReport}
-                        />
-                        {feedError && (
+                        {visibleHoles.length > 0 && (
+                            <FeedItems
+                                actions={actions}
+                                visibleHoles={visibleHoles}
+                                bookmarkMenuPid={bookmarkMenuPid}
+                                copyMenuPid={copyMenuPid}
+                                bookmarkGroups={bookmarkGroups}
+                                bookmarkBusy={bookmarkBusy}
+                                likingPids={likingPids}
+                                commentViewMode={commentViewMode}
+                                expandedCommentPids={expandedCommentPids}
+                                postingIdentities={postingIdentities}
+                                discussionCache={discussionCache}
+                                highlightTerms={highlightTerms}
+                                blockingWords={blockingWords}
+                                blockingWordMode={blockingWordMode}
+                                onOpenComments={onOpenComments}
+                                onCloseInlineComments={onCloseInlineComments}
+                                onUpdateHole={onUpdateHole}
+                                onNotice={onNotice}
+                                onReport={onReport}
+                            />
+                        )}
+                        {visibleHoles.length > 0 && feedError && (
                             <div className="inline-error">
                                 <InformationRegular size={18} />
-                                {feedError}
+                                <span>
+                                    <TextWithHoleIds text={feedError} />
+                                </span>
                             </div>
                         )}
                         {hasMore ? (
                             <div className="infinite-sentinel" ref={feedSentinelRef}>
                                 <Loading3Regular size={17} className="spin" />
-                                正在加载更多
+                                {visibleHoles.length ? '正在加载更多' : '正在继续查找'}
                             </div>
-                        ) : (
+                        ) : visibleHoles.length ? (
                             <div className="feed-end">
                                 <span />
                                 已经到底了
                                 <span />
                             </div>
-                        )}
-                    </>
-                ) : (
-                    <>
-                        <EmptyState mode={mode} searching={isSearching} />
-                        {hasMore && (
-                            <div className="infinite-sentinel" ref={feedSentinelRef}>
-                                <Loading3Regular size={17} className="spin" />
-                                正在继续查找
-                            </div>
-                        )}
+                        ) : null}
                     </>
                 )}
             </section>

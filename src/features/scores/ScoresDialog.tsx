@@ -1,6 +1,7 @@
 import { ArrowRightUpRegular, Refresh3Regular, SchoolRegular } from '@mingcute/react/core-regular';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { officialScoreUrl } from '../../api/scores';
+import { ToggleSwitch } from '../../components/ToggleSwitch';
 import { useSheetHeight } from '../../lib/useSheetHeight';
 import { LoadingRows } from '../feed/FeedStates';
 import { SettingsDialog } from '../settings/SettingsDialog';
@@ -38,18 +39,13 @@ export function ScoresDialog({ onClose }: { onClose: () => void }) {
             onClose={onClose}
             footer={
                 <>
-                    <button
-                        type="button"
+                    <ToggleSwitch
                         className="scores-hide-toggle"
-                        role="switch"
-                        aria-checked={hideScores}
-                        onClick={() => setHideScores((value) => !value)}
+                        checked={hideScores}
+                        onChange={setHideScores}
                     >
-                        <span className="scores-hide-track" aria-hidden="true">
-                            <span className="scores-hide-thumb" />
-                        </span>
                         隐藏成绩
-                    </button>
+                    </ToggleSwitch>
                     <a
                         className="secondary-button"
                         href={officialScoreUrl()}

@@ -18,21 +18,8 @@
   white-space: nowrap;
 }
 
-.tag-picker-trigger::after {
-  width: 6px;
-  height: 6px;
-  border-right: 1px solid currentColor;
-  border-bottom: 1px solid currentColor;
-  content: '';
-  transform: translateY(-2px) rotate(45deg);
-}
-
 .composer-tag-picker .tag-picker-trigger {
-  height: 30px;
   max-width: 126px;
-  padding: 0 7px;
-  border-radius: 5px;
-  font-size: 11px;
 }
 
 .composer-tag-picker .tag-picker-trigger:hover {

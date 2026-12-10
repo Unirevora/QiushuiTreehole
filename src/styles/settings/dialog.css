@@ -52,20 +52,6 @@
   letter-spacing: 0.01em;
 }
 
-.settings-dialog > header .icon-button,
-.preferences-dialog > header .icon-button,
-.drawer-close {
-  border-radius: 50%;
-  color: var(--text-tertiary);
-}
-
-.settings-dialog > header .icon-button:hover,
-.preferences-dialog > header .icon-button:hover,
-.drawer-close:hover {
-  background: var(--chrome-hover);
-  color: var(--text);
-}
-
 .settings-content {
   flex: 1 1 auto;
   min-width: 0;
@@ -112,10 +98,13 @@
   border-bottom: 1px solid var(--sheet-divider);
 }
 
-.preferences-dialog h2 {
+.preferences-dialog h2,
+.notification-dialog h2 {
   margin: 0;
-  font-size: 21px;
+  color: var(--text);
+  font-size: var(--type-preference-title);
   font-weight: 600;
+  line-height: 1.55;
   letter-spacing: 0.01em;
 }
 

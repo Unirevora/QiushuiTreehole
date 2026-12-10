@@ -63,17 +63,16 @@
   font-weight: 600;
   white-space: nowrap;
   transition:
-    max-width 260ms var(--glass-ease),
-    margin-inline 260ms var(--glass-ease),
-    opacity 220ms ease,
-    filter 220ms ease;
+    max-width var(--text-reveal-size),
+    margin-inline var(--text-reveal-size),
+    var(--text-reveal-fade);
 }
 
 .score-semester-gpa[data-hidden] {
   max-width: 0;
   margin-inline: calc(-1 * var(--space-3));
   opacity: 0;
-  filter: blur(6px);
+  filter: var(--text-reveal-blur);
   user-select: none;
 }
 
@@ -201,10 +200,7 @@
 
 .score-course-result strong,
 .score-course-result span {
-  transition:
-    opacity 220ms ease,
-    filter 220ms ease,
-    translate 220ms var(--glass-ease);
+  transition: var(--text-reveal-motion);
 }
 
 .score-course-mask {
@@ -217,8 +213,8 @@
 .score-course-result[data-hidden] strong,
 .score-course-result[data-hidden] .score-course-gpa {
   opacity: 0;
-  filter: blur(6px);
-  translate: 0 2px;
+  filter: var(--text-reveal-blur);
+  translate: var(--text-reveal-offset);
   user-select: none;
 }
 
@@ -227,43 +223,8 @@
 }
 
 .scores-hide-toggle {
-  display: inline-flex;
-  align-items: center;
   gap: 8px;
   margin-right: auto;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--text-secondary);
-  font-size: 12px;
-}
-
-.scores-hide-track {
-  position: relative;
-  width: 28px;
-  height: 16px;
-  border-radius: 999px;
-  background: var(--border);
-  transition: background-color 220ms ease;
-}
-
-.scores-hide-thumb {
-  position: absolute;
-  top: 2px;
-  left: 2px;
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: var(--surface-raised);
-  transition: translate 220ms var(--glass-ease);
-}
-
-.scores-hide-toggle[aria-checked='true'] .scores-hide-track {
-  background: var(--accent);
-}
-
-.scores-hide-toggle[aria-checked='true'] .scores-hide-thumb {
-  translate: 12px 0;
 }
 
 .score-course-main {

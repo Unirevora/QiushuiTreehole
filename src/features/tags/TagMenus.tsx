@@ -2,6 +2,7 @@ import { CheckRegular } from '@mingcute/react/core-regular';
 import type { PointerEvent as ReactPointerEvent, ReactNode } from 'react';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { DropdownCaret } from '../../components/DropdownCaret';
 import type { TagNode } from '../../types';
 
 function tagName(tag: TagNode) {
@@ -101,6 +102,7 @@ export function TagPicker({
             >
                 {icon}
                 <span>{selectedTag?.tag_name || placeholder}</span>
+                <DropdownCaret />
             </button>
             {open && (
                 <div

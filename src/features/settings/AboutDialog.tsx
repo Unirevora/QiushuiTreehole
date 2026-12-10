@@ -1,4 +1,5 @@
 import { ArrowRightUpRegular, GithubRegular, InformationRegular } from '@mingcute/react/core-regular';
+import { TextWithHoleIds } from '../../components/HoleId';
 import { PkuEmblem } from '../../components/PkuEmblem';
 import { SettingsDialog } from './SettingsDialog';
 
@@ -44,7 +45,9 @@ export function AboutDialog({ onClose }: { onClose: () => void }) {
                     <div className="about-syntax-list">
                         {searchSyntax.map((item) => (
                             <div key={item.query}>
-                                <code>{item.query}</code>
+                                <code>
+                                    <TextWithHoleIds text={item.query} />
+                                </code>
                                 <span>{item.label}</span>
                             </div>
                         ))}

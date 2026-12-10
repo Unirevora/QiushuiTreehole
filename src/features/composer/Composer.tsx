@@ -16,6 +16,8 @@ import { ComposerInput } from './ComposerInput';
 import { PostingIdentityControls } from './PostingIdentityControls';
 import { useComposerDraft } from './useComposerDraft';
 
+const HOLE_PLACEHOLDERS = ['分享此刻的想法…', '今天想聊点什么？', '写下想分享的事…'] as const;
+
 export function Composer({
     tags,
     identities,
@@ -75,11 +77,11 @@ export function Composer({
     };
 
     return (
-        <form className="composer" onSubmit={submit}>
+        <form className="composer" onSubmit={submit} aria-busy={busy}>
             <ComposerInput
                 value={text}
                 onChange={setText}
-                placeholder="分享此刻的想法..."
+                placeholders={HOLE_PLACEHOLDERS}
                 aria-label="树洞内容"
                 maxLength={5000}
             />
@@ -116,7 +118,7 @@ export function Composer({
                         tags={tags}
                         value={label}
                         onChange={setLabel}
-                        icon={<HashtagRegular size={18} />}
+                        icon={<HashtagRegular size={16} />}
                         placeholder="标签"
                         emptyLabel="不添加标签"
                         ariaLabel="发布标签"
@@ -128,7 +130,7 @@ export function Composer({
                         title="添加图片"
                         onClick={() => inputRef.current?.click()}
                     >
-                        <PicRegular size={18} />
+                        <PicRegular size={16} />
                         <span>图片</span>
                     </button>
                     <button
@@ -138,13 +140,14 @@ export function Composer({
                         title={bountyEnabled ? '取消悬赏' : '发布悬赏树洞'}
                         onClick={() => setBountyEnabled((enabled) => !enabled)}
                     >
-                        <CoinRegular size={18} />
+                        <CoinRegular size={16} />
                         <span>悬赏</span>
                     </button>
                     <input
                         ref={inputRef}
                         className="visually-hidden"
                         type="file"
+                        tabIndex={-1}
                         accept="image/jpeg,image/png,image/gif"
                         onChange={(event) => setImage(event.target.files?.[0])}
                     />
@@ -164,8 +167,8 @@ export function Composer({
                         className="primary-button"
                         disabled={busy || (!text.trim() && !image)}
                     >
-                        {busy ? <Loading3Regular className="spin" size={18} /> : <SendRegular size={18} />}
-                        发布
+                        {busy ? <Loading3Regular className="spin" size={16} /> : <SendRegular size={16} />}
+                        {busy ? '发布中…' : '发布'}
                     </button>
                 </div>
             </div>

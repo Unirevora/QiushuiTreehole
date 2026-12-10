@@ -48,7 +48,7 @@
   animation: spin 800ms linear infinite;
 }
 
-.empty-state,
+.empty-state-copy,
 .error-state {
   display: flex;
   flex-direction: column;
@@ -60,27 +60,66 @@
   text-align: center;
 }
 
-.empty-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 42px;
-  height: 42px;
-  margin-bottom: 14px;
-  border: 1px solid var(--border);
-  border-radius: 7px;
-  background: var(--surface-hover);
+.empty-state {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows var(--text-reveal-size);
 }
 
-.empty-state strong,
-.error-state strong {
+.empty-state[inert] {
+  grid-template-rows: 0fr;
+}
+
+.empty-state-frame {
+  min-height: 0;
+  overflow: clip;
+}
+
+.empty-state-copy {
+  gap: var(--space-1);
+  background: transparent;
+  color: var(--text-secondary);
+  transition: var(--text-reveal-motion);
+}
+
+.empty-state[inert] .empty-state-copy {
+  opacity: 0;
+  filter: var(--text-reveal-blur);
+  translate: var(--text-reveal-offset);
+}
+
+@starting-style {
+  .empty-state:not([inert]) {
+    grid-template-rows: 0fr;
+  }
+
+  .empty-state:not([inert]) .empty-state-copy {
+    opacity: 0;
+    filter: var(--text-reveal-blur);
+    translate: var(--text-reveal-offset);
+  }
+}
+
+.empty-state-copy > strong {
+  font-family: var(--body-font);
+  font-size: clamp(19.5px, 3vw, 24px);
+  font-weight: var(--weight-bold);
+  line-height: 1.15;
+}
+
+:is(#root, #qiushui-treehole-root) .empty-state-copy > strong {
+  letter-spacing: 0.14em;
+}
+
+.empty-state-copy > span {
+  font-size: clamp(11px, 1.65vw, 13px);
+  font-weight: var(--weight-bold);
+  line-height: 1.3;
+}
+
+.error-state > strong {
   color: var(--text-secondary);
   font-size: 13px;
-}
-
-.empty-state > span {
-  margin-top: 5px;
-  font-size: 11px;
 }
 
 .error-state {

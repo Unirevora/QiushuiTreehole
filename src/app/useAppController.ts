@@ -358,7 +358,7 @@ export function useAppController() {
     const copyPid = useCallback(async (pid: number) => {
         try {
             await writeClipboard(String(pid));
-            setToast(`${pid} 洞号已复制`);
+            setToast(`已复制洞号 #${pid}`);
         } catch {
             setToast('复制洞号失败');
         }

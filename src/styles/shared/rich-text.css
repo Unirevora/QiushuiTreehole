@@ -2,8 +2,8 @@
   max-inline-size: 44ic;
   margin-top: 5px;
   color: var(--text);
-  font-size: 16px;
-  line-height: 1.7;
+  font-size: var(--type-body);
+  line-height: var(--leading-body);
   overflow-wrap: anywhere;
   white-space: pre-wrap;
 }
@@ -64,4 +64,54 @@
   background: transparent;
   color: var(--accent);
   font: inherit;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 55%, transparent);
+  text-underline-offset: 3px;
+}
+
+.inline-pid:hover {
+  text-decoration-color: currentColor;
+}
+
+:is(.quoted-hole, .comment-quote) .inline-pid {
+  text-decoration: none;
+}
+
+.hole-id {
+  font-weight: var(--weight-bold);
+  font-variant-numeric: tabular-nums;
+}
+
+:is(.quoted-hole, .comment-quote) {
+  --quote-opacity: 7%;
+  position: relative;
+  padding-block: 7px 8px;
+  padding-inline: var(--space-4) var(--space-3);
+  border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--quote-color) calc(var(--quote-opacity) + 10%), transparent),
+    color-mix(in srgb, var(--quote-color) var(--quote-opacity), transparent) 28%,
+    transparent 90%
+  );
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 1.65;
+  cursor: pointer;
+}
+
+:is(.quoted-hole, .comment-quote):is(:hover, :focus-within) {
+  --quote-opacity: 9%;
+}
+
+:is(.quoted-hole, .comment-quote)::before {
+  position: absolute;
+  inset-block-start: -5px;
+  inset-inline-start: -5px;
+  color: var(--quote-color);
+  font:
+    40px/1 Georgia,
+    serif;
+  pointer-events: none;
+  content: '“';
 }

@@ -1,6 +1,5 @@
-import { CloseRegular } from '@mingcute/react/core-regular';
 import { type ReactNode, type RefObject, useLayoutEffect, useRef } from 'react';
-import { IconButton } from '../../components/IconButton';
+import { WindowCloseButton } from '../../components/WindowCloseButton';
 
 export function SettingsDialog({
     title,
@@ -54,9 +53,11 @@ export function SettingsDialog({
         >
             <header>
                 <h2 id={titleId}>{title}</h2>
-                <IconButton label={closeLabel} disabled={!dismissible} onClick={() => ref.current?.close()}>
-                    <CloseRegular size={19} />
-                </IconButton>
+                <WindowCloseButton
+                    label={closeLabel}
+                    disabled={!dismissible}
+                    onClick={() => ref.current?.close()}
+                />
             </header>
             <div className="settings-content">{children}</div>
             {footer && <footer>{footer}</footer>}

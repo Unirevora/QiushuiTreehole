@@ -1,4 +1,4 @@
-import { type ComponentProps, useEffect, useLayoutEffect, useRef } from 'react';
+import { type ComponentProps, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 function resizeComposer(textarea: HTMLTextAreaElement) {
     const from = textarea.getBoundingClientRect().height;
@@ -19,12 +19,18 @@ function resizeComposer(textarea: HTMLTextAreaElement) {
 export function ComposerInput({
     value,
     onChange,
+    placeholder,
+    placeholders,
     ...props
 }: Pick<ComponentProps<'textarea'>, 'placeholder' | 'aria-label' | 'maxLength'> & {
     value: string;
     onChange: (value: string) => void;
+    placeholders?: readonly string[];
 }) {
     const textareaRef = useRef<HTMLTextAreaElement>(null);
+    const [defaultPlaceholder] = useState(
+        () => placeholders?.[Math.floor(Math.random() * placeholders.length)],
+    );
 
     useLayoutEffect(() => {
         const textarea = textareaRef.current;
@@ -42,12 +48,20 @@ export function ComposerInput({
             resizeComposer(textarea);
         });
         observer.observe(textarea);
-        return () => observer.disconnect();
+        let mounted = true;
+        void document.fonts?.ready.then(() => {
+            if (mounted) resizeComposer(textarea);
+        });
+        return () => {
+            mounted = false;
+            observer.disconnect();
+        };
     }, []);
 
     return (
         <textarea
             {...props}
+            placeholder={placeholder ?? defaultPlaceholder}
             ref={textareaRef}
             value={value}
             onChange={(event) => onChange(event.currentTarget.value)}

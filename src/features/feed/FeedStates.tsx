@@ -1,4 +1,4 @@
-import { BookmarkRegular, CoinRegular, Search2Regular, User4Regular } from '@mingcute/react/core-regular';
+import { useState } from 'react';
 import type { FeedMode } from '../../types';
 
 export function LoadingRows() {
@@ -15,38 +15,34 @@ export function LoadingRows() {
     );
 }
 
-export function EmptyState({
-    mode,
-    searching,
-    message,
-}: {
-    mode: FeedMode;
-    searching: boolean;
-    message?: string;
-}) {
-    const emptyLabel =
-        mode === 'bookmarks'
-            ? '还没有关注的树洞'
-            : mode === 'bounty'
-              ? '暂时没有悬赏'
-              : mode === 'mine'
-                ? '还没有用这个昵称发布的树洞'
-                : '暂时没有内容';
+type EmptyMessage = { title: string; subtitle: string };
+
+export function EmptyState({ message }: { message: EmptyMessage | null }) {
+    const [lastMessage, setLastMessage] = useState(message);
+    if (message && (message.title !== lastMessage?.title || message.subtitle !== lastMessage?.subtitle)) {
+        setLastMessage(message);
+    }
+    const content = message ?? lastMessage;
+
     return (
-        <div className="empty-state">
-            <div className="empty-icon">
-                {searching ? (
-                    <Search2Regular size={22} />
-                ) : mode === 'bounty' ? (
-                    <CoinRegular size={22} />
-                ) : mode === 'mine' ? (
-                    <User4Regular size={22} />
-                ) : (
-                    <BookmarkRegular size={22} />
-                )}
+        <div className="empty-state" inert={!message}>
+            <div className="empty-state-frame">
+                <div className="empty-state-copy" role="status">
+                    <strong>{content?.title}</strong>
+                    <span lang="en">{content?.subtitle}</span>
+                </div>
             </div>
-            <strong>{message || (searching ? '没有匹配的树洞' : emptyLabel)}</strong>
-            {!message && <span>{searching ? '换一组条件再试试' : '稍后刷新看看'}</span>}
         </div>
     );
+}
+
+const feedEmptyText = {
+    latest: { title: '此间尚静', subtitle: 'No posts yet' },
+    bookmarks: { title: '未有所藏', subtitle: 'No bookmarks' },
+    bounty: { title: '悬赏未至', subtitle: 'No bounties' },
+    mine: { title: '尚未落笔', subtitle: 'No posts from this identity' },
+} satisfies Record<FeedMode, EmptyMessage>;
+
+export function feedEmptyMessage(mode: FeedMode, searching: boolean): EmptyMessage {
+    return searching ? { title: '寻而未见', subtitle: 'No matching posts' } : feedEmptyText[mode];
 }

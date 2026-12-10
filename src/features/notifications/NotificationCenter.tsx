@@ -1,4 +1,4 @@
-import { CloseRegular, InformationRegular, Loading3Regular } from '@mingcute/react/core-regular';
+import { InformationRegular, Loading3Regular } from '@mingcute/react/core-regular';
 import {
     useCallback,
     useEffect,
@@ -8,8 +8,9 @@ import {
     type KeyboardEvent as ReactKeyboardEvent,
 } from 'react';
 import { fetchNotifications, markNotificationRead, markNotificationsRead } from '../../api';
-import { IconButton } from '../../components/IconButton';
+import { HoleId, TextWithHoleIds } from '../../components/HoleId';
 import { RichText } from '../../components/RichText';
+import { WindowCloseButton } from '../../components/WindowCloseButton';
 import { formatTime, fullTime, messageTimestamp, notificationHole } from '../../lib/presentation';
 import { useFocusTrap } from '../../lib/focusTrap';
 import { useSheetHeight } from '../../lib/useSheetHeight';
@@ -163,49 +164,56 @@ export function NotificationCenter({
             <section className="notification-dialog" ref={dialogRef}>
                 <header>
                     <h2 id="notification-title">消息通知</h2>
-                    <div>
-                        <button type="button" className="mark-read-button" onClick={() => void markAll()}>
+                    <div className="notification-header-actions">
+                        <button
+                            type="button"
+                            className="segmented-option mark-read-button"
+                            onClick={() => void markAll()}
+                        >
                             全部已读
                         </button>
-                        <IconButton ref={closeRef} label="关闭消息" onClick={onClose}>
-                            <CloseRegular size={19} />
-                        </IconButton>
+                        <div className="segmented" role="tablist" aria-label="消息类别">
+                            <button
+                                type="button"
+                                role="tab"
+                                id="notification-tab-int_msg"
+                                aria-selected={tab === 'int_msg'}
+                                aria-controls="notification-panel"
+                                tabIndex={tab === 'int_msg' ? 0 : -1}
+                                className="segmented-option"
+                                onClick={() => setTab('int_msg')}
+                                onKeyDown={cycleTab}
+                                ref={(node) => {
+                                    tabRefs.current.int_msg = node;
+                                }}
+                            >
+                                互动
+                            </button>
+                            <button
+                                type="button"
+                                role="tab"
+                                id="notification-tab-sys_msg"
+                                aria-selected={tab === 'sys_msg'}
+                                aria-controls="notification-panel"
+                                tabIndex={tab === 'sys_msg' ? 0 : -1}
+                                className="segmented-option"
+                                onClick={() => setTab('sys_msg')}
+                                onKeyDown={cycleTab}
+                                ref={(node) => {
+                                    tabRefs.current.sys_msg = node;
+                                }}
+                            >
+                                系统通知
+                            </button>
+                        </div>
                     </div>
+                    <WindowCloseButton
+                        ref={closeRef}
+                        className="notification-close"
+                        label="关闭消息"
+                        onClick={onClose}
+                    />
                 </header>
-                <div className="notification-tabs" role="tablist">
-                    <button
-                        type="button"
-                        role="tab"
-                        id="notification-tab-int_msg"
-                        aria-selected={tab === 'int_msg'}
-                        aria-controls="notification-panel"
-                        tabIndex={tab === 'int_msg' ? 0 : -1}
-                        className={tab === 'int_msg' ? 'active' : ''}
-                        onClick={() => setTab('int_msg')}
-                        onKeyDown={cycleTab}
-                        ref={(node) => {
-                            tabRefs.current.int_msg = node;
-                        }}
-                    >
-                        互动
-                    </button>
-                    <button
-                        type="button"
-                        role="tab"
-                        id="notification-tab-sys_msg"
-                        aria-selected={tab === 'sys_msg'}
-                        aria-controls="notification-panel"
-                        tabIndex={tab === 'sys_msg' ? 0 : -1}
-                        className={tab === 'sys_msg' ? 'active' : ''}
-                        onClick={() => setTab('sys_msg')}
-                        onKeyDown={cycleTab}
-                        ref={(node) => {
-                            tabRefs.current.sys_msg = node;
-                        }}
-                    >
-                        系统通知
-                    </button>
-                </div>
                 <div
                     className="notification-list"
                     role="tabpanel"
@@ -213,12 +221,21 @@ export function NotificationCenter({
                     aria-labelledby={`notification-tab-${tab}`}
                     tabIndex={0}
                 >
+                    <EmptyState
+                        message={
+                            loading || error || messages.length
+                                ? null
+                                : { title: '信笺未至', subtitle: 'No notifications' }
+                        }
+                    />
                     {loading ? (
                         <LoadingRows />
                     ) : error && !messages.length ? (
                         <div className="inline-error">
                             <InformationRegular size={18} />
-                            {error}
+                            <span>
+                                <TextWithHoleIds text={error} />
+                            </span>
                         </div>
                     ) : messages.length ? (
                         <>
@@ -273,8 +290,14 @@ export function NotificationCenter({
                                         )}
                                         {pid && (
                                             <div className="notification-origin">
-                                                <span>原帖 #{pid}</span>
-                                                {hole?.text && <p>{displayText(hole.text)}</p>}
+                                                <span>
+                                                    原帖 <HoleId pid={pid} />
+                                                </span>
+                                                {hole?.text && (
+                                                    <p>
+                                                        <TextWithHoleIds text={displayText(hole.text)} />
+                                                    </p>
+                                                )}
                                             </div>
                                         )}
                                     </article>
@@ -292,9 +315,7 @@ export function NotificationCenter({
                                 </button>
                             )}
                         </>
-                    ) : (
-                        <EmptyState mode="latest" searching={false} message="暂无消息" />
-                    )}
+                    ) : null}
                 </div>
             </section>
         </div>

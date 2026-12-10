@@ -10,6 +10,7 @@ import {
     WindowsRegular,
 } from '@mingcute/react/core-regular';
 import { type FormEvent, memo, type RefObject, useEffect, useRef, useState } from 'react';
+import { TextWithHoleIds } from '../components/HoleId';
 import { IconButton } from '../components/IconButton';
 import { AccountMenu } from '../features/account/AccountMenu';
 import type { useTreeholeAccount } from '../features/account/useTreeholeAccount';
@@ -178,7 +179,9 @@ export const TopBar = memo(function TopBar({
                                         }}
                                     >
                                         <Search2Regular size={14} />
-                                        <span>{query}</span>
+                                        <span>
+                                            <TextWithHoleIds text={query} barePid />
+                                        </span>
                                     </button>
                                     <IconButton
                                         label={`删除搜索记录：${query}`}

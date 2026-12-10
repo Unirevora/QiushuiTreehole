@@ -4,10 +4,13 @@ import {
     InformationRegular,
     Loading3Regular,
 } from '@mingcute/react/core-regular';
-import type { ReactNode } from 'react';
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { ReportTarget } from '../../api';
+import { HoleId, TextWithHoleIds } from '../../components/HoleId';
 import { IconButton } from '../../components/IconButton';
+import { ToggleSwitch } from '../../components/ToggleSwitch';
+import { WindowCloseButton } from '../../components/WindowCloseButton';
 import type { DiscussionCache } from '../../lib/discussionCache';
 import { THREAD_OWNER, commentAuthorKey, commentSender } from '../../lib/presentation';
 import { useSheetHeight } from '../../lib/useSheetHeight';
@@ -17,6 +20,10 @@ import { ConfirmationDialog } from '../settings/ConfirmationDialog';
 import { CommentComposer } from './CommentComposer';
 import { CommentRow } from './CommentRow';
 import { useComments } from './useComments';
+
+function commentQuoteNames(comment: TreeholeComment) {
+    return [commentSender(comment), comment.name_tag, commentAuthorKey(comment)];
+}
 
 export function CommentsPanel({
     hole,
@@ -64,28 +71,60 @@ export function CommentsPanel({
         addPublishedComment,
     } = useComments({ hole, cache, onBestAnswerSelected, onNotice });
     const [authorFilter, setAuthorFilter] = useState<string | null>(null);
+    const [authorChip, setAuthorChip] = useState<{ label: string; color: string } | null>(null);
     const [replyTarget, setReplyTarget] = useState<TreeholeComment | null>(null);
     const [bestAnswerTarget, setBestAnswerTarget] = useState<TreeholeComment | null>(null);
+    const [located, setLocated] = useState<{ cid: number } | null>(null);
+    const [locatingCid, setLocatingCid] = useState<number | null>(null);
+    const [publishedCid, setPublishedCid] = useState<number | null>(null);
     const composerId = useId();
+    const sortGroup = useId();
     const inlineRef = useRef<HTMLElement>(null);
+    const scrollRef = useRef<HTMLDivElement>(null);
     const closeButtonRef = useRef<HTMLButtonElement>(null);
 
     useEffect(() => {
         setAuthorFilter(null);
+        setAuthorChip(null);
         setReplyTarget(null);
         setBestAnswerTarget(null);
+        setLocated(null);
+        setLocatingCid(null);
+        setPublishedCid(null);
     }, [hole.pid]);
 
     const visibleComments = useMemo(() => {
         if (!authorFilter) return comments;
         return comments.filter((comment) => commentAuthorKey(comment) === authorFilter);
     }, [authorFilter, comments]);
+    const emptyMessage =
+        loading || error || visibleComments.length
+            ? null
+            : !comments.length
+              ? { title: '尚待知音', subtitle: 'No comments' }
+              : authorFilter === THREAD_OWNER
+                ? { title: '未闻洞主', subtitle: 'No replies from the author' }
+                : { title: '静候回音', subtitle: `No replies from ${authorChip?.label ?? authorFilter}` };
+
+    useLayoutEffect(() => {
+        if (!located) return;
+        const row = scrollRef.current?.querySelector<HTMLElement>(`[data-cid="${located.cid}"]`);
+        if (!row) return;
+        row.focus({ preventScroll: true });
+        row.scrollIntoView?.({
+            block: displayMode === 'modal' ? 'start' : 'nearest',
+            behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+        });
+        const timer = window.setTimeout(() => setLocated(null), 2400);
+        return () => window.clearTimeout(timer);
+    }, [displayMode, located]);
 
     const inlineMeasureKey = `${hole.pid}:${loading ? 1 : 0}:${error}:${sort}:${authorFilter ?? ''}:${visibleComments.length}:${replyTarget?.cid ?? ''}`;
     useSheetHeight(inlineRef, displayMode === 'inline', undefined, inlineMeasureKey);
 
-    const handleAuthorClick = (comment: TreeholeComment) => {
+    const handleAuthorClick = (comment: TreeholeComment, label: string, color: string) => {
         const author = commentAuthorKey(comment);
+        if (author !== THREAD_OWNER && author !== authorFilter) setAuthorChip({ label, color });
         setAuthorFilter((current) => (current === author ? null : author));
         setReplyTarget(null);
     };
@@ -94,8 +133,47 @@ export function CommentsPanel({
         setReplyTarget((current) => (current?.cid === comment.cid ? null : comment));
     };
 
+    const locateQuote = async ({ cid, quote }: TreeholeComment) => {
+        if (!quote || locatingCid !== null || loadingMore) return;
+        const text = quote.text.trim();
+        let match: TreeholeComment | undefined;
+        const findSource = (items: TreeholeComment[], morePages = false) => {
+            if (quote.cid) return items.find((item) => item.cid === quote.cid && item.cid !== cid);
+            if (!text) return null;
+            for (const item of items) {
+                if (
+                    item.cid === cid ||
+                    item.text.trim() !== text ||
+                    !commentQuoteNames(item).includes(quote.name_tag)
+                )
+                    continue;
+                if (match && match.cid !== item.cid) return null;
+                match = item;
+            }
+            return morePages ? undefined : match;
+        };
+        let source = findSource(comments);
+        if (source === undefined && hasMore) {
+            setLocatingCid(cid);
+            try {
+                source = await loadMore(findSource);
+                if (source === undefined) return;
+            } finally {
+                setLocatingCid(null);
+            }
+        }
+        if (!source) {
+            onNotice('未找到这条引用的原评论');
+            return;
+        }
+        const sourceAuthor = commentAuthorKey(source);
+        setAuthorFilter((current) => (current === sourceAuthor ? current : null));
+        setLocated({ cid: source.cid });
+    };
+
     const handlePublished = (comment: TreeholeComment, replyCid?: number) => {
         addPublishedComment(comment);
+        setPublishedCid(comment.cid);
         setReplyTarget((current) => (current?.cid === replyCid ? null : current));
         setAuthorFilter(null);
         onCommentPublished();
@@ -109,108 +187,117 @@ export function CommentsPanel({
                         <ArrowLeftRegular size={18} />
                     </IconButton>
                 )}
-                <h2 id={`comments-title-${hole.pid}`}>
-                    {total} 条评论
+                <div className="discussion-title">
+                    <h2 id={`comments-title-${hole.pid}`}>{total} 条评论</h2>
+                    <div className="comment-filter" inert={!authorFilter || authorFilter === THREAD_OWNER}>
+                        <button
+                            className="comment-filter-clear"
+                            type="button"
+                            style={{ '--author-filter-color': authorChip?.color } as CSSProperties}
+                            onClick={() => setAuthorFilter(null)}
+                            aria-label={authorChip ? `取消只看 ${authorChip.label}` : undefined}
+                            title={authorChip?.label}
+                        >
+                            <span>{authorChip?.label}</span>
+                            <CloseRegular size={14} />
+                        </button>
+                    </div>
                     {Number(hole.kind) === 1 && (
                         <span className="bounty-comment-summary">
-                            {' '}
-                            · 悬赏{rewardCost ? ` ${rewardCost} 树叶` : ''}
+                            悬赏{rewardCost ? ` ${rewardCost} 树叶` : ''}
                             {Number(hole.has_reward_good) === 1 ? ' · 已采纳' : ''}
                         </span>
                     )}
-                    {authorFilter && (
-                        <span>
-                            {' '}
-                            · {authorFilter} {visibleComments.length} 条
-                        </span>
-                    )}
-                </h2>
+                </div>
                 <div className="comment-header-actions">
-                    <button
-                        type="button"
-                        className={`owner-filter ${authorFilter === THREAD_OWNER ? 'active' : ''}`}
-                        aria-pressed={authorFilter === THREAD_OWNER}
-                        onClick={() => {
-                            setAuthorFilter((current) => (current === THREAD_OWNER ? null : THREAD_OWNER));
+                    <ToggleSwitch
+                        className="owner-filter"
+                        checked={authorFilter === THREAD_OWNER}
+                        onChange={(enabled) => {
+                            setAuthorFilter(enabled ? THREAD_OWNER : null);
                             setReplyTarget(null);
                         }}
                     >
                         只看洞主
-                    </button>
-                    <div className="segmented" aria-label="评论排序">
-                        <button
-                            type="button"
-                            className={sort === 'asc' ? 'active' : ''}
-                            onClick={() => setSort('asc')}
-                        >
-                            默认
-                        </button>
-                        <button
-                            type="button"
-                            className={sort === 'desc' ? 'active' : ''}
-                            onClick={() => setSort('desc')}
-                        >
-                            最新
-                        </button>
+                    </ToggleSwitch>
+                    <div className="segmented" role="radiogroup" aria-label="评论排序">
+                        {(['asc', 'desc'] as const).map((option) => (
+                            <label key={option}>
+                                <input
+                                    className="visually-hidden"
+                                    type="radio"
+                                    name={sortGroup}
+                                    checked={sort === option}
+                                    onChange={() => setSort(option)}
+                                />
+                                <span className="segmented-option">{option === 'asc' ? '默认' : '最新'}</span>
+                            </label>
+                        ))}
                     </div>
                 </div>
-                <IconButton label="关闭评论" className="drawer-close" ref={closeButtonRef} onClick={onClose}>
-                    <CloseRegular size={20} />
-                </IconButton>
+                <WindowCloseButton
+                    label="关闭评论"
+                    className="drawer-close"
+                    ref={closeButtonRef}
+                    onClick={onClose}
+                />
+                {loadingReference && (
+                    <div className="reference-loading" role="status">
+                        <Loading3Regular className="spin" size={15} />
+                        <span>
+                            正在打开 <HoleId pid={loadingReference} />
+                        </span>
+                    </div>
+                )}
             </header>
             <div
+                ref={scrollRef}
                 id={`comments-list-${hole.pid}`}
                 className="comments-scroll"
                 role={displayMode === 'modal' ? 'region' : undefined}
                 aria-label={displayMode === 'modal' ? '评论列表' : undefined}
                 tabIndex={displayMode === 'modal' ? 0 : undefined}
             >
-                {loadingReference && (
-                    <div className="reference-loading" role="status">
-                        <Loading3Regular className="spin" size={15} /> 正在打开 #{loadingReference}
-                    </div>
-                )}
                 {summary}
                 <div className="comments-anchor" id={`comments-anchor-${hole.pid}`} />
+                <EmptyState message={emptyMessage} />
                 {loading ? (
                     <LoadingRows />
                 ) : error ? (
                     <div className="inline-error">
                         <InformationRegular size={18} />
-                        {error}
+                        <span>
+                            <TextWithHoleIds text={error} />
+                        </span>
                     </div>
                 ) : comments.length ? (
                     <>
-                        {visibleComments.length ? (
-                            visibleComments.map((comment) => (
-                                <CommentRow
-                                    key={comment.cid}
-                                    comment={comment}
-                                    rewardCost={rewardCost}
-                                    canSetBest={canSelectBest && Number(comment.is_lz) === 0}
-                                    settingBest={settingBestCid === comment.cid}
-                                    filtered={authorFilter === commentAuthorKey(comment)}
-                                    replySelected={replyTarget?.cid === comment.cid}
-                                    composerId={composerId}
-                                    onAuthorClick={handleAuthorClick}
-                                    onReply={handleReply}
-                                    onReport={onReport}
-                                    onPid={onPid}
-                                    onSetBest={setBestAnswerTarget}
-                                />
-                            ))
-                        ) : (
-                            <EmptyState
-                                mode="latest"
-                                searching
-                                message={`暂时没有 ${authorFilter || '该用户'} 的回复`}
+                        {visibleComments.map((comment) => (
+                            <CommentRow
+                                key={comment.cid}
+                                comment={comment}
+                                rewardCost={rewardCost}
+                                canSetBest={canSelectBest && Number(comment.is_lz) === 0}
+                                settingBest={settingBestCid === comment.cid}
+                                filtered={authorFilter === commentAuthorKey(comment)}
+                                replySelected={replyTarget?.cid === comment.cid}
+                                located={located?.cid === comment.cid}
+                                justPublished={publishedCid === comment.cid}
+                                locating={locatingCid === comment.cid}
+                                composerId={composerId}
+                                onAuthorClick={handleAuthorClick}
+                                onReply={handleReply}
+                                onLocateQuote={(target) => void locateQuote(target)}
+                                onReport={onReport}
+                                onPid={onPid}
+                                onSetBest={setBestAnswerTarget}
                             />
-                        )}
+                        ))}
                         {hasMore && (
                             <button
                                 type="button"
                                 className="load-comments"
-                                onClick={loadMore}
+                                onClick={() => void loadMore()}
                                 disabled={loadingMore}
                             >
                                 {loadingMore && <Loading3Regular className="spin" size={16} />}
@@ -218,9 +305,7 @@ export function CommentsPanel({
                             </button>
                         )}
                     </>
-                ) : (
-                    <EmptyState mode="latest" searching={false} message="还没有评论" />
-                )}
+                ) : null}
             </div>
         </>
     );

@@ -8,11 +8,14 @@ import {
 import { type FormEvent } from 'react';
 import { publishComment } from '../../api';
 import { IconButton } from '../../components/IconButton';
+import { recordCommentParticipation } from '../../lib/commentParticipation';
 import { commentSender } from '../../lib/presentation';
 import type { PostingIdentity, TreeholeComment } from '../../types';
 import { ComposerInput } from '../composer/ComposerInput';
 import { PostingIdentityControls } from '../composer/PostingIdentityControls';
 import { useComposerDraft } from '../composer/useComposerDraft';
+
+const COMMENT_PLACEHOLDERS = ['写下你的评论…', '说说你的看法…', '给这个树洞留句话…'] as const;
 
 export function CommentComposer({
     id,
@@ -58,6 +61,7 @@ export function CommentComposer({
         try {
             const upload = await prepareImage();
             const comment = await publishComment(pid, trimmed, replyTo, upload, buildIdentity());
+            recordCommentParticipation(pid);
             resetDraft();
             onPublished(comment, replyTo?.cid);
             onNotice('评论已发布');
@@ -69,7 +73,7 @@ export function CommentComposer({
     };
 
     return (
-        <form id={id} className="composer comment-composer" onSubmit={submit}>
+        <form id={id} className="composer comment-composer" onSubmit={submit} aria-busy={publishing}>
             {replyLabel && (
                 <div className="comment-reply-context">
                     <span>{replyLabel}</span>
@@ -81,7 +85,8 @@ export function CommentComposer({
             <ComposerInput
                 value={text}
                 onChange={setText}
-                placeholder={replyLabel ?? '理性发言，友善互动'}
+                placeholder={replyTo ? '写下你的回复…' : undefined}
+                placeholders={COMMENT_PLACEHOLDERS}
                 aria-label={replyLabel ?? '评论内容'}
                 maxLength={1000}
             />
@@ -90,7 +95,7 @@ export function CommentComposer({
                     <img src={previewUrl || undefined} alt="待发布评论图片预览" />
                     <span>{image.name}</span>
                     <IconButton label="移除图片" onClick={() => setImage(undefined)}>
-                        <Delete2Regular size={15} />
+                        <Delete2Regular size={16} />
                     </IconButton>
                 </div>
             )}
@@ -103,7 +108,7 @@ export function CommentComposer({
                         title="添加评论图片"
                         onClick={() => imageInputRef.current?.click()}
                     >
-                        <PicRegular size={18} />
+                        <PicRegular size={16} />
                         <span>图片</span>
                     </button>
                     <PostingIdentityControls
@@ -123,11 +128,11 @@ export function CommentComposer({
                         disabled={publishing || (!text.trim() && !image)}
                     >
                         {publishing ? (
-                            <Loading3Regular className="spin" size={18} />
+                            <Loading3Regular className="spin" size={16} />
                         ) : (
-                            <SendRegular size={18} />
+                            <SendRegular size={16} />
                         )}
-                        发布
+                        {publishing ? '发布中…' : '发布'}
                     </button>
                 </div>
             </div>
@@ -135,6 +140,7 @@ export function CommentComposer({
                 ref={imageInputRef}
                 className="visually-hidden"
                 type="file"
+                tabIndex={-1}
                 accept="image/jpeg,image/png,image/gif"
                 onChange={(event) => {
                     setImage(event.target.files?.[0]);

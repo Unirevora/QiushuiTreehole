@@ -86,24 +86,40 @@ export function useComments({
         }
     };
 
-    const loadMore = async () => {
-        const nextPage = page + 1;
+    const loadMore = async (
+        find?: (items: TreeholeComment[], morePages: boolean) => TreeholeComment | null | undefined,
+    ) => {
+        if (loading || loadingMore || page >= lastPage) return;
         requestController.current?.abort();
         const controller = new AbortController();
         requestController.current = controller;
         setLoadingMore(true);
         try {
-            const result = await fetchComments(hole, nextPage, sort, controller.signal);
-            if (controller.signal.aborted) return;
-            setComments((current) => {
-                const known = new Set(current.map((comment) => comment.cid));
-                return [...current, ...result.items.filter((comment) => !known.has(comment.cid))];
-            });
-            setPage(nextPage);
-            setLastPage(result.lastPage);
+            let nextPage = page + 1;
+            let finalPage = lastPage;
+            do {
+                const { items, lastPage: availablePages } = await fetchComments(
+                    hole,
+                    nextPage,
+                    sort,
+                    controller.signal,
+                );
+                if (controller.signal.aborted) return;
+                setComments((current) => {
+                    const known = new Set(current.map((comment) => comment.cid));
+                    return [...current, ...items.filter((comment) => !known.has(comment.cid))];
+                });
+                setPage(nextPage);
+                setLastPage(availablePages);
+                const found = find?.(items, nextPage < availablePages);
+                if (found !== undefined) return found;
+                nextPage += 1;
+                finalPage = availablePages;
+            } while (find && nextPage <= finalPage);
+            return null;
         } catch (nextError) {
             if (!controller.signal.aborted && (nextError as Error).name !== 'AbortError') {
-                setError(nextError instanceof Error ? nextError.message : '评论加载失败');
+                onNotice(nextError instanceof Error ? nextError.message : '评论加载失败');
             }
         } finally {
             if (!controller.signal.aborted) setLoadingMore(false);

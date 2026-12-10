@@ -117,7 +117,14 @@ export async function publishComment(
             timestamp: Math.floor(Date.now() / 1000),
             likenum: 0,
             is_lz: mockHoles.find((hole) => hole.pid === pid)?.islz === 1 ? 1 : 0,
-            quote: replyTo ? { name_tag: replyTo.name || '洞友', text: replyTo.text } : undefined,
+            is_author: 1,
+            quote: replyTo
+                ? {
+                      cid: replyTo.cid,
+                      name_tag: replyTo.name || replyTo.name_tag || '洞友',
+                      text: replyTo.text,
+                  }
+                : undefined,
             media_ids: mediaId ? String(mediaId) : undefined,
             exclusive_id_id: identity.exclusiveId,
             exclusive_id_info: identity.exclusiveId ? { exclusive_id: identity.exclusiveName } : undefined,
@@ -166,7 +173,7 @@ export async function publishComment(
         timestamp: Math.floor(Date.now() / 1000),
         likenum: 0,
         quote: replyTo
-            ? { name_tag: replyTo.name || replyTo.name_tag || '洞友', text: replyTo.text }
+            ? { cid: replyTo.cid, name_tag: replyTo.name || replyTo.name_tag || '洞友', text: replyTo.text }
             : undefined,
         media_ids: mediaId ? String(mediaId) : undefined,
         exclusive_id_id: identity.exclusiveId,

@@ -1,4 +1,7 @@
 .composer {
+  --composer-control-height: 34px;
+  --composer-control-padding: 7px;
+  --composer-control-radius: var(--radius-sm);
   padding: var(--space-3) 21px 10px;
   border: 1px solid transparent;
   border-radius: var(--radius-lg);
@@ -11,7 +14,7 @@
   width: 100%;
   min-height: 36px;
   max-height: 180px;
-  padding: 2px 1px 6px;
+  padding: 2px 0 6px;
   overflow-y: auto;
   resize: none;
   border: 0;
@@ -19,13 +22,15 @@
   background: transparent;
   color: var(--text);
   font: inherit;
-  font-size: 15px;
-  line-height: 1.65;
-  transition: height 200ms var(--glass-ease);
+  font-size: var(--type-body);
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-body);
+  transition: height 150ms var(--glass-ease);
 }
 
 .composer > textarea::placeholder {
-  color: var(--text-tertiary);
+  color: color-mix(in srgb, var(--text-tertiary) 88%, var(--surface-raised));
+  font-size: 0.94em;
 }
 
 .composer > textarea:focus-visible {
@@ -38,8 +43,9 @@
 
 .composer-footer {
   display: flex;
-  align-items: center;
+  align-items: end;
   justify-content: space-between;
+  gap: var(--space-1);
   min-height: 38px;
   padding-top: 8px;
   border-top: 1px solid var(--border);
@@ -55,6 +61,25 @@
 .composer-tools {
   flex-wrap: wrap;
   min-width: 0;
+  row-gap: 0;
+}
+
+.composer-tools
+  :is(
+    .composer-tool,
+    .tag-picker-trigger,
+    .identity-select-trigger,
+    .identity-toggle,
+    .identity-type-options label
+  ) {
+  min-height: var(--composer-control-height);
+  padding-inline: var(--composer-control-padding);
+  border-radius: var(--composer-control-radius);
+  font-size: var(--type-control);
+}
+
+.composer-submit-area {
+  flex: 0 0 auto;
 }
 
 .composer-tool {
@@ -62,18 +87,25 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  height: 30px;
-  padding: 0 7px;
+  padding-block: 0;
   border: 0;
-  border-radius: 5px;
   background: transparent;
   color: var(--text-secondary);
-  font-size: 11px;
+}
+
+.composer-tools :is(.composer-tool, .tag-picker-trigger, .identity-select-trigger) > svg,
+.composer .primary-button > svg {
+  display: block;
+  flex: none;
 }
 
 .composer-tool:hover {
   background: var(--surface-hover);
   color: var(--text);
+}
+
+.composer-tool:active {
+  background: var(--surface-pressed);
 }
 
 .composer-tool.active {
@@ -138,7 +170,8 @@
 
 .composer-submit-area > span {
   color: var(--text-tertiary);
-  font-size: 10px;
+  font-size: var(--type-caption);
+  font-variant-numeric: tabular-nums;
 }
 
 .primary-button {
@@ -150,11 +183,11 @@
   height: 36px;
   padding: 0 13px;
   border: 1px solid transparent;
-  border-radius: 999px;
+  border-radius: var(--chip-radius);
   background-color: var(--primary-action);
   color: #ffffff;
-  font-size: 12px;
-  font-weight: 600;
+  font-size: var(--type-control);
+  font-weight: var(--weight-emphasis);
   transition:
     border-color 180ms ease,
     background-color 180ms ease,
@@ -177,6 +210,18 @@
   color: var(--text-tertiary);
 }
 
+.composer[aria-busy='true'] .primary-button:disabled {
+  background-color: var(--tint-fill);
+  color: var(--accent);
+  cursor: progress;
+}
+
+.composer .primary-button {
+  min-width: 86px;
+  border-radius: var(--radius-md);
+  font-size: var(--type-action);
+}
+
 .primary-button:active:not(:disabled),
 .search-submit:active {
   scale: 0.98;
@@ -186,21 +231,41 @@
   display: flex;
   align-items: center;
   gap: 9px;
-  min-height: 50px;
+  min-height: 52px;
   margin: 0 0 7px;
   padding: 5px 7px;
   border: 1px solid var(--border);
   border-radius: 6px;
   background: var(--surface-hover);
   color: var(--text-secondary);
-  font-size: 11px;
+  font-size: var(--type-control);
 }
 
 .composer-attachment img {
-  width: 38px;
-  height: 38px;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
   border-radius: 4px;
   object-fit: cover;
+  outline: 1px solid var(--reading-edge);
+  outline-offset: -1px;
+}
+
+@media (max-width: 460px) {
+  .composer-tools {
+    column-gap: 2px;
+  }
+
+  .composer-submit-area {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+  }
+
+  .composer-submit-area .primary-button {
+    min-width: 68px;
+    padding-inline: var(--space-2);
+  }
 }
 
 .composer-attachment > span {

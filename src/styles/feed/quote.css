@@ -1,33 +1,11 @@
 .quoted-hole {
   max-inline-size: 40ic;
-  position: relative;
-  --quote-rule: var(--accent);
+  --quote-color: var(--accent);
   margin: var(--space-2) 0 2px var(--space-1);
-  padding: 5px var(--space-2) 6px 14px;
-  --quote-fill: color-mix(in srgb, var(--quote-rule) 9%, transparent);
-  border-radius: var(--radius-sm) 0 0 var(--radius-sm);
-  background: linear-gradient(90deg, var(--quote-fill) 73%, transparent);
-  color: var(--text-secondary);
-  cursor: pointer;
-}
-
-.quoted-hole::before {
-  position: absolute;
-  inset: 7px auto 7px 5px;
-  width: 3px;
-  border-radius: var(--radius-xs);
-  background-color: color-mix(in srgb, var(--quote-rule) 70%, transparent);
-  pointer-events: none;
-  content: '';
 }
 
 .quoted-hole.is-bounty {
-  --quote-rule: var(--warning);
-}
-
-.quoted-hole:hover,
-.quoted-hole:focus-visible {
-  --quote-fill: color-mix(in srgb, var(--quote-rule) 15%, transparent);
+  --quote-color: var(--warning);
 }
 
 .quoted-hole:focus-visible {
@@ -60,7 +38,6 @@
   color: var(--text-secondary);
   font-variant-numeric: tabular-nums;
   font-size: 12px;
-  font-weight: 400;
 }
 
 .quoted-hole-meta button:hover {
@@ -69,8 +46,6 @@
 
 .quoted-hole-text {
   margin-top: 4px;
-  font-size: 13px;
-  line-height: 1.68;
   overflow-wrap: anywhere;
   white-space: pre-wrap;
 }

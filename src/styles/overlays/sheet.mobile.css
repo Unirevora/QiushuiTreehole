@@ -1,5 +1,5 @@
 @media (max-width: 760px) {
-  :is(.comments-drawer, .discussion-sheet, .notification-dialog) {
+  .notification-dialog {
     --sheet-gutter: 16px;
   }
 
@@ -9,6 +9,7 @@
   }
 
   .discussion-sheet {
+    --discussion-gutter: var(--space-4);
     --discussion-gap: 8px;
     --discussion-vertical-inset: calc(
       max(8px, env(safe-area-inset-top)) + max(8px, env(safe-area-inset-bottom))
@@ -25,28 +26,9 @@
     padding-block: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-bottom));
   }
 
-  .drawer-header {
-    flex-basis: 60px;
-    padding: 0 10px 0 16px;
-  }
-
-  .drawer-close {
-    flex-basis: 32px;
-    width: 32px;
-    min-width: 32px;
-  }
-
-  .comment-row {
-    padding: var(--space-3) var(--space-2);
-  }
-
   .comments-inline {
-    --inline-comment-gutter: 16px;
+    --discussion-gutter: var(--space-4);
     padding-bottom: 16px;
-  }
-
-  .comments-inline .drawer-header {
-    padding: 0;
   }
 
   .settings-dialog {

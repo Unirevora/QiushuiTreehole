@@ -1,6 +1,7 @@
-import { CloseRegular, FullscreenRegular, ZoomInRegular, ZoomOutRegular } from '@mingcute/react/core-regular';
+import { FullscreenRegular, ZoomInRegular, ZoomOutRegular } from '@mingcute/react/core-regular';
 import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'react';
 import { createPortal } from 'react-dom';
+import { WindowCloseButton } from './WindowCloseButton';
 
 const MIN_LIGHTBOX_ZOOM = 0.25;
 const MAX_LIGHTBOX_ZOOM = 8;
@@ -252,18 +253,16 @@ export function ImageLightbox({
                     />
                 </div>
             </div>
-            <button
-                type="button"
+            <WindowCloseButton
                 className="image-lightbox-close"
-                aria-label="关闭图片预览"
+                label="关闭图片预览"
+                data-tooltip={undefined}
                 autoFocus
                 onClick={(event) => {
                     event.stopPropagation();
                     onClose();
                 }}
-            >
-                <CloseRegular size={24} />
-            </button>
+            />
             <div className="image-lightbox-toolbar" role="group" aria-label="图片缩放">
                 <button
                     type="button"

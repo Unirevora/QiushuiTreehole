@@ -14,7 +14,15 @@ export function normalizeComment(comment: TreeholeComment): TreeholeComment {
     const rawQuote: unknown = comment.quote;
     const quote =
         isRecord(rawQuote) && typeof rawQuote.name_tag === 'string' && typeof rawQuote.text === 'string'
-            ? { name_tag: rawQuote.name_tag, text: rawQuote.text }
+            ? {
+                  ...(typeof rawQuote.cid === 'number' &&
+                  Number.isSafeInteger(rawQuote.cid) &&
+                  rawQuote.cid > 0
+                      ? { cid: rawQuote.cid }
+                      : {}),
+                  name_tag: rawQuote.name_tag,
+                  text: rawQuote.text,
+              }
             : undefined;
     const name = displayText(comment.name || comment.name_tag);
 

@@ -18,8 +18,6 @@ export default defineConfig(({ command }) => ({
         __PUBLIC_USERSCRIPT__: JSON.stringify(isUserscript && command === 'build'),
     },
     build: {
-        assetsInlineLimit: (filePath) =>
-            isUserscript && filePath.endsWith('/qihei-lenovo.woff2') ? true : undefined,
         minify: 'oxc',
     },
     plugins: [

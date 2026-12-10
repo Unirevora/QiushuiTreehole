@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import type { Hole } from '../../types';
+import { mockComments } from '../../mock';
 import { CommentsPanel } from './CommentsPanel';
 
 const hole: Hole = {
@@ -14,7 +15,7 @@ const hole: Hole = {
     is_follow: 0,
 };
 
-function renderPanel() {
+function renderPanel(thread = hole) {
     const handlers = {
         onClose: vi.fn(),
         onCommentPublished: vi.fn(),
@@ -24,7 +25,7 @@ function renderPanel() {
         onPid: vi.fn(),
     };
     const { container } = render(
-        <CommentsPanel hole={hole} displayMode="inline" identities={[]} {...handlers} />,
+        <CommentsPanel hole={thread} displayMode="inline" identities={[]} {...handlers} />,
     );
     return { ...handlers, container };
 }
@@ -42,18 +43,19 @@ describe('CommentsPanel', () => {
         renderPanel();
         await screen.findByText('蹲一个结束后的返图。');
 
-        const ownerFilter = screen.getByRole('button', { name: '只看洞主' });
+        const ownerFilter = screen.getByRole('switch', { name: '只看洞主' });
         fireEvent.click(ownerFilter);
 
-        expect(ownerFilter.getAttribute('aria-pressed')).toBe('true');
-        expect(screen.getByText('暂时没有 洞主 的回复')).toBeTruthy();
+        expect(ownerFilter.getAttribute('aria-checked')).toBe('true');
+        expect(screen.getByText('未闻洞主')).toBeTruthy();
+        expect(screen.getByText('No replies from the author')).toBeTruthy();
     });
 
     it('reloads the thread newest first', async () => {
         const { container } = renderPanel();
         await screen.findByText('蹲一个结束后的返图。');
 
-        fireEvent.click(screen.getByRole('button', { name: '最新' }));
+        fireEvent.click(screen.getByRole('radio', { name: '最新' }));
         await screen.findByText('蹲一个结束后的返图。');
 
         const [firstRow] = [...container.querySelectorAll('.comment-row')];
@@ -66,5 +68,72 @@ describe('CommentsPanel', () => {
 
         fireEvent.click(screen.getByRole('button', { name: '举报 Bob 的回复' }));
         expect(onReport).toHaveBeenCalledWith({ pid: hole.pid, cid: 81012 });
+    });
+
+    it('locates the original of an older quote even when its author is filtered out', async () => {
+        renderPanel({ ...hole, pid: 39403877, reply: 3 });
+        const bob = await screen.findByRole('button', { name: /^Bob$/ });
+        fireEvent.click(bob);
+        expect(screen.queryByRole('button', { name: /^Alice$/ })).toBeNull();
+
+        fireEvent.click(screen.getByRole('button', { name: '定位到 Alice 的原评论' }));
+        expect(document.activeElement?.getAttribute('data-cid')).toBe('81001');
+        expect(document.activeElement?.classList.contains('is-located')).toBe(true);
+        expect(bob.getAttribute('aria-pressed')).toBe('false');
+    });
+
+    it('loads the page containing the original when the quote body is clicked', async () => {
+        const pid = 42000007;
+        const originalText = '第二页里的原评论';
+        mockComments[pid] = [
+            { pid, cid: 1, name: 'Alice', text: originalText, timestamp: 1 },
+            ...Array.from({ length: 14 }, (_, index) => ({
+                pid,
+                cid: index + 2,
+                name: 'Carol',
+                text: '其他评论',
+                timestamp: index + 2,
+            })),
+            {
+                pid,
+                cid: 16,
+                name: 'Bob',
+                text: '引用测试',
+                quote: { cid: 1, name_tag: 'Alice', text: originalText },
+                timestamp: 16,
+            },
+        ];
+        try {
+            renderPanel({ ...hole, pid, reply: 16 });
+            fireEvent.click(screen.getByRole('radio', { name: '最新' }));
+            const quotedText = await screen.findByText(originalText);
+            expect(screen.queryByRole('button', { name: /^Alice$/ })).toBeNull();
+            fireEvent.click(quotedText);
+            await waitFor(() => expect(document.activeElement?.getAttribute('data-cid')).toBe('1'));
+        } finally {
+            delete mockComments[pid];
+        }
+    });
+
+    it('does not jump to an ambiguous legacy quote across comment pages', async () => {
+        const pid = 42000008;
+        const repeatedText = '相同的回复';
+        mockComments[pid] = Array.from({ length: 32 }, (_, index) => ({
+            pid,
+            cid: index + 1,
+            name: index === 0 || index === 16 ? 'Alice' : 'Bob',
+            text: index === 0 || index === 16 ? repeatedText : '其他评论',
+            quote: index === 31 ? { name_tag: 'Alice', text: repeatedText } : undefined,
+            timestamp: index + 1,
+        }));
+        try {
+            const { onNotice, container } = renderPanel({ ...hole, pid, reply: 32 });
+            fireEvent.click(screen.getByRole('radio', { name: '最新' }));
+            fireEvent.click(await screen.findByText(repeatedText));
+            await waitFor(() => expect(onNotice).toHaveBeenCalledWith('未找到这条引用的原评论'));
+            expect(container.querySelector('.is-located')).toBeNull();
+        } finally {
+            delete mockComments[pid];
+        }
     });
 });

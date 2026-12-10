@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { Fragment, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { displayText } from '../normalize';
 
@@ -107,19 +107,26 @@ export function RichText({
                         </a>
                     );
                 }
-                if (pid !== undefined) {
+                if (pid !== undefined && onPid) {
                     return (
                         <button
                             type="button"
-                            className="inline-pid"
+                            className="inline-pid hole-id"
                             key={index}
                             onClick={(event) => {
                                 event.stopPropagation();
-                                onPid?.(pid);
+                                onPid(pid);
                             }}
                         >
                             {content}
                         </button>
+                    );
+                }
+                if (pid !== undefined && piece.startsWith('#')) {
+                    return (
+                        <strong className="hole-id" key={index}>
+                            {content}
+                        </strong>
                     );
                 }
                 return <Fragment key={index}>{content}</Fragment>;
@@ -134,12 +141,16 @@ export function ExpandableRichText({
     highlightTerms = NO_HIGHLIGHTS,
     className,
     collapsedLines,
+    expandLabel = '展开全文',
+    prefix,
 }: {
     text: unknown;
     onPid?: (pid: number) => void;
     highlightTerms?: readonly string[];
     className: string;
     collapsedLines: number;
+    expandLabel?: string;
+    prefix?: ReactNode;
 }) {
     const [expanded, setExpanded] = useState(false);
     const [overflowing, setOverflowing] = useState(false);
@@ -167,6 +178,7 @@ export function ExpandableRichText({
                 style={{ '--collapsed-lines': collapsedLines } as CSSProperties}
             >
                 <div ref={contentRef}>
+                    {prefix}
                     <RichText text={safeText} onPid={onPid} highlightTerms={highlightTerms} />
                 </div>
             </div>
@@ -180,7 +192,7 @@ export function ExpandableRichText({
                         setExpanded((current) => !current);
                     }}
                 >
-                    {expanded ? '收起' : '展开全文'}
+                    {expanded ? '收起' : expandLabel}
                 </button>
             )}
         </div>

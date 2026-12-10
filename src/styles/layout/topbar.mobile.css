@@ -49,10 +49,6 @@
     height: 36px;
   }
 
-  .search-box input {
-    font-size: 12px;
-  }
-
   .search-history {
     position: fixed;
     top: 53px;

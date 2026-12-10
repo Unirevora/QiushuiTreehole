@@ -45,7 +45,7 @@
   overflow-wrap: anywhere;
 }
 
-.notice-text strong {
+.notice-text > strong {
   font-size: 13px;
   font-weight: 600;
 }

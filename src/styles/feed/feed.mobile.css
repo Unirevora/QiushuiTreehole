@@ -10,7 +10,6 @@
 
   .composer > textarea {
     min-height: 32px;
-    font-size: 13px;
   }
 
   .composer-tool span {
@@ -31,8 +30,8 @@
   }
 
   .hole-text {
-    font-size: 14px;
-    line-height: 1.72;
+    font-size: 15px;
+    line-height: var(--leading-body);
   }
 
   .hole-actions {

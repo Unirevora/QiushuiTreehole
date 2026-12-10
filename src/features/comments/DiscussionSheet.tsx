@@ -45,7 +45,11 @@ export function DiscussionSheet({
     useEffect(() => {
         document.body.classList.add('drawer-open');
         const onKeyDown = (event: KeyboardEvent) => {
-            if (event.key === 'Escape' && !document.querySelector('dialog:modal')) {
+            if (
+                event.key === 'Escape' &&
+                !event.defaultPrevented &&
+                !document.querySelector('dialog:modal')
+            ) {
                 closeRef.current();
             }
         };
@@ -67,7 +71,7 @@ export function DiscussionSheet({
             <button
                 type="button"
                 className="drawer-scrim"
-                aria-label="关闭评论"
+                aria-hidden="true"
                 tabIndex={-1}
                 onClick={onClose}
             />

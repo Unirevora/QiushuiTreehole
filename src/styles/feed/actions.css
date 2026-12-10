@@ -26,6 +26,17 @@
     color 140ms ease;
 }
 
+:is(
+    .hole-actions > button,
+    .bookmark-anchor > button,
+    .copy-anchor > button,
+    .hole-end-actions > .report-hole
+  )
+  > svg {
+  display: block;
+  flex: none;
+}
+
 .hole-actions > button:hover,
 .bookmark-anchor > button:hover,
 .copy-anchor > button:hover,
@@ -49,22 +60,21 @@
 
 .bookmark-anchor > .bookmark-menu-trigger {
   justify-content: center;
-  width: 22px;
-  min-width: 22px;
+  width: 24px;
+  min-width: 24px;
   margin-left: -2px;
   padding: 0;
   border-radius: 2px 5px 5px 2px;
 }
 
 .hole-actions > .praise-button.is-active,
-.hole-actions > .praise-button.is-active:hover,
-.hole-actions > .has-comments,
-.hole-actions > .has-comments:hover {
+.hole-actions > .praise-button.is-active:hover {
   color: var(--active-icon);
 }
 
-.hole-actions > .has-comments span {
-  color: var(--text-tertiary);
+.hole-actions > .comment-action.is-commented,
+.hole-actions > .comment-action.is-commented:hover {
+  color: var(--accent);
 }
 
 .blocked-content {

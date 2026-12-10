@@ -1,4 +1,5 @@
 import { commentsForHole, setMockBestAnswer } from '../mock';
+import { recordCommentParticipation } from '../lib/commentParticipation';
 import { normalizeComment, resolveCommentTotal } from '../normalize';
 import type { Hole, PageResult, TreeholeComment } from '../types';
 import { isDemo, waitForDemo } from './demo';
@@ -16,8 +17,10 @@ export async function fetchComments(
             sort === 'asc' ? a.timestamp - b.timestamp : b.timestamp - a.timestamp,
         );
         const limit = 15;
+        const items = ordered.slice((page - 1) * limit, page * limit);
+        if (items.some((comment) => Number(comment.is_author) === 1)) recordCommentParticipation(hole.pid);
         return {
-            items: ordered.slice((page - 1) * limit, page * limit),
+            items,
             total: ordered.length,
             lastPage: Math.max(1, Math.ceil(ordered.length / limit)),
         };
@@ -34,6 +37,9 @@ export async function fetchComments(
         signal,
     });
     const items = (payload.list ?? []).map(normalizeComment);
+    if (!signal?.aborted && items.some((comment) => Number(comment.is_author) === 1)) {
+        recordCommentParticipation(hole.pid);
+    }
     // This endpoint's `total` is the page size (usually 15), not the number of
     // comments. The post's `reply` field is the authoritative comment count.
     const total = resolveCommentTotal(hole.reply, page, limit, items.length);

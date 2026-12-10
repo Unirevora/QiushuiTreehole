@@ -2,6 +2,7 @@ import { CheckRegular } from '@mingcute/react/core-regular';
 import { memo, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import type { ReportTarget } from '../api';
+import { TextWithHoleIds } from '../components/HoleId';
 import { Notice } from '../components/Notice';
 import { BookmarkDeleteDialog } from '../features/bookmarks/BookmarkDialogs';
 import { CommentsPanel } from '../features/comments/CommentsPanel';
@@ -148,7 +149,13 @@ export const AppOverlays = memo(function AppOverlays({
                                     onOpenComments={() =>
                                         document
                                             .getElementById(`comments-anchor-${sheetHole.pid}`)
-                                            ?.scrollIntoView({ behavior: 'smooth' })
+                                            ?.scrollIntoView({
+                                                behavior: window.matchMedia(
+                                                    '(prefers-reduced-motion: reduce)',
+                                                ).matches
+                                                    ? 'instant'
+                                                    : 'smooth',
+                                            })
                                     }
                                     onReport={onReport}
                                     blockingWords={blockingWords}
@@ -216,7 +223,11 @@ export const AppOverlays = memo(function AppOverlays({
             />
             <div className="notice-stack">
                 <AuthExpiredPrompt />
-                {toast && <Notice icon={<CheckRegular size={17} />}>{toast}</Notice>}
+                {toast && (
+                    <Notice icon={<CheckRegular size={17} />}>
+                        <TextWithHoleIds text={toast} />
+                    </Notice>
+                )}
             </div>
         </>
     );

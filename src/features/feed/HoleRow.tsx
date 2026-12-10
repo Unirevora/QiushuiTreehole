@@ -1,8 +1,6 @@
 import {
-    AwardRegular,
     BookmarkRegular,
     Copy2Regular,
-    DownSmallRegular,
     HeartRegular,
     Flag1Regular,
     Message3Regular,
@@ -10,13 +8,16 @@ import {
 } from '@mingcute/react/core-regular';
 import { BookmarkFilled, HeartFilled, Message3Filled } from '@mingcute/react/core-filled';
 import type { CSSProperties, MouseEvent as ReactMouseEvent } from 'react';
-import { memo, useEffect, useState } from 'react';
+import { memo, useEffect, useState, useSyncExternalStore } from 'react';
 import type { ReportTarget } from '../../api';
+import { BountyBanner } from '../../components/BountyBanner';
+import { DropdownCaret } from '../../components/DropdownCaret';
 import { IdentityBadges, NamedIdentity } from '../../components/IdentityBadges';
 import { commentColorIndex, commentColorToken } from '../../commentColors';
 import { ExpandableRichText } from '../../components/RichText';
 import { MediaImages, PostImage } from '../../components/MediaImages';
 import { findBlockingWord } from '../../lib/blockingWords';
+import { hasCommented, subscribeToCommentParticipation } from '../../lib/commentParticipation';
 import { displayText } from '../../normalize';
 import { formatTime, fullTime } from '../../lib/presentation';
 import type { BlockingWordMode, BookmarkGroup, Hole } from '../../types';
@@ -87,6 +88,7 @@ export const HoleRow = memo(function HoleRow({
     const nickname = displayText(hole.exclusive_id_info?.exclusive_id).trim();
     const anonymous = nickname && (displayText(hole.name_tag || hole.name) || '洞主');
     const [showBlockedContent, setShowBlockedContent] = useState(false);
+    const commented = useSyncExternalStore(subscribeToCommentParticipation, () => hasCommented(hole.pid));
     useEffect(() => setShowBlockedContent(false), [blockedWord, hole.pid]);
     const openCopyMenu = (event: ReactMouseEvent) => {
         event.stopPropagation();
@@ -114,7 +116,7 @@ export const HoleRow = memo(function HoleRow({
             <div className="hole-meta">
                 <button
                     type="button"
-                    className="pid"
+                    className="pid hole-id"
                     onClick={(event) => {
                         event.stopPropagation();
                         onCopyPid(hole.pid);
@@ -142,15 +144,10 @@ export const HoleRow = memo(function HoleRow({
             )}
             <IdentityBadges item={hole} />
             {isBounty && (
-                <div className="bounty-summary">
-                    <AwardRegular size={18} />
-                    <span>
-                        <strong>{bountyResolved ? '悬赏已完成' : '悬赏征集中'}</strong>
-                        <small>
-                            {hasRewardCost ? `最佳答案奖励 ${rewardCost} 树叶` : '采纳最佳答案后发放奖励'}
-                        </small>
-                    </span>
-                </div>
+                <BountyBanner
+                    title={bountyResolved ? '悬赏已完成' : '悬赏征集中'}
+                    detail={hasRewardCost ? `最佳答案奖励 ${rewardCost} 树叶` : '采纳最佳答案后发放奖励'}
+                />
             )}
             {blockedWord && !showBlockedContent ? (
                 <div className="blocked-content" onClick={(event) => event.stopPropagation()}>
@@ -192,14 +189,15 @@ export const HoleRow = memo(function HoleRow({
             <div className="hole-actions">
                 <button
                     type="button"
-                    className={hole.reply > 0 ? 'has-comments' : ''}
+                    className={`comment-action${commented ? ' is-commented' : ''}`}
+                    aria-description={commented ? '你已评论' : undefined}
                     onClick={(event) => {
                         event.stopPropagation();
                         onOpenComments();
                     }}
                 >
-                    {hole.reply > 0 ? <Message3Filled size={16} /> : <Message3Regular size={16} />}
-                    <span>{hole.reply ? `${hole.reply} 条评论` : '评论'}</span>
+                    {commented ? <Message3Filled size={16} /> : <Message3Regular size={16} />}
+                    <span>{hole.reply > 0 ? `${hole.reply} 条评论` : '评论'}</span>
                 </button>
                 <div className="bookmark-anchor">
                     <button
@@ -233,7 +231,7 @@ export const HoleRow = memo(function HoleRow({
                             onOpenBookmarkMenu();
                         }}
                     >
-                        <DownSmallRegular size={14} />
+                        <DropdownCaret />
                     </button>
                     {bookmarkOpen && (
                         <BookmarkMenu

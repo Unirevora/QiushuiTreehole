@@ -35,10 +35,22 @@
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
   --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.1), 0 1px 4px rgba(0, 0, 0, 0.08);
   --focus: 0 0 0 3px color-mix(in srgb, var(--accent) 40%, transparent);
-  --body-font: QiushuiQihei, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', system-ui, sans-serif;
+  --body-font:
+    QiushuiBody, 'Source Han Sans SC', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', system-ui,
+    sans-serif;
   --heading-font:
     QiushuiHeading, 'Source Han Serif SC', 'Source Han Serif CN', 'Source Han Serif', var(--body-font);
   font-family: var(--body-font);
+  --weight-regular: 500;
+  --weight-emphasis: 600;
+  --weight-bold: 700;
+  --type-caption: 11px;
+  --type-control: 12px;
+  --type-action: 14px;
+  --type-label: 13px;
+  --type-body: 16px;
+  --type-preference-title: 21px;
+  --leading-body: 1.72;
   --panel-shadow: 0 8px 24px color-mix(in srgb, var(--text) 5%, transparent);
   --chrome-fill: rgba(248, 246, 240, 0.58);
   --glass-panel-fill: rgba(255, 254, 250, 0.72);
@@ -53,6 +65,11 @@
   --tint-fill: color-mix(in srgb, var(--accent) 9%, transparent);
   --tint-hover: color-mix(in srgb, var(--accent) 15%, transparent);
   --glass-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --text-reveal-size: 260ms var(--glass-ease);
+  --text-reveal-fade: opacity 220ms ease, filter 220ms ease;
+  --text-reveal-motion: var(--text-reveal-fade), translate 220ms var(--glass-ease);
+  --text-reveal-blur: blur(6px);
+  --text-reveal-offset: 0 2px;
   --radius-xs: 4px;
   --radius-sm: 8px;
   --radius-md: 12px;

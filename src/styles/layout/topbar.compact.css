@@ -7,8 +7,4 @@
   .topbar-actions {
     gap: 0;
   }
-
-  .search-box input::placeholder {
-    font-size: 11px;
-  }
 }
