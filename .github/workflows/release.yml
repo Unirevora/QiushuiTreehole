@@ -21,7 +21,7 @@ jobs:
       - name: Validate artifact
         run: |
           version="${GITHUB_REF_NAME#qiushui-v}"
-          grep -q "^// @version ${version}$" dist/QiushuiTreehole.user.js
+          grep -Eq "^// @version[[:space:]]+${version}$" dist/QiushuiTreehole.user.js
           grep -q "正文和评论" dist/QiushuiTreehole.user.js
       - name: Publish release
         env:
