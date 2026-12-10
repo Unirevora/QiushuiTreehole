@@ -146,6 +146,7 @@ export const AppOverlays = memo(function AppOverlays({
                                     bookmarkGroups={bookmarkGroups}
                                     bookmarkBusy={bookmarkBusy}
                                     praiseBusy={likingPids.has(sheetHole.pid)}
+                                    openCommentsOnCardClick={false}
                                     onOpenComments={() =>
                                         document
                                             .getElementById(`comments-anchor-${sheetHole.pid}`)

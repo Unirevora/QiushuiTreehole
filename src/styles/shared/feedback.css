@@ -78,7 +78,7 @@
 .empty-state-copy {
   gap: var(--space-1);
   background: transparent;
-  color: var(--text-secondary);
+  font-family: var(--heading-font);
   transition: var(--text-reveal-motion);
 }
 
@@ -101,9 +101,8 @@
 }
 
 .empty-state-copy > strong {
-  font-family: var(--body-font);
   font-size: clamp(19.5px, 3vw, 24px);
-  font-weight: var(--weight-bold);
+  font-weight: var(--weight-emphasis);
   line-height: 1.15;
 }
 
@@ -113,7 +112,7 @@
 
 .empty-state-copy > span {
   font-size: clamp(11px, 1.65vw, 13px);
-  font-weight: var(--weight-bold);
+  font-weight: var(--weight-emphasis);
   line-height: 1.3;
 }
 

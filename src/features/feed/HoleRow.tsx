@@ -47,6 +47,7 @@ export const HoleRow = memo(function HoleRow({
     bookmarkBusy,
     praiseBusy,
     onOpenComments,
+    openCommentsOnCardClick = true,
     onOpenBookmarkMenu,
     onToggleBookmarkDirect,
     onOpenCopyMenu,
@@ -69,6 +70,7 @@ export const HoleRow = memo(function HoleRow({
     bookmarkBusy: boolean;
     praiseBusy: boolean;
     onOpenComments: () => void;
+    openCommentsOnCardClick?: boolean;
     onOpenBookmarkMenu: () => void;
     onToggleBookmarkDirect: () => void;
     onOpenCopyMenu: () => void;
@@ -111,7 +113,7 @@ export const HoleRow = memo(function HoleRow({
     return (
         <article
             className={`hole-row ${isBounty ? 'is-bounty' : ''} ${bountyResolved ? 'is-bounty-resolved' : ''}`}
-            onClick={onOpenComments}
+            onClick={openCommentsOnCardClick ? onOpenComments : undefined}
         >
             <div className="hole-meta">
                 <button
