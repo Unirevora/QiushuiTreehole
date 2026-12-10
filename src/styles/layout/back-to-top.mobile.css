@@ -1,0 +1,5 @@
+@media (max-width: 760px) {
+  .back-to-top {
+    bottom: calc(72px + env(safe-area-inset-bottom));
+  }
+}

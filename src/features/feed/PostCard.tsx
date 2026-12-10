@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useRef, type ComponentProps, type RefObject } from 'react';
+import { useMemo, type ComponentProps } from 'react';
 import type { AppController } from '../../app/useAppController';
 import { HoleRow } from './HoleRow';
 
@@ -13,7 +13,7 @@ type WiredAction =
     | 'onCopyPid'
     | 'onOpenReferencedHole';
 
-type PostActions = Pick<
+export type PostActions = Pick<
     AppController,
     | 'setBookmarkMenuPid'
     | 'setCopyMenuPid'
@@ -27,16 +27,46 @@ type PostActions = Pick<
 >;
 
 export type PostCardProps = Omit<ComponentProps<typeof HoleRow>, WiredAction> & {
-    actions: RefObject<PostActions>;
+    actions: PostActions;
 };
 
-export function usePostActions<T extends PostActions>(controller: T) {
-    // A memoized card still needs the actions from the latest committed render.
-    const actions = useRef(controller);
-    useLayoutEffect(() => {
-        actions.current = controller;
-    }, [controller]);
-    return actions;
+/** Collects the stable controller callbacks a memoized card needs, so rows keep their identity. */
+export function usePostActions<T extends PostActions>(controller: T): PostActions {
+    const {
+        setBookmarkMenuPid,
+        setCopyMenuPid,
+        copyHole,
+        toggleBookmarkDirect,
+        toggleBookmarkFor,
+        createBookmarkFor,
+        togglePraiseFor,
+        copyPid,
+        openReferencedPid,
+    } = controller;
+    return useMemo(
+        () => ({
+            setBookmarkMenuPid,
+            setCopyMenuPid,
+            copyHole,
+            toggleBookmarkDirect,
+            toggleBookmarkFor,
+            createBookmarkFor,
+            togglePraiseFor,
+            copyPid,
+            openReferencedPid,
+        }),
+        [
+            copyHole,
+            copyPid,
+            createBookmarkFor,
+            openReferencedPid,
+            setBookmarkMenuPid,
+            setCopyMenuPid,
+            toggleBookmarkDirect,
+            toggleBookmarkFor,
+            togglePraiseFor,
+        ],
+    );
 }
 
 export function PostCard({ actions, ...row }: PostCardProps) {
@@ -44,26 +74,24 @@ export function PostCard({ actions, ...row }: PostCardProps) {
     const handlers = useMemo(
         () => ({
             onOpenCopyMenu: () => {
-                const { setBookmarkMenuPid, setCopyMenuPid } = actions.current;
-                setBookmarkMenuPid(null);
-                setCopyMenuPid((current) => (current === hole.pid ? null : hole.pid));
+                actions.setBookmarkMenuPid(null);
+                actions.setCopyMenuPid((current) => (current === hole.pid ? null : hole.pid));
             },
             onCopy: (includeComments: boolean) => {
-                actions.current.setCopyMenuPid(null);
-                void actions.current.copyHole(hole, includeComments);
+                actions.setCopyMenuPid(null);
+                void actions.copyHole(hole, includeComments);
             },
             onOpenBookmarkMenu: () => {
-                const { setBookmarkMenuPid, setCopyMenuPid } = actions.current;
-                setCopyMenuPid(null);
-                setBookmarkMenuPid((current) => (current === hole.pid ? null : hole.pid));
+                actions.setCopyMenuPid(null);
+                actions.setBookmarkMenuPid((current) => (current === hole.pid ? null : hole.pid));
             },
-            onToggleBookmarkDirect: () => void actions.current.toggleBookmarkDirect(hole),
+            onToggleBookmarkDirect: () => void actions.toggleBookmarkDirect(hole),
             onToggleBookmark: (group: Parameters<PostActions['toggleBookmarkFor']>[1]) =>
-                void actions.current.toggleBookmarkFor(hole, group),
-            onCreateBookmark: (name: string) => void actions.current.createBookmarkFor(hole, name),
-            onTogglePraise: () => void actions.current.togglePraiseFor(hole),
-            onCopyPid: (pid: number) => void actions.current.copyPid(pid),
-            onOpenReferencedHole: (pid: number) => void actions.current.openReferencedPid(pid, hole),
+                void actions.toggleBookmarkFor(hole, group),
+            onCreateBookmark: (name: string) => void actions.createBookmarkFor(hole, name),
+            onTogglePraise: () => void actions.togglePraiseFor(hole),
+            onCopyPid: (pid: number) => void actions.copyPid(pid),
+            onOpenReferencedHole: (pid: number) => void actions.openReferencedPid(pid, hole),
         }),
         [actions, hole],
     );

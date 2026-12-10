@@ -1,0 +1,14 @@
+@media (max-width: 760px) {
+  .auth-prompt {
+    /* Sits under the sticky top bar so it never covers the back-to-top button or the bottom nav. */
+    top: calc(var(--desktop-rail-inset) + 8px);
+    bottom: auto;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-3);
+  }
+
+  .auth-prompt-actions {
+    justify-content: flex-end;
+  }
+}

@@ -1,10 +1,11 @@
 export { isDemo } from './api/demo';
-export { getDeviceUuid } from './api/transport';
+export { AUTH_EXPIRED_EVENT, getDeviceUuid } from './api/transport';
 export {
     authorizeIdentityLabels,
     fetchPostingIdentities,
     fetchTreeholeAccount,
     logoutTreehole,
+    redirectToTreeholeLogin,
 } from './api/account';
 export type { TreeholeAccount } from './api/account';
 export { fetchFeed, fetchHole, holeCache, toggleHolePraise } from './api/posts';

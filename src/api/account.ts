@@ -29,8 +29,19 @@ export async function logoutTreehole() {
     for (const name of ['pku_token', 'pku_expires_in', 'pku_uid']) {
         document.cookie = `${name}=; Max-Age=0; Path=/`;
     }
+    window.location.assign(treeholeLoginUrl());
+}
+
+function treeholeLoginUrl() {
     const query = new URLSearchParams({ version: '3', uuid: getDeviceUuid(), plat: 'web' });
-    window.location.assign(`/chapi/redirect_iaaa_login?${query}`);
+    return `/chapi/redirect_iaaa_login?${query}`;
+}
+
+/** Sends the browser back through the IAAA login flow without clearing the current session. */
+export function redirectToTreeholeLogin() {
+    if (isDemo) return false;
+    window.location.assign(treeholeLoginUrl());
+    return true;
 }
 
 export async function fetchPostingIdentities(): Promise<PostingIdentity[]> {

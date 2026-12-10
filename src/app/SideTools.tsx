@@ -6,31 +6,13 @@ import {
     Settings3Regular,
     ShieldRegular,
 } from '@mingcute/react/core-regular';
+import { memo } from 'react';
 import { SideBookmarkMenu } from '../features/bookmarks/BookmarkDialogs';
 import { SideTagMenu } from '../features/tags/TagMenus';
 import { themeColorPresets } from '../lib/themeColor';
 import type { BookmarkGroup, FeedMode, TagNode } from '../types';
 
-export function SideTools({
-    tagMenuPlacement,
-    mode,
-    bookmarkGroups,
-    selectedBookmark,
-    bookmarkBusy,
-    tags,
-    selectedLabel,
-    blockingWordsCount,
-    hasBackground,
-    themeColor,
-    onSwitchBookmarks,
-    onCreateBookmark,
-    onRequestDeleteBookmark,
-    onSelectTag,
-    onOpenBlockingWords,
-    onOpenBackground,
-    onOpenThemeColor,
-    onOpenAbout,
-}: {
+export interface SideToolsProps {
     tagMenuPlacement: 'left' | 'right';
     mode: FeedMode;
     bookmarkGroups: BookmarkGroup[];
@@ -49,7 +31,28 @@ export function SideTools({
     onOpenBackground: () => void;
     onOpenThemeColor: () => void;
     onOpenAbout: () => void;
-}) {
+}
+
+export const SideTools = memo(function SideTools({
+    tagMenuPlacement,
+    mode,
+    bookmarkGroups,
+    selectedBookmark,
+    bookmarkBusy,
+    tags,
+    selectedLabel,
+    blockingWordsCount,
+    hasBackground,
+    themeColor,
+    onSwitchBookmarks,
+    onCreateBookmark,
+    onRequestDeleteBookmark,
+    onSelectTag,
+    onOpenBlockingWords,
+    onOpenBackground,
+    onOpenThemeColor,
+    onOpenAbout,
+}: SideToolsProps) {
     return (
         <>
             <section className="side-bookmarks-section">
@@ -137,4 +140,4 @@ export function SideTools({
             </section>
         </>
     );
-}
+});

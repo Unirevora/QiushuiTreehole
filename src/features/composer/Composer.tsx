@@ -43,7 +43,7 @@ export function Composer({
         buildIdentity,
         prepareImage,
         resetDraft,
-    } = useComposerDraft(identities);
+    } = useComposerDraft(identities, { persist: true });
     const [label, setLabel] = useState<number | undefined>();
     const [bountyEnabled, setBountyEnabled] = useState(false);
     const [rewardCostInput, setRewardCostInput] = useState('1');

@@ -9,7 +9,7 @@ const maxFileSize = 24 * 1024 * 1024;
 const maxBackgroundBlur = 32;
 const maxControlBlur = 40;
 
-type BackgroundEffects = { transparency: number; backgroundBlur: number; controlBlur: number };
+export type BackgroundEffects = { transparency: number; backgroundBlur: number; controlBlur: number };
 const defaultEffects: BackgroundEffects = { transparency: 37, backgroundBlur: 10, controlBlur: 22 };
 
 function readEffect(value: unknown, max: number, fallback: number) {

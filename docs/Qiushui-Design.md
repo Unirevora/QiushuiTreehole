@@ -58,10 +58,10 @@
 - 评论支持居中浮层和行内展开。浮层上方显示帖子与评论，下方保留同宽的独立回复框。短内容按内容收缩，长内容在上方区域滚动。手机浮层靠底部并留出安全区。点评论行或「回复」选择回复对象，再点一次或关闭回复提示即可取消。
 - 评论用内缩细线分隔，悬停仅出现轻微圆角叠色。洞主评论以昵称的青色作淡底，铺满相邻分隔线之间的整行。匿名昵称为 15 px，评论行右侧的「回复」和「举报」使用等宽文字按钮。帖子举报放在复制旁，举报弹窗使用树洞返回的理由选项。
 - 进入引用、返回来源时，共用原评论浮层和遮罩。准备引用内容期间保留当前页面，切换时仅让内容轻微上移、渐入，并仅在内容或布局状态变化时平滑调整浮层与行内评论高度。已读取的评论首屏按帖子和排序缓存 30 秒（最多 24 项），单帖与引用帖按洞号缓存 30 秒（最多 48 项并合并并发请求），仅保存在内存。
-- 通知分为「互动」和「系统通知」。未读状态用圆点和计数显示，列表项用细线分隔。通知进入约 340 ms，引用内容切换约 210 ms，浮层变高或变矮约 260 ms，标签浮层与回复对象提示约 170 ms。系统开启减少动态效果时缩短或跳过对应动效。
+- 通知分为「互动」和「系统通知」。未读状态用圆点和计数显示，列表项用细线分隔。未读数在挂载、每 90 秒以及标签页回到前台时读取，隐藏标签页不轮询，较慢的旧响应不会覆盖新值。通知进入约 340 ms，引用内容切换约 210 ms，浮层变高或变矮约 260 ms，标签浮层与回复对象提示约 170 ms。系统开启减少动态效果时缩短或跳过对应动效。
 - 保留焦点反馈、加载与禁用状态。隐藏滚动条时，滚轮、触屏和键盘仍能滚动。检查新样式时至少走一遍桌面三栏、平板双栏和手机单栏，并在浅色、深色、自定义背景及降低透明度下检查对比度和弹窗可达性。
 
-实现入口见 [样式表](../src/styles.css)、[页面布局](../src/app/AppView.tsx)、[控制器](../src/app/useAppController.ts)、[主题色算法](../src/lib/themeColor.ts)、[字体加载](../src/main.tsx)、[背景存储](../src/lib/backgroundStore.ts)、[背景设置](../src/features/settings/BackgroundDialog.tsx)和[评论浮层](../src/features/comments/DiscussionSheet.tsx)。
+实现入口见 [样式表](../src/styles.css)、[页面布局](../src/app/AppView.tsx)、[控制器](../src/app/useAppController.ts)、[主题色算法](../src/lib/themeColor.ts)、[字体加载](../src/main.tsx)、[背景存储](../src/lib/backgroundStore.ts)、[背景设置](../src/features/settings/BackgroundDialog.tsx)、[评论浮层](../src/features/comments/DiscussionSheet.tsx)、[未读轮询](../src/app/useUnreadNotifications.ts)、[登录失效提示](../src/app/AuthExpiredPrompt.tsx)和[回到顶部](../src/app/BackToTop.tsx)。
 
 ## 成绩查询
 
@@ -78,9 +78,10 @@
 
 ## 模块架构与资源管理
 
-- **页面与状态分层**：[页面布局](../src/app/AppView.tsx) 将顶栏（[TopBar](../src/app/TopBar.tsx)）、侧栏工具（[SideTools](../src/app/SideTools.tsx)）与移动端导航（[MobileNav](../src/app/MobileNav.tsx)）拆分为独立组件；[控制器](../src/app/useAppController.ts) 组合信息流（[useFeed](../src/app/useFeed.ts)）、讨论导航（[useDiscussionNavigation](../src/app/useDiscussionNavigation.ts)）、收藏夹（[useBookmarks](../src/app/useBookmarks.ts)）、屏蔽词（[useBlockingWords](../src/app/useBlockingWords.ts)）、主题（[useTheme](../src/app/useTheme.ts)）与提示（[useToast](../src/app/useToast.ts)）。信息流列表（[FeedItems](../src/features/feed/FeedItems.tsx)）按显式属性切片传参，配合 `memo(HoleRow)` 与 [PostCard](../src/features/feed/PostCard.tsx) 的稳定回调绑定隔离无关重渲染；主发帖与评论框共用 [useComposerDraft](../src/features/composer/useComposerDraft.ts)。
+- **页面与状态分层**：[页面布局](../src/app/AppView.tsx) 只负责组装，把左栏（[LeftRail](../src/app/LeftRail.tsx)）、信息流（[FeedSection](../src/app/FeedSection.tsx)）、浮层与弹窗（[AppOverlays](../src/app/AppOverlays.tsx)）、顶栏（[TopBar](../src/app/TopBar.tsx)）、侧栏工具（[SideTools](../src/app/SideTools.tsx)）与移动端导航（[MobileNav](../src/app/MobileNav.tsx)）拆成 `memo` 组件，各自只接收用到的切片和稳定回调。[控制器](../src/app/useAppController.ts) 组合信息流（[useFeed](../src/app/useFeed.ts)）、讨论导航（[useDiscussionNavigation](../src/app/useDiscussionNavigation.ts)）、收藏夹（[useBookmarks](../src/app/useBookmarks.ts)）、屏蔽词（[useBlockingWords](../src/app/useBlockingWords.ts)）、未读通知（[useUnreadNotifications](../src/app/useUnreadNotifications.ts)）、主题（[useTheme](../src/app/useTheme.ts)）与提示（[useToast](../src/app/useToast.ts)），所有下传给 `memo` 组件的动作都用 `useCallback` 固定引用。信息流列表（[FeedItems](../src/features/feed/FeedItems.tsx)）按显式属性切片传参，[PostCard](../src/features/feed/PostCard.tsx) 直接接收稳定的动作对象，不再经过 ref 转发，配合 `memo(HoleRow)` 隔离无关重渲染；主发帖与评论框共用 [useComposerDraft](../src/features/composer/useComposerDraft.ts)。
 - **网络层与文本匹配**：[网络传输](../src/api/transport.ts) 通过 `buildAuthHeaders` 与 `fetchEnvelope` 统一 `/api` 与 `/chapi` 的鉴权请求头、401 登录失效识别及非 JSON 响应兜底，[媒体接口](../src/api/media.ts) 复用同一套鉴权头并在压缩阶段保证及时释放 `ImageBitmap`。屏蔽词匹配（[blockingWords](../src/lib/blockingWords.ts)）与搜索解析（[search](../src/search.ts)）统一使用 `normalizeSearchText` 做 NFKC 与大小写折叠；[富文本组件](../src/components/RichText.tsx) 按规范化词条签名对高亮正则做定长缓存（上限 32 组）。
-- **缓存与持久化**：除评论首屏缓存（[discussionCache](../src/lib/discussionCache.ts)）与单帖缓存（[holeCache](../src/lib/holeCache.ts)）外，媒体下载池（[mediaResource](../src/lib/mediaResource.ts)）通过引用计数合并并发请求，并在消费者释放后保留最近 24 项空闲 Object URL 的 LRU 缓存；自定义背景通过 [backgroundStore](../src/lib/backgroundStore.ts) 持久化为 `IndexedDB` 中的 `Blob`，减少对同源 `localStorage` 配额的占用。
+- **缓存与持久化**：除评论首屏缓存（[discussionCache](../src/lib/discussionCache.ts)）与单帖缓存（[holeCache](../src/lib/holeCache.ts)）外，媒体下载池（[mediaResource](../src/lib/mediaResource.ts)）通过引用计数合并并发请求，并在消费者释放后保留最近 24 项空闲 Object URL 的 LRU 缓存；自定义背景通过 [backgroundStore](../src/lib/backgroundStore.ts) 持久化为 `IndexedDB` 中的 `Blob`，减少对同源 `localStorage` 配额的占用。主发帖草稿通过 [draftStore](../src/lib/draftStore.ts) 写入 `qiushui-treehole-composer-draft`，只保存正文和发布身份，读取时丢弃非法值与已不存在的昵称，发布或清空后移除该键。
+- **登录状态**：请求返回 401 时，[网络传输](../src/api/transport.ts) 抛出 `AuthError` 并派发 `qiushui-treehole:auth-expired` 事件，[登录失效提示](../src/app/AuthExpiredPrompt.tsx) 据此出现，提供「重新登录」和「稍后」。重新登录复用 [账户接口](../src/api/account.ts) 的 IAAA 跳转地址，不清除当前会话。
 
 ## CSS 模块
 

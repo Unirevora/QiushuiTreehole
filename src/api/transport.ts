@@ -5,6 +5,14 @@ export interface ApiEnvelope<T> {
     data: T;
 }
 
+/** Dispatched whenever a request comes back unauthorized, so the UI can offer a way back to login. */
+export const AUTH_EXPIRED_EVENT = 'qiushui-treehole:auth-expired';
+
+function notifyAuthExpired() {
+    if (typeof window === 'undefined') return;
+    window.dispatchEvent(new CustomEvent(AUTH_EXPIRED_EVENT));
+}
+
 export function readCookie(name: string) {
     const prefix = `${encodeURIComponent(name)}=`;
     const item = document.cookie.split('; ').find((part) => part.startsWith(prefix));
@@ -66,6 +74,7 @@ async function fetchEnvelope<T>(channel: 'api' | 'chapi', path: string, init: Re
     });
 
     if (response.status === 401) {
+        notifyAuthExpired();
         const error = new Error('登录状态已失效');
         error.name = 'AuthError';
         throw error;

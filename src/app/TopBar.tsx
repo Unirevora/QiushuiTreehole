@@ -9,37 +9,13 @@ import {
     SunRegular,
     WindowsRegular,
 } from '@mingcute/react/core-regular';
-import { type FormEvent, type RefObject, useEffect, useRef, useState } from 'react';
+import { type FormEvent, memo, type RefObject, useEffect, useRef, useState } from 'react';
 import { IconButton } from '../components/IconButton';
 import { AccountMenu } from '../features/account/AccountMenu';
 import type { useTreeholeAccount } from '../features/account/useTreeholeAccount';
 import type { CommentViewMode, PostingIdentity, ThemeMode } from '../types';
 
-export function TopBar({
-    mobileMenuOpen,
-    onToggleMobileMenu,
-    accountMenuOpen,
-    onAccountMenuOpenChange,
-    accountState,
-    postingIdentities,
-    identitiesLoading,
-    identitiesError,
-    onNotice,
-    onOpenScores,
-    searchRef,
-    recentSearches,
-    onSubmitSearch,
-    onSelectRecentSearch,
-    onRemoveRecentSearch,
-    onClearRecentSearches,
-    onClearSearch,
-    unreadNotifications,
-    onOpenNotifications,
-    commentViewMode,
-    onToggleCommentView,
-    themeMode,
-    onCycleTheme,
-}: {
+export interface TopBarProps {
     mobileMenuOpen: boolean;
     onToggleMobileMenu: () => void;
     accountMenuOpen: boolean;
@@ -63,7 +39,33 @@ export function TopBar({
     onToggleCommentView: () => void;
     themeMode: ThemeMode;
     onCycleTheme: () => void;
-}) {
+}
+
+export const TopBar = memo(function TopBar({
+    mobileMenuOpen,
+    onToggleMobileMenu,
+    accountMenuOpen,
+    onAccountMenuOpenChange,
+    accountState,
+    postingIdentities,
+    identitiesLoading,
+    identitiesError,
+    onNotice,
+    onOpenScores,
+    searchRef,
+    recentSearches,
+    onSubmitSearch,
+    onSelectRecentSearch,
+    onRemoveRecentSearch,
+    onClearRecentSearches,
+    onClearSearch,
+    unreadNotifications,
+    onOpenNotifications,
+    commentViewMode,
+    onToggleCommentView,
+    themeMode,
+    onCycleTheme,
+}: TopBarProps) {
     const [searchHistoryOpen, setSearchHistoryOpen] = useState(false);
     const scrollEdgeRef = useRef<HTMLDivElement>(null);
 
@@ -219,4 +221,4 @@ export function TopBar({
             </div>
         </header>
     );
-}
+});

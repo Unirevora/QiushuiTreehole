@@ -2,12 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { CheckRegular, DownRegular, User4Regular } from '@mingcute/react/core-regular';
 import { authorizeIdentityLabels } from '../../api';
 import type { PostingIdentity } from '../../types';
-
-const IDENTITY_LABELS = [
-    { id: 1, label: '二级单位' },
-    { id: 2, label: '性别' },
-    { id: 3, label: '类别' },
-];
+import { IDENTITY_LABELS } from './identityLabels';
 
 export function PostingIdentityControls({
     identities,

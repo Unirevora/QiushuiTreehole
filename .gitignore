@@ -16,3 +16,4 @@ dist-web/
 /src/font/
 .qoder-credits/
 .playwright-mcp/
+/lazygit.exe

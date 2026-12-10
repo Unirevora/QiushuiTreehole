@@ -1,7 +1,8 @@
 import { BookmarkRegular, CoinRegular, Home4Regular, User4Regular } from '@mingcute/react/core-regular';
+import { memo } from 'react';
 import type { FeedMode } from '../types';
 
-export function MobileNav({
+export const MobileNav = memo(function MobileNav({
     mode,
     onSwitchMode,
 }: {
@@ -44,4 +45,4 @@ export function MobileNav({
             </button>
         </nav>
     );
-}
+});

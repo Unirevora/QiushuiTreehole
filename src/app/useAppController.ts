@@ -6,7 +6,6 @@ import {
     fetchComments,
     fetchPostingIdentities,
     fetchTags,
-    fetchUnreadNotificationCount,
     holeCache,
     toggleHolePraise,
 } from '../api';
@@ -22,6 +21,7 @@ import { useDiscussionNavigation } from './useDiscussionNavigation';
 import { useFeed } from './useFeed';
 import { useTheme } from './useTheme';
 import { useToast } from './useToast';
+import { useUnreadNotifications } from './useUnreadNotifications';
 
 const SEARCH_HISTORY_LIMIT = 8;
 
@@ -56,12 +56,13 @@ export function useAppController() {
     const [bookmarkMenuPid, setBookmarkMenuPid] = useState<number | null>(null);
     const [copyMenuPid, setCopyMenuPid] = useState<number | null>(null);
     const [notificationsOpen, setNotificationsOpen] = useState(false);
-    const [unreadNotifications, setUnreadNotifications] = useState(0);
     const [likingPids, setLikingPids] = useState<Set<number>>(() => new Set());
+    const likingPidsRef = useRef<Set<number>>(new Set());
     const searchRef = useRef<HTMLInputElement>(null);
 
     const { themeMode, cycleTheme } = useTheme();
     const { toast, setToast } = useToast();
+    const { unreadNotifications, refreshUnreadCount } = useUnreadNotifications();
     const {
         blockingWords,
         setBlockingWords,
@@ -159,18 +160,8 @@ export function useAppController() {
         setToast,
     });
 
-    const setQueryInput = (value: string) => {
+    const setQueryInput = useCallback((value: string) => {
         if (searchRef.current) searchRef.current.value = value;
-    };
-
-    const refreshUnreadCount = useCallback(async () => {
-        const results = await Promise.allSettled([
-            fetchUnreadNotificationCount('int_msg'),
-            fetchUnreadNotificationCount('sys_msg'),
-        ]);
-        setUnreadNotifications(
-            results.reduce((total, result) => total + (result.status === 'fulfilled' ? result.value : 0), 0),
-        );
     }, []);
 
     useEffect(() => {
@@ -198,8 +189,7 @@ export function useAppController() {
             },
         );
         void refreshPostingIdentities();
-        void refreshUnreadCount();
-    }, [refreshPostingIdentities, refreshUnreadCount, setBlockingWords, setBookmarkGroups]);
+    }, [refreshPostingIdentities, setBlockingWords, setBookmarkGroups]);
 
     useEffect(() => {
         const onKeyDown = (event: KeyboardEvent) => {
@@ -222,145 +212,166 @@ export function useAppController() {
         return () => document.removeEventListener('keydown', onKeyDown);
     }, []);
 
-    const switchMode = (nextMode: FeedMode, bookmarkId?: number) => {
-        if (nextMode !== mode) setLoading(true);
-        setMode(nextMode);
-        setSelectedBookmark(bookmarkId);
-        setSelectedLabel(undefined);
-        setQueryInput('');
-        setActiveQuery(parseQuery(''));
-        resetDiscussions();
-        setCopyMenuPid(null);
-        setMobileMenuOpen(false);
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-    };
+    const switchMode = useCallback(
+        (nextMode: FeedMode, bookmarkId?: number) => {
+            if (nextMode !== mode) setLoading(true);
+            setMode(nextMode);
+            setSelectedBookmark(bookmarkId);
+            setSelectedLabel(undefined);
+            setQueryInput('');
+            setActiveQuery(parseQuery(''));
+            resetDiscussions();
+            setCopyMenuPid(null);
+            setMobileMenuOpen(false);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        },
+        [mode, resetDiscussions, setLoading, setQueryInput],
+    );
 
-    const selectMineIdentity = (id: number) => {
-        if (id === mineIdentity?.id || !postingIdentities.some((identity) => identity.id === id)) return;
-        setLoading(true);
-        setMineIdentityId(id);
-    };
+    const selectMineIdentity = useCallback(
+        (id: number) => {
+            if (id === mineIdentity?.id || !postingIdentities.some((identity) => identity.id === id)) return;
+            setLoading(true);
+            setMineIdentityId(id);
+        },
+        [mineIdentity?.id, postingIdentities, setLoading],
+    );
 
-    const goHome = () => {
+    const goHome = useCallback(() => {
         switchMode('latest');
         setRefreshKey((key) => key + 1);
-    };
+    }, [setRefreshKey, switchMode]);
 
-    const activateSearch = (source: string) => {
-        const normalizedSource = source.trim();
-        if (mode === 'mine' && normalizedSource) setMode('latest');
-        setActiveQuery(parseQuery(normalizedSource));
-        resetDiscussions();
-        setCopyMenuPid(null);
-        setSelectedBookmark(undefined);
-        if (normalizedSource) {
-            setRecentSearches((current) =>
-                [normalizedSource, ...current.filter((item) => item !== normalizedSource)].slice(
-                    0,
-                    SEARCH_HISTORY_LIMIT,
-                ),
-            );
-        }
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-    };
+    const activateSearch = useCallback(
+        (source: string) => {
+            const normalizedSource = source.trim();
+            if (mode === 'mine' && normalizedSource) setMode('latest');
+            setActiveQuery(parseQuery(normalizedSource));
+            resetDiscussions();
+            setCopyMenuPid(null);
+            setSelectedBookmark(undefined);
+            if (normalizedSource) {
+                setRecentSearches((current) =>
+                    [normalizedSource, ...current.filter((item) => item !== normalizedSource)].slice(
+                        0,
+                        SEARCH_HISTORY_LIMIT,
+                    ),
+                );
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        },
+        [mode, resetDiscussions],
+    );
 
-    const submitSearch = (event: FormEvent) => {
-        event.preventDefault();
-        activateSearch(searchRef.current?.value ?? '');
-    };
+    const submitSearch = useCallback(
+        (event: FormEvent) => {
+            event.preventDefault();
+            activateSearch(searchRef.current?.value ?? '');
+        },
+        [activateSearch],
+    );
 
-    const selectRecentSearch = (source: string) => {
-        setQueryInput(source);
-        activateSearch(source);
-    };
+    const selectRecentSearch = useCallback(
+        (source: string) => {
+            setQueryInput(source);
+            activateSearch(source);
+        },
+        [activateSearch, setQueryInput],
+    );
 
-    const removeRecentSearch = (source: string) =>
-        setRecentSearches((current) => current.filter((item) => item !== source));
+    const removeRecentSearch = useCallback(
+        (source: string) => setRecentSearches((current) => current.filter((item) => item !== source)),
+        [],
+    );
 
-    const clearRecentSearches = () => setRecentSearches([]);
+    const clearRecentSearches = useCallback(() => setRecentSearches([]), []);
 
-    const clearSearch = () => {
+    const clearSearch = useCallback(() => {
         setQueryInput('');
         setActiveQuery(parseQuery(''));
         searchRef.current?.focus();
-    };
+    }, [setQueryInput]);
 
-    const togglePraiseFor = async (hole: Hole) => {
-        if (likingPids.has(hole.pid)) return;
-        const wasPraised = hole.is_praise === 1;
-        const currentCount = hole.praise_num_show ?? hole.praise_num ?? 0;
-        const nextCount = Math.max(0, currentCount + (wasPraised ? -1 : 1));
-        setLikingPids((current) => new Set(current).add(hole.pid));
-        updateHole(hole.pid, (current) => ({
-            ...current,
-            is_praise: wasPraised ? 0 : 1,
-            praise_num: nextCount,
-            praise_num_show: nextCount,
-        }));
-        try {
-            await toggleHolePraise(hole.pid);
-        } catch (nextError) {
+    const togglePraiseFor = useCallback(
+        async (hole: Hole) => {
+            if (likingPidsRef.current.has(hole.pid)) return;
+            const wasPraised = hole.is_praise === 1;
+            const currentCount = hole.praise_num_show ?? hole.praise_num ?? 0;
+            const nextCount = Math.max(0, currentCount + (wasPraised ? -1 : 1));
+            likingPidsRef.current.add(hole.pid);
+            setLikingPids(new Set(likingPidsRef.current));
             updateHole(hole.pid, (current) => ({
                 ...current,
-                is_praise: hole.is_praise,
-                praise_num: hole.praise_num,
-                praise_num_show: hole.praise_num_show,
+                is_praise: wasPraised ? 0 : 1,
+                praise_num: nextCount,
+                praise_num_show: nextCount,
             }));
-            setToast(nextError instanceof Error ? nextError.message : '点赞操作失败');
-        } finally {
-            setLikingPids((current) => {
-                const next = new Set(current);
-                next.delete(hole.pid);
-                return next;
-            });
-        }
-    };
-
-    const copyHole = async (hole: Hole, includeComments: boolean) => {
-        try {
-            let output = `#${hole.pid} ${copyTime(hole.timestamp)} 关注数：${hole.likenum ?? 0} 回复数：${hole.reply ?? 0}\n${displayText(hole.text) || (hole.type === 'image' ? '[图片]' : '')}`;
-            if (includeComments && hole.reply > 0) {
-                setToast('正在整理正文和评论...');
-                const allComments: TreeholeComment[] = [];
-                let nextPage = 1;
-                let finalPage = 1;
-                do {
-                    const result = await fetchComments(hole, nextPage, 'asc');
-                    allComments.push(...result.items);
-                    finalPage = result.lastPage;
-                    nextPage += 1;
-                } while (nextPage <= finalPage);
-                output += `\n${allComments
-                    .map((comment) => {
-                        const sender = commentSender(comment);
-                        return `#${comment.cid} ${copyTime(comment.timestamp)}\n[${sender}] ${displayText(comment.text) || (comment.media_ids ? '[图片]' : '')}`;
-                    })
-                    .join('\n')}`;
+            try {
+                await toggleHolePraise(hole.pid);
+            } catch (nextError) {
+                updateHole(hole.pid, (current) => ({
+                    ...current,
+                    is_praise: hole.is_praise,
+                    praise_num: hole.praise_num,
+                    praise_num_show: hole.praise_num_show,
+                }));
+                setToast(nextError instanceof Error ? nextError.message : '点赞操作失败');
+            } finally {
+                likingPidsRef.current.delete(hole.pid);
+                setLikingPids(new Set(likingPidsRef.current));
             }
-            await writeClipboard(output);
-            setToast(includeComments ? '已复制正文和评论' : '已复制正文');
-        } catch (nextError) {
-            setToast(nextError instanceof Error ? nextError.message : '复制失败');
-        }
-    };
+        },
+        [setToast, updateHole],
+    );
 
-    const copyPid = async (pid: number) => {
+    const copyHole = useCallback(
+        async (hole: Hole, includeComments: boolean) => {
+            try {
+                let output = `#${hole.pid} ${copyTime(hole.timestamp)} 关注数：${hole.likenum ?? 0} 回复数：${hole.reply ?? 0}\n${displayText(hole.text) || (hole.type === 'image' ? '[图片]' : '')}`;
+                if (includeComments && hole.reply > 0) {
+                    setToast('正在整理正文和评论...');
+                    const allComments: TreeholeComment[] = [];
+                    let nextPage = 1;
+                    let finalPage = 1;
+                    do {
+                        const result = await fetchComments(hole, nextPage, 'asc');
+                        allComments.push(...result.items);
+                        finalPage = result.lastPage;
+                        nextPage += 1;
+                    } while (nextPage <= finalPage);
+                    output += `\n${allComments
+                        .map((comment) => {
+                            const sender = commentSender(comment);
+                            return `#${comment.cid} ${copyTime(comment.timestamp)}\n[${sender}] ${displayText(comment.text) || (comment.media_ids ? '[图片]' : '')}`;
+                        })
+                        .join('\n')}`;
+                }
+                await writeClipboard(output);
+                setToast(includeComments ? '已复制正文和评论' : '已复制正文');
+            } catch (nextError) {
+                setToast(nextError instanceof Error ? nextError.message : '复制失败');
+            }
+        },
+        [setToast],
+    );
+
+    const copyPid = useCallback(async (pid: number) => {
         try {
             await writeClipboard(String(pid));
             setToast(`${pid} 洞号已复制`);
         } catch {
             setToast('复制洞号失败');
         }
-    };
+    }, []);
 
-    const handlePublished = (hole: Hole) => {
+    const handlePublished = useCallback((hole: Hole) => {
         setMode('latest');
         setSelectedBookmark(undefined);
         setSelectedLabel(undefined);
         setQueryInput('');
         setActiveQuery(parseQuery(''));
         setHoles((current) => [hole, ...current.filter((item) => item.pid !== hole.pid)]);
-    };
+    }, []);
 
     const isSearching = Boolean(activeQuery.source || selectedLabel);
 

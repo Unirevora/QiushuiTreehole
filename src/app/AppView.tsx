@@ -1,40 +1,27 @@
 import {
-    BookmarkRegular,
-    CheckRegular,
-    CoinRegular,
-    Home4Regular,
-    InformationRegular,
-    LeafRegular,
-    Loading3Regular,
-    Refresh3Regular,
-    User4Regular,
-} from '@mingcute/react/core-regular';
-import { type CSSProperties, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
-import { getDeviceUuid, isDemo, type ReportTarget } from '../api';
-import { AccountMenu } from '../features/account/AccountMenu';
+    type CSSProperties,
+    useCallback,
+    useEffect,
+    useLayoutEffect,
+    useMemo,
+    useRef,
+    useState,
+} from 'react';
+import { isDemo, type ReportTarget } from '../api';
 import { useTreeholeAccount } from '../features/account/useTreeholeAccount';
-import { BookmarkDeleteDialog } from '../features/bookmarks/BookmarkDialogs';
-import { CommentsPanel } from '../features/comments/CommentsPanel';
-import { DiscussionSheet } from '../features/comments/DiscussionSheet';
 import { Composer } from '../features/composer/Composer';
-import { FeedItems } from '../features/feed/FeedItems';
-import { EmptyState, LoadingRows } from '../features/feed/FeedStates';
-import { PostCard, usePostActions } from '../features/feed/PostCard';
-import { NotificationCenter } from '../features/notifications/NotificationCenter';
-import { AboutDialog } from '../features/settings/AboutDialog';
-import { BackgroundDialog, readBackgroundEffects } from '../features/settings/BackgroundDialog';
-import { BlockingWordsDialog } from '../features/settings/BlockingWordsDialog';
-import { ReportDialog } from '../features/settings/ReportDialog';
-import { ScoresDialog } from '../features/scores/ScoresDialog';
-import { ThemeColorDialog } from '../features/settings/ThemeColorDialog';
+import { usePostActions } from '../features/feed/PostCard';
+import { readBackgroundEffects } from '../features/settings/BackgroundDialog';
 import { loadCustomBackgroundUrl } from '../lib/backgroundStore';
-import { writePreference, readPreference } from '../lib/preferences';
+import { readPreference, writePreference } from '../lib/preferences';
 import { normalizeThemeColor, themeColorPalette } from '../lib/themeColor';
 import { useMediaQuery } from '../lib/useMediaQuery';
-import type { BookmarkGroup } from '../types';
+import type { BlockingWordMode, BookmarkGroup, Hole } from '../types';
+import { AppOverlays } from './AppOverlays';
+import { FeedSection } from './FeedSection';
+import { LeftRail } from './LeftRail';
 import { MobileNav } from './MobileNav';
-import { SideTools } from './SideTools';
+import { SideTools, type SideToolsProps } from './SideTools';
 import { TopBar } from './TopBar';
 import type { AppController } from './useAppController';
 
@@ -65,8 +52,6 @@ export function AppView({ controller }: { controller: AppController }) {
         loading,
         feedError,
         setRefreshKey,
-        selectedHole,
-        setSelectedHole,
         detailStack,
         discussionCache,
         detailLoadingPid,
@@ -101,6 +86,8 @@ export function AppView({ controller }: { controller: AppController }) {
         clearSearch,
         cycleTheme,
         toggleCommentView,
+        openComments,
+        closeInlineComments,
         closeHoleDetails,
         goBackInHoleDetails,
         openHoleDetails,
@@ -113,11 +100,12 @@ export function AppView({ controller }: { controller: AppController }) {
         handlePublished,
         isSearching,
         currentDetailHole,
+        selectedHole,
+        setSelectedHole,
     } = controller;
     const postActions = usePostActions(controller);
     const compactSideTools = useMediaQuery('(max-width: 1060px)');
     const sheetHole = currentDetailHole ?? (commentViewMode === 'modal' ? selectedHole : null);
-    const closeDiscussion = currentDetailHole ? closeHoleDetails : () => setSelectedHole(null);
     const [backgroundOpen, setBackgroundOpen] = useState(false);
     const [background, setBackground] = useState<string | null>(null);
     const backgroundUrlRef = useRef<string | null>(null);
@@ -192,44 +180,161 @@ export function AppView({ controller }: { controller: AppController }) {
         };
     }, [backgroundEffects.controlBlur]);
 
-    const sideToolsProps = {
-        mode,
-        bookmarkGroups,
-        selectedBookmark,
-        bookmarkBusy,
-        tags,
-        selectedLabel,
-        blockingWordsCount: blockingWords.length,
-        hasBackground: Boolean(background),
-        themeColor,
-        onSwitchBookmarks: (id?: number) => switchMode('bookmarks', id),
-        onCreateBookmark: createEmptyBookmark,
-        onRequestDeleteBookmark: (group: BookmarkGroup, fallbackFocus: HTMLButtonElement | null) => {
-            bookmarkFallbackFocusRef.current = fallbackFocus;
-            setBookmarkDeleteTarget(group);
-        },
-        onSelectTag: (value?: number) => {
+    const closeMenus = useCallback(() => {
+        setBookmarkMenuPid(null);
+        setCopyMenuPid(null);
+        setMobileMenuOpen(false);
+    }, [setBookmarkMenuPid, setCopyMenuPid, setMobileMenuOpen]);
+
+    const toggleMobileMenu = useCallback(() => setMobileMenuOpen((open) => !open), [setMobileMenuOpen]);
+
+    const openScores = useCallback(() => setScoresOpen(true), []);
+    const closeScores = useCallback(() => setScoresOpen(false), []);
+    const closeAbout = useCallback(() => setAboutOpen(false), []);
+    const closeBackground = useCallback(() => setBackgroundOpen(false), []);
+    const closeThemeColor = useCallback(() => setThemeColorOpen(false), []);
+    const closeReport = useCallback(() => setReportTarget(null), []);
+    const closeNotifications = useCallback(() => setNotificationsOpen(false), [setNotificationsOpen]);
+    const openNotifications = useCallback(() => setNotificationsOpen(true), [setNotificationsOpen]);
+    const closeBlockingWords = useCallback(() => setBlockingWordsOpen(false), [setBlockingWordsOpen]);
+    const closeBookmarkDelete = useCallback(() => setBookmarkDeleteTarget(null), [setBookmarkDeleteTarget]);
+
+    const openBlockingWords = useCallback(() => {
+        setBlockingWordsOpen(true);
+        setMobileMenuOpen(false);
+    }, [setBlockingWordsOpen, setMobileMenuOpen]);
+
+    const openBackground = useCallback(() => {
+        setBackgroundOpen(true);
+        setMobileMenuOpen(false);
+    }, [setMobileMenuOpen]);
+
+    const openThemeColor = useCallback(() => {
+        setThemeColorOpen(true);
+        setMobileMenuOpen(false);
+    }, [setMobileMenuOpen]);
+
+    const openAbout = useCallback(() => {
+        setAboutOpen(true);
+        setMobileMenuOpen(false);
+    }, [setMobileMenuOpen]);
+
+    const selectTag = useCallback(
+        (value?: number) => {
             if (mode === 'mine') switchMode('latest');
             setSelectedLabel(value);
             setMobileMenuOpen(false);
         },
-        onOpenBlockingWords: () => {
-            setBlockingWordsOpen(true);
-            setMobileMenuOpen(false);
+        [mode, setMobileMenuOpen, setSelectedLabel, switchMode],
+    );
+
+    const switchBookmarks = useCallback((id?: number) => switchMode('bookmarks', id), [switchMode]);
+
+    const requestDeleteBookmark = useCallback(
+        (group: BookmarkGroup, fallbackFocus: HTMLButtonElement | null) => {
+            bookmarkFallbackFocusRef.current = fallbackFocus;
+            setBookmarkDeleteTarget(group);
         },
-        onOpenBackground: () => {
-            setBackgroundOpen(true);
-            setMobileMenuOpen(false);
+        [setBookmarkDeleteTarget],
+    );
+
+    const saveBlockingWordsAction = useCallback(
+        (words: string[], nextMode: BlockingWordMode) => void saveBlockingWords(words, nextMode),
+        [saveBlockingWords],
+    );
+
+    const changeThemeColor = useCallback((color: string | null) => {
+        setThemeColor(color);
+        writePreference('theme-color', color ?? '');
+    }, []);
+
+    const reported = useCallback(() => {
+        setReportTarget(null);
+        setToast(isDemo ? '演示举报已提交' : '举报已提交');
+    }, [setToast]);
+
+    const refreshFeed = useCallback(() => {
+        if (mode === 'mine' && !mineIdentity) void refreshPostingIdentities();
+        else setRefreshKey((key) => key + 1);
+        if (mode === 'bounty') refreshAccount();
+    }, [mineIdentity, mode, refreshAccount, refreshPostingIdentities, setRefreshKey]);
+
+    const publishHole = useCallback(
+        (hole: Hole) => {
+            handlePublished(hole);
+            if (Number(hole.kind) === 1) refreshAccount();
         },
-        onOpenThemeColor: () => {
-            setThemeColorOpen(true);
-            setMobileMenuOpen(false);
+        [handlePublished, refreshAccount],
+    );
+
+    const closeDiscussion = useCallback(() => {
+        if (currentDetailHole) closeHoleDetails();
+        else setSelectedHole(null);
+    }, [closeHoleDetails, currentDetailHole, setSelectedHole]);
+
+    const openHoleFromNotification = useCallback(
+        (pid: number) => void openHoleDetails(pid),
+        [openHoleDetails],
+    );
+
+    const openReferenceInSheet = useCallback(
+        (pid: number, source: Hole) => void openReferencedPid(pid, source),
+        [openReferencedPid],
+    );
+
+    const onDesktopAccountMenuOpenChange = useCallback(
+        (open: boolean) => setAccountMenu(open ? 'desktop' : null),
+        [],
+    );
+
+    const onMobileAccountMenuOpenChange = useCallback(
+        (open: boolean) => {
+            setAccountMenu(open ? 'mobile' : null);
+            if (open) setMobileMenuOpen(false);
         },
-        onOpenAbout: () => {
-            setAboutOpen(true);
-            setMobileMenuOpen(false);
-        },
-    };
+        [setMobileMenuOpen],
+    );
+
+    const sideTools = useMemo<Omit<SideToolsProps, 'tagMenuPlacement'>>(
+        () => ({
+            mode,
+            bookmarkGroups,
+            selectedBookmark,
+            bookmarkBusy,
+            tags,
+            selectedLabel,
+            blockingWordsCount: blockingWords.length,
+            hasBackground: Boolean(background),
+            themeColor,
+            onSwitchBookmarks: switchBookmarks,
+            onCreateBookmark: createEmptyBookmark,
+            onRequestDeleteBookmark: requestDeleteBookmark,
+            onSelectTag: selectTag,
+            onOpenBlockingWords: openBlockingWords,
+            onOpenBackground: openBackground,
+            onOpenThemeColor: openThemeColor,
+            onOpenAbout: openAbout,
+        }),
+        [
+            background,
+            blockingWords.length,
+            bookmarkBusy,
+            bookmarkGroups,
+            createEmptyBookmark,
+            mode,
+            openAbout,
+            openBackground,
+            openBlockingWords,
+            openThemeColor,
+            requestDeleteBookmark,
+            selectTag,
+            selectedBookmark,
+            selectedLabel,
+            switchBookmarks,
+            tags,
+            themeColor,
+        ],
+    );
 
     return (
         <div
@@ -242,11 +347,7 @@ export function AppView({ controller }: { controller: AppController }) {
                       } as CSSProperties)
                     : undefined
             }
-            onClick={() => {
-                setBookmarkMenuPid(null);
-                setCopyMenuPid(null);
-                setMobileMenuOpen(false);
-            }}
+            onClick={closeMenus}
         >
             {background && (
                 <div className="custom-background" aria-hidden="true">
@@ -261,81 +362,35 @@ export function AppView({ controller }: { controller: AppController }) {
                     onClick={() => setMobileMenuOpen(false)}
                 />
             )}
-            <aside
-                className={`left-rail ${mobileMenuOpen ? 'mobile-open' : ''}`}
-                onClick={(event) => event.stopPropagation()}
-            >
-                <AccountMenu
-                    open={accountMenu === 'desktop'}
-                    state={accountState}
-                    onNotice={setToast}
-                    identities={postingIdentities}
-                    identitiesLoading={identitiesLoading}
-                    identitiesError={identitiesError}
-                    onOpenChange={(open) => setAccountMenu(open ? 'desktop' : null)}
-                    onOpenScores={() => setScoresOpen(true)}
-                />
-                <nav aria-label="主导航">
-                    <button type="button" className={mode === 'latest' ? 'active' : ''} onClick={goHome}>
-                        <Home4Regular size={19} />
-                        <span>最新</span>
-                    </button>
-                    <button
-                        type="button"
-                        className={mode === 'bookmarks' ? 'active' : ''}
-                        onClick={() => switchMode('bookmarks')}
-                    >
-                        <BookmarkRegular size={19} />
-                        <span>关注</span>
-                    </button>
-                    <button
-                        type="button"
-                        className={mode === 'bounty' ? 'active' : ''}
-                        onClick={() => switchMode('bounty')}
-                    >
-                        <CoinRegular size={19} />
-                        <span>悬赏</span>
-                    </button>
-                    <button
-                        type="button"
-                        className={mode === 'mine' ? 'active' : ''}
-                        onClick={() => switchMode('mine')}
-                    >
-                        <User4Regular size={19} />
-                        <span>我的</span>
-                    </button>
-                </nav>
-                {compactSideTools && (
-                    <div className="rail-context-tools" aria-label="内容管理">
-                        <SideTools {...sideToolsProps} tagMenuPlacement="right" />
-                    </div>
-                )}
-                <div className="rail-footer">
-                    <span className="rail-connection">
-                        <span className="status-dot" />
-                        {isDemo ? '本地预览' : '已连接树洞'}
-                    </span>
-                    <a className="rail-credit" href="https://github.com/zhuozhiyongde/Treehole-Art">
-                        基于 Treehole-Art · Arthals
-                    </a>
-                </div>
-            </aside>
+            <LeftRail
+                mode={mode}
+                mobileMenuOpen={mobileMenuOpen}
+                accountMenuOpen={accountMenu === 'desktop'}
+                accountState={accountState}
+                postingIdentities={postingIdentities}
+                identitiesLoading={identitiesLoading}
+                identitiesError={identitiesError}
+                compactSideTools={compactSideTools}
+                sideTools={sideTools}
+                onAccountMenuOpenChange={onDesktopAccountMenuOpenChange}
+                onNotice={setToast}
+                onOpenScores={openScores}
+                onGoHome={goHome}
+                onSwitchMode={switchMode}
+            />
 
             <main className="main-column">
                 <TopBar
                     mobileMenuOpen={mobileMenuOpen}
-                    onToggleMobileMenu={() => setMobileMenuOpen((open) => !open)}
+                    onToggleMobileMenu={toggleMobileMenu}
                     accountMenuOpen={accountMenu === 'mobile'}
-                    onAccountMenuOpenChange={(open) => {
-                        setAccountMenu(open ? 'mobile' : null);
-                        if (open) setMobileMenuOpen(false);
-                    }}
+                    onAccountMenuOpenChange={onMobileAccountMenuOpenChange}
                     accountState={accountState}
                     postingIdentities={postingIdentities}
                     identitiesLoading={identitiesLoading}
                     identitiesError={identitiesError}
                     onNotice={setToast}
-                    onOpenScores={() => setScoresOpen(true)}
+                    onOpenScores={openScores}
                     searchRef={searchRef}
                     recentSearches={recentSearches}
                     onSubmitSearch={submitSearch}
@@ -344,7 +399,7 @@ export function AppView({ controller }: { controller: AppController }) {
                     onClearRecentSearches={clearRecentSearches}
                     onClearSearch={clearSearch}
                     unreadNotifications={unreadNotifications}
-                    onOpenNotifications={() => setNotificationsOpen(true)}
+                    onOpenNotifications={openNotifications}
                     commentViewMode={commentViewMode}
                     onToggleCommentView={toggleCommentView}
                     themeMode={themeMode}
@@ -354,285 +409,109 @@ export function AppView({ controller }: { controller: AppController }) {
                 <Composer
                     tags={tags}
                     identities={postingIdentities}
-                    onPublished={(hole) => {
-                        handlePublished(hole);
-                        if (Number(hole.kind) === 1) refreshAccount();
-                    }}
+                    onPublished={publishHole}
                     onNotice={setToast}
                 />
 
-                <div className="feed-heading">
-                    <div className="feed-heading-title">
-                        <h1>
-                            {mode === 'mine'
-                                ? mineIdentity
-                                    ? `${mineIdentity.exclusive_id}发布的`
-                                    : '我的'
-                                : mode === 'latest'
-                                  ? '最新树洞'
-                                  : mode === 'bounty'
-                                    ? '悬赏树洞'
-                                    : '我的关注'}
-                        </h1>
-                        {mode === 'bounty' && (
-                            <span
-                                className="leaf-balance"
-                                role="status"
-                                title={accountState.error || undefined}
-                            >
-                                <LeafRegular size={16} aria-hidden="true" />
-                                {accountState.account?.leafBalance ?? (accountState.loading ? '…' : '—')} 树叶
-                            </span>
-                        )}
-                        {mode === 'mine' && postingIdentities.length > 1 && (
-                            <select
-                                className="mine-identity-picker"
-                                aria-label="切换发布昵称"
-                                value={mineIdentity?.id}
-                                onChange={(event) => selectMineIdentity(Number(event.currentTarget.value))}
-                            >
-                                {postingIdentities.map((identity) => (
-                                    <option key={identity.id} value={identity.id}>
-                                        {identity.exclusive_id}
-                                    </option>
-                                ))}
-                            </select>
-                        )}
-                    </div>
-                    <button
-                        type="button"
-                        className="feed-refresh-button"
-                        onClick={() => {
-                            if (mode === 'mine' && !mineIdentity) void refreshPostingIdentities();
-                            else setRefreshKey((key) => key + 1);
-                            if (mode === 'bounty') refreshAccount();
-                        }}
-                    >
-                        <Refresh3Regular size={16} />
-                        刷新
-                    </button>
-                </div>
-
-                {activeQuery.hasAdvanced && (
-                    <div className="query-summary" role="status">
-                        <div className="query-chips">
-                            {activeQuery.orQueries.length === 1 && (
-                                <span className="query-chip neutral">搜索 · {activeQuery.baseQuery}</span>
-                            )}
-                            {activeQuery.orQueries.length > 1 &&
-                                activeQuery.orQueries.map((term) => (
-                                    <span className="query-chip neutral" key={`o-${term}`}>
-                                        或 · {term}
-                                    </span>
-                                ))}
-                            {activeQuery.excludes.map((term) => (
-                                <span className="query-chip exclude" key={`e-${term}`}>
-                                    排除 · {term}
-                                </span>
-                            ))}
-                        </div>
-                        <span>
-                            {visibleHoles.length}/{holes.length} 匹配
-                        </span>
-                    </div>
-                )}
-
-                <section className="feed" aria-live="polite">
-                    {loading || (mode === 'mine' && identitiesLoading && !mineIdentity) ? (
-                        <LoadingRows />
-                    ) : mode === 'mine' && !mineIdentity ? (
-                        <EmptyState
-                            mode={mode}
-                            searching={false}
-                            message={identitiesError || '暂无审核通过的昵称'}
-                        />
-                    ) : feedError && !holes.length ? (
-                        <div className="error-state">
-                            <InformationRegular size={22} />
-                            <strong>{feedError}</strong>
-                            <button
-                                type="button"
-                                onClick={
-                                    feedError.includes('登录')
-                                        ? () =>
-                                              window.location.assign(
-                                                  `/redirect_iaaa_login?uuid=${encodeURIComponent(getDeviceUuid())}`,
-                                              )
-                                        : loadFirstPage
-                                }
-                            >
-                                {feedError.includes('登录') ? '重新登录' : '重试'}
-                            </button>
-                        </div>
-                    ) : visibleHoles.length ? (
-                        <>
-                            <FeedItems
-                                actions={postActions}
-                                visibleHoles={visibleHoles}
-                                bookmarkMenuPid={bookmarkMenuPid}
-                                copyMenuPid={copyMenuPid}
-                                bookmarkGroups={bookmarkGroups}
-                                bookmarkBusy={bookmarkBusy}
-                                likingPids={likingPids}
-                                commentViewMode={commentViewMode}
-                                expandedCommentPids={expandedCommentPids}
-                                postingIdentities={postingIdentities}
-                                discussionCache={discussionCache}
-                                highlightTerms={highlightTerms}
-                                blockingWords={blockingWords}
-                                blockingWordMode={blockingWordMode}
-                                onReport={setReportTarget}
-                            />
-                            {feedError && (
-                                <div className="inline-error">
-                                    <InformationRegular size={18} />
-                                    {feedError}
-                                </div>
-                            )}
-                            {hasMore && (
-                                <div className="infinite-sentinel" ref={feedSentinelRef}>
-                                    <Loading3Regular size={17} className="spin" />
-                                    正在加载更多
-                                </div>
-                            )}
-                            {!hasMore && (
-                                <div className="feed-end">
-                                    <span />
-                                    已经到底了
-                                    <span />
-                                </div>
-                            )}
-                        </>
-                    ) : (
-                        <>
-                            <EmptyState mode={mode} searching={isSearching} />
-                            {hasMore && (
-                                <div className="infinite-sentinel" ref={feedSentinelRef}>
-                                    <Loading3Regular size={17} className="spin" />
-                                    正在继续查找
-                                </div>
-                            )}
-                        </>
-                    )}
-                </section>
+                <FeedSection
+                    mode={mode}
+                    mineIdentity={mineIdentity}
+                    postingIdentities={postingIdentities}
+                    identitiesLoading={identitiesLoading}
+                    identitiesError={identitiesError}
+                    accountState={accountState}
+                    activeQuery={activeQuery}
+                    holes={holes}
+                    visibleHoles={visibleHoles}
+                    hasMore={hasMore}
+                    loading={loading}
+                    feedError={feedError}
+                    isSearching={isSearching}
+                    actions={postActions}
+                    bookmarkMenuPid={bookmarkMenuPid}
+                    copyMenuPid={copyMenuPid}
+                    bookmarkGroups={bookmarkGroups}
+                    bookmarkBusy={bookmarkBusy}
+                    likingPids={likingPids}
+                    commentViewMode={commentViewMode}
+                    expandedCommentPids={expandedCommentPids}
+                    discussionCache={discussionCache}
+                    highlightTerms={highlightTerms}
+                    blockingWords={blockingWords}
+                    blockingWordMode={blockingWordMode}
+                    feedSentinelRef={feedSentinelRef}
+                    onRefresh={refreshFeed}
+                    onSelectMineIdentity={selectMineIdentity}
+                    onRetry={loadFirstPage}
+                    onOpenComments={openComments}
+                    onCloseInlineComments={closeInlineComments}
+                    onUpdateHole={updateHole}
+                    onNotice={setToast}
+                    onReport={setReportTarget}
+                />
             </main>
 
             {!compactSideTools && (
                 <aside className="right-rail" aria-label="收藏夹、标签与偏好">
                     <div className="right-rail-content">
-                        <SideTools {...sideToolsProps} tagMenuPlacement="left" />
+                        <SideTools {...sideTools} tagMenuPlacement="left" />
                     </div>
                 </aside>
             )}
 
             <MobileNav mode={mode} onSwitchMode={switchMode} />
 
-            {sheetHole && (
-                <DiscussionSheet pid={sheetHole.pid} onClose={closeDiscussion}>
-                    <CommentsPanel
-                        key={sheetHole.pid}
-                        hole={sheetHole}
-                        displayMode="modal"
-                        identities={postingIdentities}
-                        onClose={closeDiscussion}
-                        cache={discussionCache}
-                        onBack={detailStack.length > 1 ? goBackInHoleDetails : undefined}
-                        loadingReference={detailLoadingPid ?? undefined}
-                        summary={
-                            <div className="sheet-hole-summary">
-                                <PostCard
-                                    actions={postActions}
-                                    hole={sheetHole}
-                                    bookmarkOpen={bookmarkMenuPid === sheetHole.pid}
-                                    copyOpen={copyMenuPid === sheetHole.pid}
-                                    bookmarkGroups={bookmarkGroups}
-                                    bookmarkBusy={bookmarkBusy}
-                                    praiseBusy={likingPids.has(sheetHole.pid)}
-                                    onOpenComments={() =>
-                                        document
-                                            .getElementById(`comments-anchor-${sheetHole.pid}`)
-                                            ?.scrollIntoView({ behavior: 'smooth' })
-                                    }
-                                    onReport={setReportTarget}
-                                    blockingWords={blockingWords}
-                                    blockingWordMode={blockingWordMode}
-                                    collapsedLines={6}
-                                />
-                            </div>
-                        }
-                        onCommentPublished={() =>
-                            updateHole(sheetHole.pid, (hole) => ({ ...hole, reply: hole.reply + 1 }))
-                        }
-                        onBestAnswerSelected={() =>
-                            updateHole(sheetHole.pid, (hole) => ({ ...hole, has_reward_good: 1 }))
-                        }
-                        onNotice={setToast}
-                        onReport={setReportTarget}
-                        onPid={(pid) => void openReferencedPid(pid, sheetHole)}
-                    />
-                </DiscussionSheet>
-            )}
-            <NotificationCenter
-                open={notificationsOpen}
-                onClose={() => setNotificationsOpen(false)}
-                onOpenHole={(pid) => void openHoleDetails(pid)}
+            <AppOverlays
+                sheetHole={sheetHole}
+                canGoBack={detailStack.length > 1}
+                loadingReference={detailLoadingPid ?? undefined}
+                actions={postActions}
+                bookmarkMenuPid={bookmarkMenuPid}
+                copyMenuPid={copyMenuPid}
+                bookmarkGroups={bookmarkGroups}
+                bookmarkBusy={bookmarkBusy}
+                likingPids={likingPids}
+                blockingWords={blockingWords}
+                blockingWordMode={blockingWordMode}
+                postingIdentities={postingIdentities}
+                discussionCache={discussionCache}
+                onCloseDiscussion={closeDiscussion}
+                onBackInDiscussion={goBackInHoleDetails}
+                onUpdateHole={updateHole}
+                onOpenReferencedPid={openReferenceInSheet}
+                onNotice={setToast}
+                onReport={setReportTarget}
+                notificationsOpen={notificationsOpen}
+                onCloseNotifications={closeNotifications}
+                onOpenHole={openHoleFromNotification}
                 onReadChanged={refreshUnreadCount}
+                blockingWordsOpen={blockingWordsOpen}
+                blockingWordsBusy={blockingWordsBusy}
+                onCloseBlockingWords={closeBlockingWords}
+                onSaveBlockingWords={saveBlockingWordsAction}
+                backgroundOpen={backgroundOpen}
+                background={background}
+                backgroundEffects={backgroundEffects}
+                onCloseBackground={closeBackground}
+                onBackgroundChange={applyBackground}
+                onBackgroundEffectsChange={setBackgroundEffects}
+                themeColorOpen={themeColorOpen}
+                themeColor={themeColor}
+                onCloseThemeColor={closeThemeColor}
+                onThemeColorChange={changeThemeColor}
+                reportTarget={reportTarget}
+                onCloseReport={closeReport}
+                onReported={reported}
+                aboutOpen={aboutOpen}
+                onCloseAbout={closeAbout}
+                scoresOpen={scoresOpen}
+                onCloseScores={closeScores}
+                bookmarkDeleteTarget={bookmarkDeleteTarget}
+                bookmarkFallbackFocusRef={bookmarkFallbackFocusRef}
+                onCloseBookmarkDelete={closeBookmarkDelete}
+                onConfirmBookmarkDelete={deleteBookmarkGroup}
+                toast={toast}
             />
-            {blockingWordsOpen && (
-                <BlockingWordsDialog
-                    words={blockingWords}
-                    mode={blockingWordMode}
-                    busy={blockingWordsBusy}
-                    onClose={() => setBlockingWordsOpen(false)}
-                    onSave={(words, nextMode) => void saveBlockingWords(words, nextMode)}
-                />
-            )}
-            {backgroundOpen && (
-                <BackgroundDialog
-                    background={background}
-                    effects={backgroundEffects}
-                    onChange={applyBackground}
-                    onEffectsChange={setBackgroundEffects}
-                    onClose={() => setBackgroundOpen(false)}
-                />
-            )}
-            {themeColorOpen && (
-                <ThemeColorDialog
-                    color={themeColor}
-                    onClose={() => setThemeColorOpen(false)}
-                    onChange={(color) => {
-                        setThemeColor(color);
-                        writePreference('theme-color', color ?? '');
-                    }}
-                />
-            )}
-            {reportTarget &&
-                createPortal(
-                    <ReportDialog
-                        target={reportTarget}
-                        onClose={() => setReportTarget(null)}
-                        onReported={() => {
-                            setReportTarget(null);
-                            setToast(isDemo ? '演示举报已提交' : '举报已提交');
-                        }}
-                    />,
-                    document.body,
-                )}
-            {aboutOpen && <AboutDialog onClose={() => setAboutOpen(false)} />}
-            {scoresOpen && <ScoresDialog onClose={() => setScoresOpen(false)} />}
-            <BookmarkDeleteDialog
-                target={bookmarkDeleteTarget}
-                busy={bookmarkBusy}
-                onClose={() => setBookmarkDeleteTarget(null)}
-                fallbackFocusRef={bookmarkFallbackFocusRef}
-                onConfirm={deleteBookmarkGroup}
-            />
-            {toast && (
-                <div className="toast" role="status">
-                    <CheckRegular size={17} />
-                    {toast}
-                </div>
-            )}
         </div>
     );
 }

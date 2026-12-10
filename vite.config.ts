@@ -1,4 +1,4 @@
-import { defineConfig } from 'vite';
+import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 import monkey from 'vite-plugin-monkey';
 import { readFileSync } from 'node:fs';
@@ -54,5 +54,8 @@ export default defineConfig(({ command }) => ({
     server: {
         host: '127.0.0.1',
         port: 5173,
+    },
+    test: {
+        setupFiles: ['./src/test/setup.ts'],
     },
 }));

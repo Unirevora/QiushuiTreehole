@@ -6,6 +6,7 @@
 @import './styles/layout/navigation.css';
 @import './styles/layout/topbar.css';
 @import './styles/shared/controls.css';
+@import './styles/layout/back-to-top.css';
 
 /* Feature and component styles. */
 @import './styles/composer/editor.css';
@@ -33,16 +34,19 @@
 @import './styles/settings/scores.css';
 @import './styles/overlays/notifications.css';
 @import './styles/overlays/media.css';
+@import './styles/overlays/auth-prompt.css';
 
 /* Viewport overrides follow the base component rules. */
 @import './styles/layout/tablet.css';
 @import './styles/overlays/media.mobile.css';
 @import './styles/layout/shell.mobile.css';
 @import './styles/layout/topbar.mobile.css';
+@import './styles/layout/back-to-top.mobile.css';
 @import './styles/feed/feed.mobile.css';
 @import './styles/tags/picker.mobile.css';
 @import './styles/layout/navigation.mobile.css';
 @import './styles/overlays/sheet.mobile.css';
+@import './styles/overlays/auth-prompt.mobile.css';
 @import './styles/layout/topbar.compact.css';
 
 /* Shared interaction, glass, and wide-layout overrides. */

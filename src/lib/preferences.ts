@@ -1,5 +1,11 @@
 type Preference =
-    'theme' | 'theme-color' | 'comment-view' | 'search-history' | 'blocking-word-mode' | 'blocking-words';
+    | 'theme'
+    | 'theme-color'
+    | 'comment-view'
+    | 'search-history'
+    | 'blocking-word-mode'
+    | 'blocking-words'
+    | 'composer-draft';
 
 export function readPreference(preference: Preference, storage: Pick<Storage, 'getItem'> = localStorage) {
     return storage.getItem(`qiushui-treehole-${preference}`) ?? storage.getItem(`treehole-art-${preference}`);
@@ -11,4 +17,11 @@ export function writePreference(
     storage: Pick<Storage, 'setItem'> = localStorage,
 ) {
     storage.setItem(`qiushui-treehole-${preference}`, value);
+}
+
+export function removePreference(
+    preference: Preference,
+    storage: Pick<Storage, 'removeItem'> = localStorage,
+) {
+    storage.removeItem(`qiushui-treehole-${preference}`);
 }

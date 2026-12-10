@@ -18,6 +18,8 @@ html.qiushui-treehole-active
     .feed > .comments-inline,
     .mobile-nav,
     .search-history,
+    .back-to-top,
+    .auth-prompt,
     .popover:not(:is(.tag-picker-popover, .side-tag-submenu, .identity-popover))
   ) {
   isolation: isolate;
@@ -35,6 +37,8 @@ html.qiushui-treehole-active
     .feed > .comments-inline,
     .mobile-nav,
     .search-history,
+    .back-to-top,
+    .auth-prompt,
     .popover:not(:is(.tag-picker-popover, .side-tag-submenu, .identity-popover))
   )::before {
   position: absolute;
