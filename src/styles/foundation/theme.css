@@ -126,7 +126,9 @@
 
   /* The theme colour dialog shows both themes side by side, so it cannot read --surface. */
   --preview-light: #fbf8f4;
+  --preview-light-ink: #3d352f;
   --preview-dark: #26201d;
+  --preview-dark-ink: #f0e7de;
   --default-light-accent: #9b3226;
   --default-dark-accent: #f09c8c;
   --default-light-action: #b33a2b;

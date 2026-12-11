@@ -280,12 +280,13 @@ export function NotificationCenter({
                                             </p>
                                         )}
                                         {pid && (
-                                            <div className="notification-origin">
-                                                <span>
-                                                    原帖 <HoleId pid={pid} />
-                                                </span>
+                                            <div className="quoted-hole">
+                                                <div className="quoted-hole-meta">
+                                                    <span>原帖</span>
+                                                    <HoleId pid={pid} />
+                                                </div>
                                                 {hole?.text && (
-                                                    <p>
+                                                    <p className="quoted-hole-text">
                                                         <TextWithHoleIds text={displayText(hole.text)} />
                                                     </p>
                                                 )}

@@ -52,9 +52,9 @@ export function TypographyDialog({
                         data-body-font={typography.font}
                         style={{ '--reading-size': `${typography.size}px` } as CSSProperties}
                     >
-                        晚风穿过未名湖畔，湖面上的灯影慢慢散开。
+                        万卷诗书堪用世，一塔湖图总故乡。
                         <br />
-                        Take the long way home.
+                        Where my heart finds peace, there is my home.
                     </div>
                 </section>
                 <fieldset className="preference-fieldset">

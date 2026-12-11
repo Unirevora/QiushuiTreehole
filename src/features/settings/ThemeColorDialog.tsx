@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { themeColorPalette, themeColorPresets } from '../../lib/themeColor';
 import { PreferenceSaveActions } from './PreferenceSaveActions';
 import { SettingsDialog } from './SettingsDialog';
@@ -24,6 +24,17 @@ export function ThemeColorDialog({
         applyColor(value);
         setPickerRevision((revision) => revision + 1);
     };
+    // Each swatch carries the palette for one appearance, so the preview shows the
+    // accent on headings, body text, links, the selected chip and the main button.
+    const swatch = (mode: 'light' | 'dark') =>
+        ({
+            '--preview-accent': useDefault ? `var(--default-${mode}-accent)` : palette[mode],
+            '--preview-action': useDefault
+                ? `var(--default-${mode}-action)`
+                : mode === 'light'
+                  ? palette.action
+                  : palette.darkAction,
+        }) as CSSProperties;
     return (
         <SettingsDialog
             title="主题色"
@@ -40,37 +51,23 @@ export function ThemeColorDialog({
                         主题预览
                     </h3>
                     <div className="theme-color-preview">
-                        <div className="theme-preview-light">
-                            <strong
-                                style={{ color: useDefault ? 'var(--default-light-accent)' : palette.light }}
-                            >
-                                浅色外观
-                            </strong>
-                            <span
-                                style={{
-                                    backgroundColor: useDefault
-                                        ? 'var(--default-light-action)'
-                                        : palette.action,
-                                }}
-                            >
-                                主按钮
-                            </span>
+                        <div className="theme-preview-light" style={swatch('light')}>
+                            <strong>浅色外观</strong>
+                            <p>晚风穿过未名湖畔。</p>
+                            <div className="theme-preview-row">
+                                <span className="theme-preview-link">链接</span>
+                                <span className="theme-preview-chip">选中</span>
+                                <span className="theme-preview-action">主按钮</span>
+                            </div>
                         </div>
-                        <div className="theme-preview-dark">
-                            <strong
-                                style={{ color: useDefault ? 'var(--default-dark-accent)' : palette.dark }}
-                            >
-                                深色外观
-                            </strong>
-                            <span
-                                style={{
-                                    backgroundColor: useDefault
-                                        ? 'var(--default-dark-action)'
-                                        : palette.darkAction,
-                                }}
-                            >
-                                主按钮
-                            </span>
+                        <div className="theme-preview-dark" style={swatch('dark')}>
+                            <strong>深色外观</strong>
+                            <p>晚风穿过未名湖畔。</p>
+                            <div className="theme-preview-row">
+                                <span className="theme-preview-link">链接</span>
+                                <span className="theme-preview-chip">选中</span>
+                                <span className="theme-preview-action">主按钮</span>
+                            </div>
                         </div>
                     </div>
                 </section>

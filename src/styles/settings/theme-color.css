@@ -33,7 +33,7 @@
 
 .theme-color-preview {
   display: flex;
-  align-items: center;
+  align-items: stretch;
   gap: var(--space-3);
 }
 
@@ -162,27 +162,58 @@
 }
 
 .theme-color-preview > div {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
+  display: grid;
+  align-content: start;
   gap: var(--space-1);
   flex: 1;
   padding: var(--space-2);
   border-radius: var(--radius-sm);
+  color: var(--preview-ink);
   font-size: var(--type-control);
 }
 
 .theme-preview-light {
+  --preview-ink: var(--preview-light-ink);
   background: var(--preview-light);
 }
 
 .theme-preview-dark {
+  --preview-ink: var(--preview-dark-ink);
   background: var(--preview-dark);
 }
 
-.theme-color-preview span {
+.theme-color-preview strong {
+  color: var(--preview-accent);
+}
+
+.theme-color-preview p {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.theme-preview-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+}
+
+.theme-preview-link {
+  color: var(--preview-accent);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.theme-preview-chip {
+  padding: 1px var(--space-2);
+  border-radius: var(--chip-radius);
+  background: color-mix(in srgb, var(--preview-accent) 12%, transparent);
+  color: var(--preview-accent);
+}
+
+.theme-preview-action {
   padding: var(--space-1) var(--space-2);
   border-radius: var(--radius-xs);
+  background: var(--preview-action);
   color: var(--on-accent);
 }

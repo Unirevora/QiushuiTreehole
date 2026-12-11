@@ -35,7 +35,7 @@ describe('CommentsPanel', () => {
         renderPanel();
 
         expect(await screen.findByText('我这里刚好多一张同场票，可以一起从东门过去。')).toBeTruthy();
-        expect(screen.getByRole('heading', { name: /2 条评论/ })).toBeTruthy();
+        expect(screen.getByRole('heading', { name: /树洞 #39403318/ })).toBeTruthy();
         expect(screen.getByText('蹲一个结束后的返图。')).toBeTruthy();
     });
 

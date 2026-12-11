@@ -127,26 +127,6 @@
   white-space: pre-wrap;
 }
 
-.notification-origin {
-  margin-top: 9px;
-  padding: 8px 10px;
-  border-left: 2px solid var(--border-strong);
-  background-color: transparent;
-  color: var(--text-tertiary);
-  font-size: var(--type-control);
-}
-
-.notification-origin p {
-  display: -webkit-box;
-  margin: 3px 0 0;
-  overflow: hidden;
-  color: var(--text-secondary);
-  font-size: var(--type-label);
-  line-height: 1.5;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-}
-
 .load-notifications {
   display: flex;
   align-items: center;

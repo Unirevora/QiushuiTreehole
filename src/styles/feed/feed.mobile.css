@@ -12,10 +12,6 @@
     min-height: 32px;
   }
 
-  .composer-tool span {
-    display: none;
-  }
-
   .feed-heading h1 {
     font-size: var(--font-size-23);
   }

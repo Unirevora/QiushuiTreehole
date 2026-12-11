@@ -56,7 +56,6 @@ export function CommentsPanel({
         sort,
         setSort,
         comments,
-        total,
         loading,
         error,
         loadingMore,
@@ -186,7 +185,9 @@ export function CommentsPanel({
                     </IconButton>
                 )}
                 <div className="discussion-title">
-                    <h2 id={`comments-title-${hole.pid}`}>{total} 条评论</h2>
+                    <h2 id={`comments-title-${hole.pid}`}>
+                        树洞 <HoleId pid={hole.pid} />
+                    </h2>
                     <div className="comment-filter" inert={!authorFilter || authorFilter === THREAD_OWNER}>
                         <button
                             className="comment-filter-clear"
