@@ -164,9 +164,10 @@
 .has-custom-background .feed-heading h1::before {
   position: absolute;
   z-index: -1;
-  inset: -2px calc(-1 * var(--space-2)) calc(-1 * var(--space-2));
-  border-radius: var(--radius-sm);
-  background-color: color-mix(in srgb, var(--surface-raised) 78%, transparent);
+  inset: -0.2em -0.5em -0.35em;
+  border-radius: 50%;
+  background-color: color-mix(in srgb, var(--surface-raised) 60%, transparent);
+  filter: blur(10px);
   content: '';
 }
 
