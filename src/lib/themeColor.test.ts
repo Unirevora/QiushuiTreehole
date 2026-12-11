@@ -1,5 +1,11 @@
 import { expect, test } from 'vitest';
-import { normalizeThemeColor, themeColorPalette, themeContrast } from './themeColor';
+import {
+    normalizeThemeColor,
+    themeColorFromHsv,
+    themeColorHsv,
+    themeColorPalette,
+    themeContrast,
+} from './themeColor';
 
 test('only accepts complete hexadecimal accent colors', () => {
     expect(normalizeThemeColor('#AbC123')).toBe('#abc123');
@@ -16,5 +22,20 @@ test('extreme accent colors stay readable in both themes and on primary buttons'
         expect(themeContrast(palette.action, '#fffaf5')).toBeGreaterThanOrEqual(4.5);
         expect(themeContrast(palette.darkAction, '#fffaf5')).toBeGreaterThanOrEqual(4.5);
         expect(themeContrast(palette.darkAction, '#26201d')).toBeGreaterThanOrEqual(3);
+    }
+});
+
+test('the color picker preserves exact hex colors when moving between color representations', () => {
+    for (const color of [
+        '#000000',
+        '#ffffff',
+        '#808080',
+        '#ff0000',
+        '#00ff00',
+        '#0000ff',
+        '#426589',
+        '#a43125',
+    ]) {
+        expect(themeColorFromHsv(...themeColorHsv(color))).toBe(color);
     }
 });

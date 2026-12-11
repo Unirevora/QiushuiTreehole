@@ -47,7 +47,6 @@ export function ThemeColorDialog({
                     <h3 className="preference-label" id="theme-preview-title">
                         主题预览
                     </h3>
-                    <p className="preference-help">对比两种外观的强调色与主按钮。</p>
                     <div className="theme-color-preview">
                         <div className="theme-preview-light">
                             <strong

@@ -159,11 +159,6 @@ export function BackgroundDialog({
                     <h3 className="preference-label" id="background-preview-title">
                         背景预览
                     </h3>
-                    <p className="preference-help">
-                        {preview
-                            ? '使用所选图片预览背景与控件效果。'
-                            : '当前使用示意背景，选择图片后可预览实际效果。'}
-                    </p>
                     <div
                         className="background-preview"
                         role="img"

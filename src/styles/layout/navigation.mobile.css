@@ -26,12 +26,25 @@
     background: transparent;
     color: var(--text-tertiary);
     font-size: var(--font-size-10);
+    transition: color 140ms ease;
   }
 
-  .mobile-nav button.active {
+  .mobile-nav button[aria-current='page'] {
+    color: var(--on-accent-warm);
+  }
+
+  .mobile-nav:not([data-indicator]) button[aria-current='page'] {
     padding: 5px 8px;
     border-radius: 15px;
     background: var(--pku-red) content-box;
-    color: var(--on-accent-warm);
+  }
+
+  .mobile-nav[data-indicator]::after {
+    inset-block: 5px calc(5px + env(safe-area-inset-bottom));
+    left: var(--space-2);
+    width: calc(var(--segment-width) - 2 * var(--space-2));
+    border-radius: 15px;
+    background: var(--pku-red);
+    box-shadow: none;
   }
 }

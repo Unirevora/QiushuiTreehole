@@ -77,40 +77,6 @@
   color: var(--accent);
 }
 
-.blocked-content {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 48px;
-  margin-top: 8px;
-  padding: 9px 11px;
-  border: 1px solid color-mix(in srgb, var(--warning) 24%, var(--border));
-  border-radius: 5px;
-  background: var(--warning-soft);
-  color: var(--warning);
-  font-size: var(--font-size-12);
-}
-
-.blocked-content span {
-  flex: 1;
-}
-
-.blocked-content button {
-  padding: 3px 0;
-  border: 0;
-  background: transparent;
-  color: var(--accent);
-  font-size: var(--font-size-11);
-  font-weight: 600;
-}
-
-.quoted-blocked {
-  min-height: 42px;
-  margin-top: 8px;
-  padding: 7px 9px;
-  font-size: var(--font-size-11);
-}
-
 .hole-actions .icon-button {
   margin-left: auto;
 }

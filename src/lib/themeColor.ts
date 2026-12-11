@@ -13,13 +13,30 @@ export function normalizeThemeColor(value: string | null) {
     return value && /^#[0-9a-f]{6}$/i.test(value) ? value.toLowerCase() : null;
 }
 
-export function themeColorChannels(hex: string): Rgb {
+function themeColorChannels(hex: string): Rgb {
     const color = Number.parseInt(hex.slice(1), 16);
     return [(color >> 16) & 255, (color >> 8) & 255, color & 255];
 }
 
-export function themeColorHex(rgb: readonly number[]) {
+function themeColorHex(rgb: readonly number[]) {
     return '#' + rgb.map((value) => value.toString(16).padStart(2, '0')).join('');
+}
+
+export function themeColorHsv(hex: string): [hue: number, saturation: number, value: number] {
+    const [r, g, b] = themeColorChannels(hex).map((channel) => channel / 255);
+    const value = Math.max(r, g, b);
+    const chroma = value - Math.min(r, g, b);
+    if (!chroma) return [0, 0, value];
+    const sector = value === r ? (g - b) / chroma : value === g ? 2 + (b - r) / chroma : 4 + (r - g) / chroma;
+    return [(sector * 60 + 360) % 360, chroma / value, value];
+}
+
+export function themeColorFromHsv(hue: number, saturation: number, value: number) {
+    const channel = (offset: number) => {
+        const sector = (offset + hue / 60) % 6;
+        return Math.round(255 * (value - value * saturation * Math.max(0, Math.min(sector, 4 - sector, 1))));
+    };
+    return themeColorHex([channel(5), channel(3), channel(1)]);
 }
 
 function luminance(rgb: Rgb) {

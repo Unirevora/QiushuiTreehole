@@ -2,6 +2,7 @@ import { Delete2Regular } from '@mingcute/react/core-regular';
 import type { FormEvent } from 'react';
 import { useEffect, useState } from 'react';
 import { IconButton } from '../../components/IconButton';
+import { SegmentedControl } from '../../components/SegmentedControl';
 import type { BlockingWordMode } from '../../types';
 import { SettingsDialog } from './SettingsDialog';
 import { ICON_SIZE } from '../../components/iconSizes';
@@ -109,7 +110,7 @@ export function BlockingWordsDialog({
                 </section>
                 <fieldset className="preference-fieldset" disabled={busy}>
                     <legend>命中后</legend>
-                    <div className="segmented blocking-mode-options">
+                    <SegmentedControl className="blocking-mode-options">
                         {modes.map(({ value, label }) => (
                             <label key={value}>
                                 <input
@@ -122,7 +123,7 @@ export function BlockingWordsDialog({
                                 <span className="segmented-option">{label}</span>
                             </label>
                         ))}
-                    </div>
+                    </SegmentedControl>
                     <p className="preference-help">{modes.find(({ value }) => value === draftMode)?.help}</p>
                 </fieldset>
             </div>

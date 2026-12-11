@@ -5,6 +5,7 @@ import type { ReportTarget } from '../../api';
 import { HoleId } from '../../components/HoleId';
 import { IconButton } from '../../components/IconButton';
 import { InlineError } from '../../components/InlineError';
+import { SegmentedControl } from '../../components/SegmentedControl';
 import { ToggleSwitch } from '../../components/ToggleSwitch';
 import { WindowCloseButton } from '../../components/WindowCloseButton';
 import type { DiscussionCache } from '../../lib/discussionCache';
@@ -217,7 +218,7 @@ export function CommentsPanel({
                     >
                         只看洞主
                     </ToggleSwitch>
-                    <div className="segmented" role="radiogroup" aria-label="评论排序">
+                    <SegmentedControl role="radiogroup" aria-label="评论排序">
                         {(['asc', 'desc'] as const).map((option) => (
                             <label key={option}>
                                 <input
@@ -230,7 +231,7 @@ export function CommentsPanel({
                                 <span className="segmented-option">{option === 'asc' ? '默认' : '最新'}</span>
                             </label>
                         ))}
-                    </div>
+                    </SegmentedControl>
                 </div>
                 <WindowCloseButton
                     label="关闭评论"

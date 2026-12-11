@@ -158,27 +158,31 @@
   font-weight: var(--weight-regular);
 }
 
-.bounty-summary {
+.post-banner {
   display: flex;
   align-items: center;
   gap: 11px;
   margin-top: 9px;
   padding: 10px 13px;
   border-radius: var(--sheet-control-radius);
-  background: color-mix(in srgb, var(--warning) 9%, transparent);
-  color: var(--warning);
+  background: color-mix(in srgb, var(--banner-ink) var(--banner-opacity, 9%), transparent);
+  color: var(--banner-ink);
+}
+
+.bounty-summary {
+  --banner-ink: var(--warning);
 }
 
 .is-bounty-resolved .bounty-summary {
-  background: color-mix(in srgb, var(--positive) 12%, transparent);
-  color: var(--positive);
+  --banner-ink: var(--positive);
+  --banner-opacity: 12%;
 }
 
-.bounty-summary > svg {
+.post-banner > svg {
   flex: 0 0 auto;
 }
 
-.bounty-summary > span {
+.post-banner-content {
   display: flex;
   min-width: 0;
   flex: 1;
@@ -187,7 +191,7 @@
   gap: 10px;
 }
 
-.bounty-summary strong {
+.post-banner strong {
   font-size: var(--font-size-15);
   font-weight: 600;
   white-space: nowrap;
@@ -197,6 +201,31 @@
   color: var(--text-secondary);
   font-size: var(--font-size-12);
   text-align: right;
+}
+
+.blocked-content {
+  --banner-ink: var(--blocked-content-ink);
+  cursor: default;
+}
+
+.blocked-content strong {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.blocked-content button {
+  flex: 0 0 auto;
+  padding: var(--space-1);
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: transparent;
+  color: inherit;
+  font-size: var(--type-control);
+  font-weight: var(--weight-emphasis);
+}
+
+.blocked-content button:hover {
+  background: var(--surface-hover);
 }
 
 .comment-heading .identity-badges {

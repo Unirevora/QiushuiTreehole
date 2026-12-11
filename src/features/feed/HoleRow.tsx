@@ -4,13 +4,13 @@ import {
     HeartRegular,
     Flag1Regular,
     Message3Regular,
-    ShieldRegular,
 } from '@mingcute/react/core-regular';
 import { BookmarkFilled, HeartFilled, Message3Filled } from '@mingcute/react/core-filled';
 import type { CSSProperties, MouseEvent as ReactMouseEvent } from 'react';
 import { memo, useEffect, useState, useSyncExternalStore } from 'react';
 import type { ReportTarget } from '../../api';
 import { BountyBanner } from '../../components/BountyBanner';
+import { BlockedContentBanner } from './BlockedContentBanner';
 import { DropdownCaret } from '../../components/DropdownCaret';
 import { IdentityBadges, NamedIdentity } from '../../components/IdentityBadges';
 import { commentColorIndex, commentColorToken } from '../../commentColors';
@@ -155,13 +155,7 @@ export const HoleRow = memo(function HoleRow({
                 />
             )}
             {blockedWord && !showBlockedContent ? (
-                <div className="blocked-content" onClick={(event) => event.stopPropagation()}>
-                    <ShieldRegular size={ICON_SIZE.chrome} />
-                    <span>内容包含屏蔽词「{blockedWord}」</span>
-                    <button type="button" onClick={() => setShowBlockedContent(true)}>
-                        查看原文
-                    </button>
-                </div>
+                <BlockedContentBanner word={blockedWord} onReveal={() => setShowBlockedContent(true)} />
             ) : (
                 <>
                     <ExpandableRichText

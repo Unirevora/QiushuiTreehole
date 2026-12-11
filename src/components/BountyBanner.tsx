@@ -1,6 +1,7 @@
 import { AwardFilled } from '@mingcute/react/core-filled';
 import { AwardRegular } from '@mingcute/react/core-regular';
 import { ICON_SIZE } from './iconSizes';
+import { PostBanner } from './PostBanner';
 
 export function BountyBanner({
     title,
@@ -12,12 +13,18 @@ export function BountyBanner({
     bestAnswer?: boolean;
 }) {
     return (
-        <div className="bounty-summary">
-            {bestAnswer ? <AwardFilled size={ICON_SIZE.chrome} /> : <AwardRegular size={ICON_SIZE.chrome} />}
-            <span>
-                <strong>{title}</strong>
-                {detail && <small>{detail}</small>}
-            </span>
-        </div>
+        <PostBanner
+            className="bounty-summary"
+            icon={
+                bestAnswer ? (
+                    <AwardFilled size={ICON_SIZE.chrome} />
+                ) : (
+                    <AwardRegular size={ICON_SIZE.chrome} />
+                )
+            }
+        >
+            <strong>{title}</strong>
+            {detail && <small>{detail}</small>}
+        </PostBanner>
     );
 }

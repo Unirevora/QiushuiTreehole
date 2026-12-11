@@ -15,20 +15,16 @@ html.qiushui-treehole-active body {
 }
 
 html.qiushui-treehole-active body {
-  overflow-x: hidden;
+  overflow-x: clip;
   font-weight: var(--weight-regular);
   font-synthesis-weight: none;
 }
 
-html.qiushui-treehole-active body.drawer-open,
-html.qiushui-treehole-active body.notification-layer-open,
-html.qiushui-treehole-active body.image-lightbox-open {
-  overflow: hidden;
-}
-
-/* 模态弹窗打开时锁定页面滚动，避免滚轮带动背后的树洞。 */
-html.qiushui-treehole-active:has(dialog:modal),
-html.qiushui-treehole-active:has(dialog:modal) body {
+/* Lock the viewport while keeping sticky elements attached to it. */
+html.qiushui-treehole-active:has(
+    dialog:modal,
+    > body:is(.drawer-open, .notification-layer-open, .image-lightbox-open)
+  ) {
   overflow: hidden;
 }
 

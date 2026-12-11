@@ -1,4 +1,5 @@
-import { AwardRegular, ShieldRegular } from '@mingcute/react/core-regular';
+import { AwardRegular } from '@mingcute/react/core-regular';
+import { BlockedContentBanner } from './BlockedContentBanner';
 import { useEffect, useState } from 'react';
 import { holeCache } from '../../api';
 import { ExpandableRichText } from '../../components/RichText';
@@ -99,13 +100,11 @@ export function QuotedHole({
                 )}
             </div>
             {blockedWord && !showBlockedContent ? (
-                <div className="blocked-content quoted-blocked" onClick={(event) => event.stopPropagation()}>
-                    <ShieldRegular size={ICON_SIZE.action} />
-                    <span>引用内容包含屏蔽词「{blockedWord}」</span>
-                    <button type="button" onClick={() => setShowBlockedContent(true)}>
-                        查看原文
-                    </button>
-                </div>
+                <BlockedContentBanner
+                    word={blockedWord}
+                    quoted
+                    onReveal={() => setShowBlockedContent(true)}
+                />
             ) : (
                 <>
                     <ExpandableRichText

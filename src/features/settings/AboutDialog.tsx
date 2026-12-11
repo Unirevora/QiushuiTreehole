@@ -31,7 +31,7 @@ export function AboutDialog({ onClose }: { onClose: () => void }) {
                         <dt>作者</dt>
                         <dd>
                             <a href="https://github.com/Unirevora" target="_blank" rel="noreferrer">
-                                Unirevora
+                                Unirevora（澹台枕流）
                             </a>
                         </dd>
                     </div>

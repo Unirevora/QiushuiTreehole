@@ -12,6 +12,7 @@
   --border-strong: #d7cabd;
   --pku-red: var(--custom-primary-action, #a43125);
   --accent: var(--custom-light-accent, var(--default-light-accent));
+  --blocked-content-ink: var(--default-light-accent);
   --custom-emblem: var(--custom-light-accent, transparent);
   --active-icon: var(--accent);
   --accent-soft: var(--tint-fill);
@@ -188,6 +189,7 @@
   --border-strong: #57473f;
   --pku-red: var(--custom-dark-action, #9f372b);
   --accent: var(--custom-dark-accent, var(--default-dark-accent));
+  --blocked-content-ink: var(--default-dark-accent);
   --custom-emblem: var(--custom-dark-accent, transparent);
   --active-icon: var(--custom-dark-accent, #e44c47);
   --primary-action: var(--custom-dark-action, var(--default-dark-action));

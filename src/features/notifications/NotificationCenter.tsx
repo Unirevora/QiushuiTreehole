@@ -10,6 +10,7 @@ import {
 import { fetchNotifications, markNotificationRead, markNotificationsRead } from '../../api';
 import { HoleId, TextWithHoleIds } from '../../components/HoleId';
 import { InlineError } from '../../components/InlineError';
+import { SegmentedControl } from '../../components/SegmentedControl';
 import { RichText } from '../../components/RichText';
 import { WindowCloseButton } from '../../components/WindowCloseButton';
 import { formatTime, fullTime, messageTimestamp, notificationHole } from '../../lib/presentation';
@@ -167,7 +168,7 @@ export function NotificationCenter({
                         >
                             全部已读
                         </button>
-                        <div className="segmented" role="tablist" aria-label="消息类别">
+                        <SegmentedControl role="tablist" aria-label="消息类别">
                             <button
                                 type="button"
                                 role="tab"
@@ -200,7 +201,7 @@ export function NotificationCenter({
                             >
                                 系统通知
                             </button>
-                        </div>
+                        </SegmentedControl>
                     </div>
                     <WindowCloseButton
                         ref={closeRef}
