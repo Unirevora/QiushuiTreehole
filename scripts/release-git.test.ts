@@ -18,11 +18,11 @@ describe('release git workflow', () => {
         expect(calls).toEqual([
             [['git', 'add', '--', 'CHANGELOG.md']],
             [['git', 'diff', '--cached', '--quiet'], { allowFailure: true, capture: true }],
-            [['git', 'commit', '-S', '-m', '👷 ci: V1.2.3'], { allowFailure: true }],
+            [['git', 'commit', '-S', '-m', '👷 ci: V1.2.3'], { allowFailure: true, capture: true }],
         ]);
     });
 
-    test('falls back to an unsigned commit when signing is unavailable', async () => {
+    test('refuses to publish an unsigned release commit', async () => {
         const calls: Parameters<RunGitCommand>[] = [];
         const run: RunGitCommand = async (...parameters) => {
             calls.push(parameters);
@@ -33,12 +33,11 @@ describe('release git workflow', () => {
             return success;
         };
 
-        await expect(commitReleaseChanges('1.2.3', run)).resolves.toBe(true);
-        expect(calls.at(-2)).toEqual([
-            ['git', 'commit', '-S', '-m', '👷 ci: V1.2.3'],
-            { allowFailure: true },
-        ]);
-        expect(calls.at(-1)).toEqual([['git', 'commit', '-m', '👷 ci: V1.2.3']]);
+        await expect(commitReleaseChanges('1.2.3', run)).rejects.toThrow(
+            '无法创建 GPG 签名提交：error: cannot run gpg',
+        );
+        expect(calls).toHaveLength(3);
+        expect(calls.some(([command]) => command[1] === 'commit' && !command.includes('-S'))).toBe(false);
     });
 
     test('does not create an empty release commit', async () => {

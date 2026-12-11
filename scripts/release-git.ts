@@ -29,10 +29,12 @@ export async function commitReleaseChanges(targetVersion: string, run: RunGitCom
 
     const message = `👷 ci: V${targetVersion}`;
     console.log(`[Git] 创建 GPG 签名提交：${message}`);
-    const signed = await run(['git', 'commit', '-S', '-m', message], { allowFailure: true });
+    const signed = await run(['git', 'commit', '-S', '-m', message], { allowFailure: true, capture: true });
     if (signed.exitCode !== 0) {
-        console.log('[Git] 无法创建 GPG 签名提交，改为普通提交');
-        await run(['git', 'commit', '-m', message]);
+        throw new Error(
+            `无法创建 GPG 签名提交：${signed.stderr || signed.stdout || 'git commit -S 执行失败'}。` +
+                '发布提交必须带签名，请先修好签名配置后重试（git config user.signingkey、gpg --list-secret-keys）。',
+        );
     }
     return true;
 }
