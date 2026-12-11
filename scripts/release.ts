@@ -1,5 +1,5 @@
 import { fileURLToPath } from 'node:url';
-import { commitReleaseChanges } from './release-git.ts';
+import { commitReleaseChanges, pushReleaseCommit } from './release-git.ts';
 import { createChangelogDraft, nextPatchVersion, releaseNotesFor } from './release-workflow.ts';
 
 type CommandResult = {
@@ -151,7 +151,7 @@ async function validateGitHubRelease(): Promise<{
     return { existingDraft: false };
 }
 
-async function publishGitHubDraft(notes: string, existingDraft: boolean): Promise<void> {
+async function publishGitHubDraft(notes: string, existingDraft: boolean, target: string): Promise<void> {
     const asset = `${artifactPath}#QiushuiTreehole.user.js`;
     if (existingDraft) {
         console.log(`[GitHub] 更新已有草稿 ${tag}`);
@@ -159,7 +159,7 @@ async function publishGitHubDraft(notes: string, existingDraft: boolean): Promis
         return;
     }
 
-    console.log(`[GitHub] 创建草稿 ${tag}`);
+    console.log(`[GitHub] 创建草稿 ${tag}（${target}）`);
     await run([
         'gh',
         'release',
@@ -172,6 +172,8 @@ async function publishGitHubDraft(notes: string, existingDraft: boolean): Promis
         `秋水 v${version}`,
         '--notes',
         notes,
+        '--target',
+        target,
         '--draft',
     ]);
 }
@@ -206,7 +208,8 @@ async function main(): Promise<void> {
         return;
     }
 
-    await publishGitHubDraft(notes, existingDraft);
+    const releaseCommit = await pushReleaseCommit(run);
+    await publishGitHubDraft(notes, existingDraft, releaseCommit);
 
     console.log(`[GitHub] 发布 ${tag}`);
     await run(['gh', 'release', 'edit', tag, '--repo', githubRepository, '--draft=false']);

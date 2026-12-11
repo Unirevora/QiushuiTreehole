@@ -1,5 +1,10 @@
 import { describe, expect, test } from 'vitest';
-import { commitReleaseChanges, type GitCommandResult, type RunGitCommand } from './release-git';
+import {
+    commitReleaseChanges,
+    pushReleaseCommit,
+    type GitCommandResult,
+    type RunGitCommand,
+} from './release-git';
 
 const success: GitCommandResult = { exitCode: 0, stderr: '', stdout: '' };
 
@@ -56,5 +61,27 @@ describe('release git workflow', () => {
             command[1] === 'diff' ? { exitCode: 128, stderr: 'bad index', stdout: '' } : success;
 
         await expect(commitReleaseChanges('1.2.3', run)).rejects.toThrow('无法检查 Git 暂存区：bad index');
+    });
+
+    test('pushes the release commit and returns its sha', async () => {
+        const calls: Parameters<RunGitCommand>[] = [];
+        const run: RunGitCommand = async (...parameters) => {
+            calls.push(parameters);
+            if (parameters[0][1] === 'rev-parse' && parameters[0].includes('--abbrev-ref')) {
+                return { ...success, stdout: 'main' };
+            }
+            if (parameters[0][1] === 'rev-parse') return { ...success, stdout: 'abc123' };
+            return success;
+        };
+
+        await expect(pushReleaseCommit(run)).resolves.toBe('abc123');
+        expect(calls.at(-1)).toEqual([['git', 'push', 'origin', 'main']]);
+    });
+
+    test('refuses to push from a detached HEAD', async () => {
+        const run: RunGitCommand = async (command) =>
+            command.includes('--abbrev-ref') ? { ...success, stdout: 'HEAD' } : success;
+
+        await expect(pushReleaseCommit(run)).rejects.toThrow('当前处于分离 HEAD，无法推送发布提交');
     });
 });

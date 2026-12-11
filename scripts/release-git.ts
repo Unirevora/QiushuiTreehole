@@ -38,3 +38,18 @@ export async function commitReleaseChanges(targetVersion: string, run: RunGitCom
     }
     return true;
 }
+
+/**
+ * Publishes the release commit before any GitHub Release is created. `gh release create`
+ * tags the remote branch tip, so an unpushed commit would leave the tag behind the release.
+ */
+export async function pushReleaseCommit(run: RunGitCommand): Promise<string> {
+    const branch = await run(['git', 'rev-parse', '--abbrev-ref', 'HEAD'], { capture: true });
+    if (branch.stdout === 'HEAD') {
+        throw new Error('当前处于分离 HEAD，无法推送发布提交');
+    }
+    const head = await run(['git', 'rev-parse', 'HEAD'], { capture: true });
+    console.log(`[Git] 推送 ${branch.stdout} 到 origin`);
+    await run(['git', 'push', 'origin', branch.stdout]);
+    return head.stdout;
+}

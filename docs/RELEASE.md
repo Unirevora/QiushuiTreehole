@@ -39,7 +39,7 @@
 1. 运行 `bun run release`。如果 `CHANGELOG.md` 不存在，或没有当前版本的条目，脚本会在文件顶部生成 `## [x.y.z] - YYYY-MM-DD` 草稿并结束。
 2. 补充草稿中的发布说明后重新运行 `bun run release`。最新一条 changelog 的版本必须与 `package.json` 一致，该条目会成为 GitHub Release 说明。
 3. 正式发布前，脚本会确认同版本尚未正式发布，再自动暂存 `CHANGELOG.md`，并执行 `git commit -S -m "👷 ci: Vx.y.z"`。因此，运行命令前已经暂存的改动会进入同一个 GPG 签名提交；除 `CHANGELOG.md` 外的未暂存改动不会被加入。签名失败时脚本直接中止，不会发布未签名的提交。
-4. 发布脚本不要求工作区干净，也不要求当前提交已推送。已有草稿 Release 时会继续发布；`--dry-run` 不会创建发布提交。
+4. 发布脚本不要求工作区干净。已有草稿 Release 时会继续发布；`--dry-run` 不会创建发布提交，也不会推送。
 5. 如需先演练代码检查、测试和构建：
 
     ```bash
@@ -57,9 +57,10 @@
 1. 为 changelog 和已有暂存改动创建 GPG 签名提交；签名失败即中止。
 2. 用 `bun run check` 检查格式、Lint 和全部测试，再构建发布产物。
 3. 校验产物中的 `@version`，确认脚本包含复制正文及评论的功能，并确认 `@updateURL` 与 `@downloadURL` 都指向 GitHub 的 `releases/latest/download/` 稳定地址。
-4. 创建或更新 `qiushui-v<版本号>` GitHub Release 草稿，并上传 `QiushuiTreehole.user.js`。原有 `v<版本号>` 标签用于保留上游版本记录。
-5. 将 GitHub Release 从草稿发布为正式版本。
-6. 将 `package.json` 的补丁版本加一，作为下一次发布的版本。
+4. 把当前分支推到 `origin`。这一步必须早于创建 Release：`gh release create` 的标签默认打在远端分支顶端，提交没推上去时标签会落后于发布提交。
+5. 创建或更新 `qiushui-v<版本号>` GitHub Release 草稿，上传 `QiushuiTreehole.user.js`，并用 `--target` 把标签明确指向发布提交。原有 `v<版本号>` 标签用于保留上游版本记录。
+6. 将 GitHub Release 从草稿发布为正式版本。
+7. 将 `package.json` 的补丁版本加一，作为下一次发布的版本。
 
 如果在第 5 步之前失败，GitHub Release 会留在草稿状态；修复问题后重新运行 `bun run release` 即可续发。
 
