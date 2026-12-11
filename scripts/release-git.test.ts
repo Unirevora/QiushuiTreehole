@@ -18,8 +18,27 @@ describe('release git workflow', () => {
         expect(calls).toEqual([
             [['git', 'add', '--', 'CHANGELOG.md']],
             [['git', 'diff', '--cached', '--quiet'], { allowFailure: true, capture: true }],
-            [['git', 'commit', '-S', '-m', '👷 ci: V1.2.3']],
+            [['git', 'commit', '-S', '-m', '👷 ci: V1.2.3'], { allowFailure: true }],
         ]);
+    });
+
+    test('falls back to an unsigned commit when signing is unavailable', async () => {
+        const calls: Parameters<RunGitCommand>[] = [];
+        const run: RunGitCommand = async (...parameters) => {
+            calls.push(parameters);
+            if (parameters[0][1] === 'diff') return { ...success, exitCode: 1 };
+            if (parameters[0][1] === 'commit' && parameters[0].includes('-S')) {
+                return { exitCode: 128, stderr: 'error: cannot run gpg', stdout: '' };
+            }
+            return success;
+        };
+
+        await expect(commitReleaseChanges('1.2.3', run)).resolves.toBe(true);
+        expect(calls.at(-2)).toEqual([
+            ['git', 'commit', '-S', '-m', '👷 ci: V1.2.3'],
+            { allowFailure: true },
+        ]);
+        expect(calls.at(-1)).toEqual([['git', 'commit', '-m', '👷 ci: V1.2.3']]);
     });
 
     test('does not create an empty release commit', async () => {

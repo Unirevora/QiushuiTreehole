@@ -29,6 +29,10 @@ export async function commitReleaseChanges(targetVersion: string, run: RunGitCom
 
     const message = `👷 ci: V${targetVersion}`;
     console.log(`[Git] 创建 GPG 签名提交：${message}`);
-    await run(['git', 'commit', '-S', '-m', message]);
+    const signed = await run(['git', 'commit', '-S', '-m', message], { allowFailure: true });
+    if (signed.exitCode !== 0) {
+        console.log('[Git] 无法创建 GPG 签名提交，改为普通提交');
+        await run(['git', 'commit', '-m', message]);
+    }
     return true;
 }
