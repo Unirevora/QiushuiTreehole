@@ -31,8 +31,6 @@ html.qiushui-treehole-active .glass-surface::before {
   box-shadow:
     inset 0 0 0 1px var(--frosted-edge, var(--chrome-edge)),
     var(--frosted-shadow, var(--chrome-shadow));
-  -webkit-backdrop-filter: var(--frosted-filter, none);
-  backdrop-filter: var(--frosted-filter, none);
   pointer-events: none;
   content: '';
 }
@@ -51,6 +49,11 @@ html.qiushui-treehole-active :is(.tag-picker-popover, .side-tag-submenu, .identi
   box-shadow:
     inset 0 0 0 1px var(--chrome-edge),
     var(--sheet-shadow);
+}
+
+html.qiushui-treehole-active .glass-surface::before,
+html.qiushui-treehole-active
+  :is(.tag-picker-popover, .side-tag-submenu, .identity-popover, .feed-action-button) {
   -webkit-backdrop-filter: var(--frosted-filter, none);
   backdrop-filter: var(--frosted-filter, none);
 }

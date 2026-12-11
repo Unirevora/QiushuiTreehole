@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom';
 import { DropdownCaret } from '../../components/DropdownCaret';
 import type { TagNode } from '../../types';
 import { ICON_SIZE } from '../../components/iconSizes';
+import { useTagPickerPlacement } from './useTagPickerPlacement';
 
 function tagName(tag: TagNode) {
     return tag.tag_name || tag.name || `标签 ${tag.id}`;
@@ -54,7 +55,7 @@ export function TagPicker({
     const [open, setOpen] = useState(false);
     const [activeGroupId, setActiveGroupId] = useState<number>();
     const rootRef = useRef<HTMLDivElement>(null);
-    const popoverRef = useRef<HTMLDivElement>(null);
+    const popoverRef = useTagPickerPlacement(rootRef, open);
     const groups = useMemo(() => buildTagGroups(tags), [tags]);
     const selectedTag = useMemo(() => flattenTagLeaves(tags).find((tag) => tag.id === value), [tags, value]);
     const activeGroup = groups.find((group) => group.id === activeGroupId) ?? groups[0];
@@ -68,48 +69,6 @@ export function TagPicker({
             return !current;
         });
     };
-
-    useLayoutEffect(() => {
-        const trigger = rootRef.current;
-        const popover = popoverRef.current;
-        if (!open || !trigger || !popover) return;
-
-        const masthead = trigger.closest('.feed-masthead');
-        const column = trigger.closest('.main-column');
-        const viewport = window.visualViewport;
-        const preferredHeight = popover.offsetHeight;
-        // Leave the trigger gap and a small gutter at the edge of the available space.
-        const clearance = 13;
-        const fitPopover = () => {
-            const anchor = trigger.getBoundingClientRect();
-            const viewportTop = viewport?.offsetTop ?? 0;
-            const viewportBottom = viewportTop + (viewport?.height ?? window.innerHeight);
-            const top = Math.max(viewportTop, masthead?.getBoundingClientRect().top ?? viewportTop);
-            const bottom = Math.min(viewportBottom, column?.getBoundingClientRect().bottom ?? viewportBottom);
-            const above = anchor.top - top;
-            const below = bottom - anchor.bottom;
-            const opensAbove = below < preferredHeight + clearance && above > below;
-
-            popover.toggleAttribute('data-above', opensAbove);
-            popover.style.maxHeight = `${Math.max(0, (opensAbove ? above : below) - clearance)}px`;
-        };
-
-        fitPopover();
-        const observer = new ResizeObserver(fitPopover);
-        if (masthead) observer.observe(masthead);
-        if (column) observer.observe(column);
-        window.addEventListener('resize', fitPopover);
-        window.addEventListener('scroll', fitPopover);
-        viewport?.addEventListener('resize', fitPopover);
-        viewport?.addEventListener('scroll', fitPopover);
-        return () => {
-            observer.disconnect();
-            window.removeEventListener('resize', fitPopover);
-            window.removeEventListener('scroll', fitPopover);
-            viewport?.removeEventListener('resize', fitPopover);
-            viewport?.removeEventListener('scroll', fitPopover);
-        };
-    }, [open]);
 
     useEffect(() => {
         if (!open) return;

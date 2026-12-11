@@ -2,11 +2,10 @@ import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 import monkey from 'vite-plugin-monkey';
 import { readFileSync } from 'node:fs';
+import packageMetadata from './package.json' with { type: 'json' };
 
 const isUserscript = process.env.QIUSHUI_TREEHOLE === '1';
-const { version } = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as {
-    version: string;
-};
+const { version } = packageMetadata;
 const repository = 'https://github.com/Unirevora/QiushuiTreehole';
 const updateUrl = `${repository}/releases/latest/download/QiushuiTreehole.user.js`;
 const emblem = readFileSync(new URL('./src/assets/PKU.svg', import.meta.url));

@@ -60,14 +60,15 @@
 }
 
 .feed-composer-content {
-  opacity: calc(1 - var(--composer-progress, 0));
-  translate: 0 calc(var(--text-reveal-offset-size) * var(--composer-progress, 0));
+  translate: 0 0;
   transition: var(--text-reveal-motion);
 }
 
 /* A resting blur(0) would stop the menus from blurring the feed behind them. */
 .feed-masthead[data-collapsed] .feed-composer-content {
+  opacity: 0;
   filter: var(--text-reveal-blur);
+  translate: var(--text-reveal-offset);
 }
 
 .feed-heading {
@@ -174,7 +175,8 @@
   content: '';
 }
 
-.feed-refresh-button {
+.feed-action-button {
+  --frosted-filter: none;
   --feed-action-surface: var(--surface-raised);
   display: inline-flex;
   flex: 0 0 auto;
@@ -183,34 +185,35 @@
   height: var(--feed-action-size);
   padding: 0 var(--space-3);
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--chip-radius);
   background-color: color-mix(in srgb, var(--accent) 12%, var(--feed-action-surface));
   color: color-mix(in srgb, var(--accent) 50%, var(--text));
-  font-size: var(--font-size-12);
-  font-weight: 600;
+  font-size: var(--type-control);
+  font-weight: var(--weight-emphasis);
   transition:
     translate 280ms var(--glass-ease),
     scale 240ms var(--glass-ease),
     background-color 240ms var(--glass-ease);
 }
 
-@media not (prefers-reduced-transparency: reduce) {
-  .feed-refresh-button {
-    --feed-action-surface: color-mix(in srgb, var(--surface-raised) 90%, transparent);
-    -webkit-backdrop-filter: blur(12px) saturate(var(--glass-saturation));
-    backdrop-filter: blur(12px) saturate(var(--glass-saturation));
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  @media not (prefers-reduced-transparency: reduce) {
+    .feed-action-button {
+      --feed-action-surface: color-mix(in srgb, var(--surface-raised) 90%, transparent);
+      --frosted-filter: blur(12px) saturate(var(--glass-saturation));
+    }
   }
 }
 
-.feed-refresh-button:hover {
+.feed-action-button:hover {
   background-color: color-mix(in srgb, var(--accent) 18%, var(--feed-action-surface));
 }
 
-.feed-refresh-button:active {
+.feed-action-button:active {
   scale: 0.98;
 }
 
-.feed-refresh-button:focus-visible {
+.feed-action-button:focus-visible {
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary-action) 32%, transparent);
   outline: 0;
 }

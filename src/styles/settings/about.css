@@ -73,38 +73,6 @@
   text-underline-offset: 0.16em;
 }
 
-.about-facts {
-  display: grid;
-  gap: 0;
-  margin: 0;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-  overflow: hidden;
-}
-
-.about-facts > div {
-  display: grid;
-  grid-template-columns: 52px 1fr;
-  gap: 12px;
-  padding: 10px 13px;
-}
-
-.about-facts > div + div {
-  border-top: 1px solid var(--sheet-divider);
-}
-
-.about-facts dt {
-  color: var(--text);
-  font-weight: 600;
-}
-
-.about-facts dd {
-  margin: 0;
-  color: var(--text-secondary);
-  font-size: var(--font-size-13);
-}
-
 .about-update a {
   color: var(--accent);
   text-underline-offset: 0.2em;
@@ -123,13 +91,34 @@
   gap: var(--space-1);
 }
 
-.about-syntax {
-  display: grid;
-  gap: var(--space-2);
+.about-overview :is(p, dl, dd) {
+  margin: 0;
 }
 
-.about-syntax h3 {
-  margin: 0;
+.about-overview {
+  font-size: var(--type-label);
+  line-height: 1.65;
+}
+
+.about-intro {
+  color: var(--text);
+}
+
+.about-facts > div {
+  display: grid;
+  grid-template-columns: 2em minmax(0, 1fr);
+  align-items: baseline;
+  gap: var(--space-3);
+  padding-block: var(--space-1);
+}
+
+.about-facts dt {
+  color: var(--text);
+  font-weight: var(--weight-emphasis);
+}
+
+.about-facts dd {
+  color: var(--text-secondary);
 }
 
 .about-syntax-list {

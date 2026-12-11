@@ -34,7 +34,6 @@ export function FeedMasthead({
     const [collapsed, setCollapsed] = useState(false);
     const frame = useRef<HTMLDivElement>(null);
     const editor = useRef<HTMLDivElement>(null);
-    const composerButton = useRef<HTMLButtonElement>(null);
     const focusEditor = useRef(false);
     const composerHeight = useRef(0);
     const folded = useRef(false);
@@ -48,7 +47,6 @@ export function FeedMasthead({
         const node = frame.current;
         if (!node) return;
         node.style.height = `${next ? 0 : composerHeight.current}px`;
-        node.style.setProperty('--composer-progress', next ? '1' : '0');
         settledAt.current =
             performance.now() + (parseFloat(getComputedStyle(node).transitionDuration) || 0) * 1000;
         setCollapsed(next);
@@ -178,17 +176,16 @@ export function FeedMasthead({
                     )}
                 </div>
                 <div className="feed-heading-actions">
-                    <button type="button" className="feed-refresh-button" onClick={onRefresh}>
+                    <button type="button" className="feed-action-button" onClick={onRefresh}>
                         <Refresh3Regular size={ICON_SIZE.action} />
                         刷新
                     </button>
                     <div className="feed-compose-slot" inert={!collapsed}>
                         <button
                             type="button"
-                            className="feed-refresh-button feed-compose-button"
+                            className="feed-action-button feed-compose-button"
                             aria-label="发布树洞"
                             aria-controls="feed-composer"
-                            ref={composerButton}
                             onClick={() => {
                                 focusEditor.current = true;
                                 setFold(false);
