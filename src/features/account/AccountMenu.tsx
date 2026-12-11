@@ -5,6 +5,7 @@ import { PkuEmblem } from '../../components/PkuEmblem';
 import { ConfirmationDialog } from '../settings/ConfirmationDialog';
 import type { PostingIdentity } from '../../types';
 import type { useTreeholeAccount } from './useTreeholeAccount';
+import { ICON_SIZE } from '../../components/iconSizes';
 
 export function AccountMenu({
     mobile = false,
@@ -83,7 +84,12 @@ export function AccountMenu({
             >
                 <PkuEmblem className={mobile ? 'mobile-pku-logo' : undefined} />
             </button>
-            <div id={panelId} className="popover account-popover" data-open={open || undefined} inert={!open}>
+            <div
+                id={panelId}
+                className="popover account-popover glass-surface"
+                data-open={open || undefined}
+                inert={!open}
+            >
                 <div className="account-summary" aria-live="polite">
                     <dl className="account-details">
                         <div>
@@ -128,7 +134,7 @@ export function AccountMenu({
                         onOpenScores();
                     }}
                 >
-                    <SchoolRegular size={16} />
+                    <SchoolRegular size={ICON_SIZE.action} />
                     成绩查询
                 </button>
                 <button
@@ -137,7 +143,7 @@ export function AccountMenu({
                     disabled={loggingOut}
                     onClick={() => setConfirmingLogout(true)}
                 >
-                    <ExitRegular size={16} />
+                    <ExitRegular size={ICON_SIZE.action} />
                     {loggingOut ? '正在注销…' : '注销登录'}
                 </button>
             </div>

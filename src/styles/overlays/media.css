@@ -3,7 +3,7 @@
   inset: 0;
   z-index: 200;
   box-sizing: border-box;
-  background: rgba(0, 0, 0, 0.86);
+  background: var(--lightbox-scrim);
   backdrop-filter: blur(5px);
   animation: fade-in 150ms ease both;
 }
@@ -31,7 +31,7 @@
   max-width: none;
   max-height: none;
   border-radius: 6px;
-  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.55);
+  box-shadow: var(--lightbox-shadow);
   cursor: zoom-in;
   opacity: 0;
   user-select: none;
@@ -43,9 +43,9 @@
 }
 
 .image-lightbox-close {
-  --window-close-ink: #fff;
-  --window-close-hover: rgba(255, 255, 255, 0.16);
-  --window-close-hover-ink: #fff;
+  --window-close-ink: var(--lightbox-close-ink);
+  --window-close-hover: var(--lightbox-close-hover);
+  --window-close-hover-ink: var(--lightbox-close-hover-ink);
   position: absolute;
   top: 18px;
   right: 18px;
@@ -60,11 +60,11 @@
   display: flex;
   align-items: center;
   padding: 4px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  border: 1px solid var(--lightbox-toolbar-edge);
   border-radius: var(--chip-radius);
-  background: rgba(0, 0, 0, 0.62);
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.28);
-  color: #fff;
+  background: var(--lightbox-toolbar-fill);
+  box-shadow: var(--lightbox-toolbar-shadow);
+  color: var(--on-accent);
   transform: translateX(-50%);
 }
 
@@ -83,14 +83,14 @@
 }
 
 .image-lightbox-toolbar button:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.16);
+  background: var(--lightbox-toolbar-hover);
 }
 
 .image-lightbox-toolbar .image-lightbox-fit {
   min-width: 78px;
-  border-right: 1px solid rgba(255, 255, 255, 0.14);
-  border-left: 1px solid rgba(255, 255, 255, 0.14);
+  border-right: 1px solid var(--lightbox-toolbar-divider);
+  border-left: 1px solid var(--lightbox-toolbar-divider);
   border-radius: 0;
-  font-size: 12px;
+  font-size: var(--font-size-12);
   font-variant-numeric: tabular-nums;
 }

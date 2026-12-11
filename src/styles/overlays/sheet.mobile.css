@@ -1,6 +1,6 @@
 @media (max-width: 760px) {
   .notification-dialog {
-    --sheet-gutter: 16px;
+    --sheet-gutter: var(--sheet-gutter-mobile);
   }
 
   .discussion-sheet,
@@ -9,7 +9,7 @@
   }
 
   .discussion-sheet {
-    --discussion-gutter: var(--space-4);
+    --discussion-gutter: var(--discussion-gutter-mobile);
     --discussion-gap: 8px;
     --discussion-vertical-inset: calc(
       max(8px, env(safe-area-inset-top)) + max(8px, env(safe-area-inset-bottom))
@@ -27,32 +27,7 @@
   }
 
   .comments-inline {
-    --discussion-gutter: var(--space-4);
+    --discussion-gutter: var(--discussion-gutter-mobile);
     padding-bottom: 16px;
-  }
-
-  .settings-dialog {
-    top: 0;
-    bottom: 0;
-    width: 100%;
-    height: auto;
-    max-height: none;
-    border-top: 0;
-    border-right: 0;
-    border-bottom: 0;
-    border-left: 0;
-    border-radius: 0;
-    transform: translateX(-50%);
-    animation-name: sheet-rise;
-  }
-
-  .confirmation-dialog {
-    top: 50%;
-    bottom: auto;
-    width: calc(100% - 32px);
-    height: auto;
-    border-radius: var(--sheet-radius);
-    transform: translate(-50%, -50%);
-    animation-name: sheet-rise-centered;
   }
 }

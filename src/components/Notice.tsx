@@ -17,7 +17,7 @@ export function Notice({
     actions?: ReactNode;
 }) {
     return (
-        <div className={`notice notice-${tone}`} role={role}>
+        <div className={`notice notice-${tone} glass-surface`} role={role}>
             {icon && (
                 <span className="notice-icon" aria-hidden="true">
                     {icon}

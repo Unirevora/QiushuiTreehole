@@ -1,5 +1,5 @@
-import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
-import { useFocusTrap } from '../../lib/focusTrap';
+import { useLayoutEffect, useRef, type ReactNode } from 'react';
+import { useOverlayLayer } from '../../lib/useOverlayLayer';
 import { useSheetHeight } from '../../lib/useSheetHeight';
 
 export function DiscussionSheet({
@@ -15,13 +15,8 @@ export function DiscussionSheet({
     const sheetRef = useRef<HTMLDivElement>(null);
     const contentRef = useRef<HTMLDivElement>(null);
     const lastPid = useRef<number>(undefined);
-    const closeRef = useRef(onClose);
-    useFocusTrap(layerRef, true);
+    useOverlayLayer(layerRef, { open: true, onClose, bodyClass: 'drawer-open' });
     useSheetHeight(sheetRef, true, contentRef);
-
-    useLayoutEffect(() => {
-        closeRef.current = onClose;
-    }, [onClose]);
 
     useLayoutEffect(() => {
         const active = document.activeElement;
@@ -41,24 +36,6 @@ export function DiscussionSheet({
         );
         return () => animation?.cancel();
     }, [pid]);
-
-    useEffect(() => {
-        document.body.classList.add('drawer-open');
-        const onKeyDown = (event: KeyboardEvent) => {
-            if (
-                event.key === 'Escape' &&
-                !event.defaultPrevented &&
-                !document.querySelector('dialog:modal')
-            ) {
-                closeRef.current();
-            }
-        };
-        document.addEventListener('keydown', onKeyDown);
-        return () => {
-            document.body.classList.remove('drawer-open');
-            document.removeEventListener('keydown', onKeyDown);
-        };
-    }, []);
 
     return (
         <div

@@ -25,13 +25,13 @@
     border: 0;
     background: transparent;
     color: var(--text-tertiary);
-    font-size: 10px;
+    font-size: var(--font-size-10);
   }
 
   .mobile-nav button.active {
     padding: 5px 8px;
     border-radius: 15px;
     background: var(--pku-red) content-box;
-    color: #fffaf5;
+    color: var(--on-accent-warm);
   }
 }

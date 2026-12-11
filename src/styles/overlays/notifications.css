@@ -31,7 +31,7 @@
   min-height: 34px;
   padding-inline: 12px;
   border: 0;
-  font-size: 12px;
+  font-size: var(--font-size-12);
 }
 
 .mark-read-button:hover,
@@ -102,18 +102,18 @@
 
 .notification-item-heading strong {
   color: var(--text-secondary);
-  font-size: 12px;
+  font-size: var(--font-size-12);
 }
 
 .notification-item-heading time {
   color: var(--text-tertiary);
-  font-size: 10px;
+  font-size: var(--font-size-10);
 }
 
 .notification-item > p {
   margin: 7px 0 0;
   color: var(--text);
-  font-size: 13px;
+  font-size: var(--font-size-13);
   line-height: 1.65;
   white-space: pre-wrap;
 }
@@ -124,7 +124,7 @@
   border-left: 2px solid var(--border-strong);
   background-color: transparent;
   color: var(--text-tertiary);
-  font-size: 10px;
+  font-size: var(--font-size-10);
 }
 
 .notification-origin p {
@@ -132,7 +132,7 @@
   margin: 3px 0 0;
   overflow: hidden;
   color: var(--text-secondary);
-  font-size: 11px;
+  font-size: var(--font-size-11);
   line-height: 1.5;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;

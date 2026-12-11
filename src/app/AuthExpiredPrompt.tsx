@@ -2,6 +2,7 @@ import { WarningRegular } from '@mingcute/react/core-regular';
 import { useEffect, useState } from 'react';
 import { AUTH_EXPIRED_EVENT, redirectToTreeholeLogin } from '../api';
 import { Notice } from '../components/Notice';
+import { ICON_SIZE } from '../components/iconSizes';
 
 /** Stays visible until dismissed, so an expired session always has a way back to login. */
 export function AuthExpiredPrompt() {
@@ -28,7 +29,7 @@ export function AuthExpiredPrompt() {
         <Notice
             tone="warning"
             role="alert"
-            icon={<WarningRegular size={18} />}
+            icon={<WarningRegular size={ICON_SIZE.chrome} />}
             title="登录状态已失效"
             actions={
                 <>

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { createPortal } from 'react-dom';
 import { DropdownCaret } from '../../components/DropdownCaret';
 import type { TagNode } from '../../types';
+import { ICON_SIZE } from '../../components/iconSizes';
 
 function tagName(tag: TagNode) {
     return tag.tag_name || tag.name || `标签 ${tag.id}`;
@@ -120,7 +121,7 @@ export function TagPicker({
                             onClick={() => choose(undefined)}
                         >
                             <span>{emptyLabel}</span>
-                            {!value && <CheckRegular size={15} />}
+                            {!value && <CheckRegular size={ICON_SIZE.menu} />}
                         </button>
                         {groups.map((group) => (
                             <button
@@ -150,7 +151,7 @@ export function TagPicker({
                                 key={tag.id}
                             >
                                 <span>{tagName(tag)}</span>
-                                {value === tag.id && <CheckRegular size={15} />}
+                                {value === tag.id && <CheckRegular size={ICON_SIZE.menu} />}
                             </button>
                         ))}
                         {!activeGroup?.options.length && (
@@ -268,7 +269,7 @@ export function SideTagMenu({
             <div className="side-options side-tag-groups" role="listbox" aria-label="标签分类">
                 <button type="button" className={!value ? 'active' : ''} onClick={() => choose(undefined)}>
                     <span>全部内容</span>
-                    {!value && <CheckRegular size={15} />}
+                    {!value && <CheckRegular size={ICON_SIZE.menu} />}
                 </button>
                 {groups.map((group) => (
                     <button
@@ -317,7 +318,7 @@ export function SideTagMenu({
                                     key={tag.id}
                                 >
                                     <span>{tagName(tag)}</span>
-                                    {value === tag.id && <CheckRegular size={15} />}
+                                    {value === tag.id && <CheckRegular size={ICON_SIZE.menu} />}
                                 </button>
                             ))}
                             {!openGroup.options.length && <span className="side-empty">此分类暂无标签</span>}

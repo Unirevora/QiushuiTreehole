@@ -18,14 +18,14 @@
 
 .about-identity strong {
   color: var(--text);
-  font-size: 17px;
+  font-size: var(--font-size-17);
   font-weight: 650;
   letter-spacing: 0.02em;
 }
 
 .about-identity small {
   color: var(--text-secondary);
-  font-size: 12px;
+  font-size: var(--font-size-12);
 }
 
 .about-facts {
@@ -57,7 +57,7 @@
 .about-facts dd {
   margin: 0;
   color: var(--text-secondary);
-  font-size: 13px;
+  font-size: var(--font-size-13);
 }
 
 .about-syntax {
@@ -88,12 +88,12 @@
 .about-syntax-list code {
   color: var(--accent);
   font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
-  font-size: 12px;
+  font-size: var(--font-size-12);
 }
 
 .about-syntax-list span {
   color: var(--text-secondary);
-  font-size: 12px;
+  font-size: var(--font-size-12);
 }
 
 .about-syntax p {
@@ -114,7 +114,7 @@
   background: var(--surface);
   color: var(--text-secondary);
   font-family: inherit;
-  font-size: 10px;
+  font-size: var(--font-size-10);
 }
 
 .about-links {

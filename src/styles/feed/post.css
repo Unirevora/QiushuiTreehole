@@ -32,7 +32,7 @@
   gap: 7px;
   min-height: 21px;
   color: var(--text-tertiary);
-  font-size: 12px;
+  font-size: var(--font-size-12);
   font-variant-numeric: tabular-nums;
   line-height: 20px;
 }
@@ -47,7 +47,7 @@
   background: transparent;
   color: var(--text-secondary);
   font-variant-numeric: tabular-nums;
-  font-size: 12px;
+  font-size: var(--font-size-12);
   line-height: 20px;
 }
 
@@ -92,45 +92,24 @@
 }
 
 .tag-tone-0 {
-  background: color-mix(in srgb, #3a5eb2 12%, transparent);
-  color: #3a5eb2;
+  background: var(--tag-tone-0-fill);
+  color: var(--tag-tone-0);
 }
 .tag-tone-1 {
-  background: color-mix(in srgb, #b73d50 12%, transparent);
-  color: #b73d50;
+  background: var(--tag-tone-1-fill);
+  color: var(--tag-tone-1);
 }
 .tag-tone-2 {
-  background: color-mix(in srgb, #91620c 14%, transparent);
-  color: #91620c;
+  background: var(--tag-tone-2-fill);
+  color: var(--tag-tone-2);
 }
 .tag-tone-3 {
-  background: color-mix(in srgb, #22775c 12%, transparent);
-  color: #22775c;
+  background: var(--tag-tone-3-fill);
+  color: var(--tag-tone-3);
 }
 .tag-tone-4 {
-  background: color-mix(in srgb, #7150a8 12%, transparent);
-  color: #7150a8;
-}
-
-:root[data-treehole-theme='dark'] .tag-tone-0 {
-  background: color-mix(in srgb, #86a8ff 16%, transparent);
-  color: #86a8ff;
-}
-:root[data-treehole-theme='dark'] .tag-tone-1 {
-  background: color-mix(in srgb, #f28ca0 16%, transparent);
-  color: #f28ca0;
-}
-:root[data-treehole-theme='dark'] .tag-tone-2 {
-  background: color-mix(in srgb, #e8bd55 16%, transparent);
-  color: #e8bd55;
-}
-:root[data-treehole-theme='dark'] .tag-tone-3 {
-  background: color-mix(in srgb, #6bc9a5 16%, transparent);
-  color: #6bc9a5;
-}
-:root[data-treehole-theme='dark'] .tag-tone-4 {
-  background: color-mix(in srgb, #b99ae8 16%, transparent);
-  color: #b99ae8;
+  background: var(--tag-tone-4-fill);
+  color: var(--tag-tone-4);
 }
 
 .badge-strong {
@@ -156,7 +135,7 @@
   border-radius: var(--chip-radius);
   background: color-mix(in srgb, var(--text) 6%, transparent);
   color: var(--text-secondary);
-  font-size: 10px;
+  font-size: var(--font-size-10);
   font-weight: var(--weight-regular);
   line-height: 15px;
 }
@@ -164,7 +143,7 @@
 .author-name {
   min-width: 0;
   color: var(--comment-color);
-  font-size: 15px;
+  font-size: var(--font-size-15);
   font-weight: var(--weight-bold);
   overflow-wrap: anywhere;
 }
@@ -175,7 +154,7 @@
 
 .anonymous-name {
   color: var(--text-tertiary);
-  font-size: 12px;
+  font-size: var(--font-size-12);
   font-weight: var(--weight-regular);
 }
 
@@ -209,14 +188,14 @@
 }
 
 .bounty-summary strong {
-  font-size: 15px;
+  font-size: var(--font-size-15);
   font-weight: 600;
   white-space: nowrap;
 }
 
 .bounty-summary small {
   color: var(--text-secondary);
-  font-size: 12px;
+  font-size: var(--font-size-12);
   text-align: right;
 }
 

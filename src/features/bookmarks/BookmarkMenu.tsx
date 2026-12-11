@@ -2,6 +2,7 @@ import { AddRegular, CheckRegular } from '@mingcute/react/core-regular';
 import type { FormEvent } from 'react';
 import { useState } from 'react';
 import type { BookmarkGroup, Hole } from '../../types';
+import { ICON_SIZE } from '../../components/iconSizes';
 
 export function BookmarkMenu({
     hole,
@@ -30,7 +31,11 @@ export function BookmarkMenu({
     };
 
     return (
-        <div className="popover bookmark-popover" role="menu" onClick={(event) => event.stopPropagation()}>
+        <div
+            className="popover bookmark-popover glass-surface"
+            role="menu"
+            onClick={(event) => event.stopPropagation()}
+        >
             <div className="popover-title">保存到</div>
             <div className="bookmark-options">
                 {groups.map((group) => (
@@ -43,7 +48,7 @@ export function BookmarkMenu({
                         onClick={() => onSelect(group)}
                     >
                         <span>{group.bookmark_name}</span>
-                        {currentId === group.id && <CheckRegular size={16} />}
+                        {currentId === group.id && <CheckRegular size={ICON_SIZE.action} />}
                     </button>
                 ))}
             </div>
@@ -62,7 +67,7 @@ export function BookmarkMenu({
                 </form>
             ) : (
                 <button type="button" className="create-bookmark" onClick={() => setCreating(true)}>
-                    <AddRegular size={16} />
+                    <AddRegular size={ICON_SIZE.action} />
                     新建收藏夹
                 </button>
             )}

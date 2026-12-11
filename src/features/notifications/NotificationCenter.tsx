@@ -1,4 +1,4 @@
-import { InformationRegular, Loading3Regular } from '@mingcute/react/core-regular';
+import { Loading3Regular } from '@mingcute/react/core-regular';
 import {
     useCallback,
     useEffect,
@@ -9,14 +9,16 @@ import {
 } from 'react';
 import { fetchNotifications, markNotificationRead, markNotificationsRead } from '../../api';
 import { HoleId, TextWithHoleIds } from '../../components/HoleId';
+import { InlineError } from '../../components/InlineError';
 import { RichText } from '../../components/RichText';
 import { WindowCloseButton } from '../../components/WindowCloseButton';
 import { formatTime, fullTime, messageTimestamp, notificationHole } from '../../lib/presentation';
-import { useFocusTrap } from '../../lib/focusTrap';
+import { useOverlayLayer } from '../../lib/useOverlayLayer';
 import { useSheetHeight } from '../../lib/useSheetHeight';
 import { displayText } from '../../normalize';
 import type { NotificationMessage, NotificationType } from '../../types';
 import { EmptyState, LoadingRows } from '../feed/FeedStates';
+import { ICON_SIZE } from '../../components/iconSizes';
 
 export function NotificationCenter({
     open,
@@ -86,13 +88,6 @@ export function NotificationCenter({
         };
     }, [loadMessages, open]);
 
-    useEffect(() => {
-        if (!open) return;
-        const close = (event: KeyboardEvent) => event.key === 'Escape' && onClose();
-        document.addEventListener('keydown', close);
-        return () => document.removeEventListener('keydown', close);
-    }, [onClose, open]);
-
     useLayoutEffect(() => {
         if (!open) return;
         const previous = document.activeElement;
@@ -103,7 +98,7 @@ export function NotificationCenter({
         };
     }, [open]);
 
-    useFocusTrap(layerRef, open);
+    useOverlayLayer(layerRef, { open, onClose, bodyClass: 'notification-layer-open' });
 
     if (!open) return null;
 
@@ -231,12 +226,7 @@ export function NotificationCenter({
                     {loading ? (
                         <LoadingRows />
                     ) : error && !messages.length ? (
-                        <div className="inline-error">
-                            <InformationRegular size={18} />
-                            <span>
-                                <TextWithHoleIds text={error} />
-                            </span>
-                        </div>
+                        <InlineError message={error} />
                     ) : messages.length ? (
                         <>
                             {messages.map((message) => {
@@ -310,7 +300,9 @@ export function NotificationCenter({
                                     disabled={loadingMore}
                                     onClick={() => void loadMessages(page + 1, true)}
                                 >
-                                    {loadingMore && <Loading3Regular className="spin" size={15} />}
+                                    {loadingMore && (
+                                        <Loading3Regular className="spin" size={ICON_SIZE.menu} />
+                                    )}
                                     查看更多
                                 </button>
                             )}

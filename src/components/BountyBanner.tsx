@@ -1,5 +1,6 @@
 import { AwardFilled } from '@mingcute/react/core-filled';
 import { AwardRegular } from '@mingcute/react/core-regular';
+import { ICON_SIZE } from './iconSizes';
 
 export function BountyBanner({
     title,
@@ -12,7 +13,7 @@ export function BountyBanner({
 }) {
     return (
         <div className="bounty-summary">
-            {bestAnswer ? <AwardFilled size={18} /> : <AwardRegular size={18} />}
+            {bestAnswer ? <AwardFilled size={ICON_SIZE.chrome} /> : <AwardRegular size={ICON_SIZE.chrome} />}
             <span>
                 <strong>{title}</strong>
                 {detail && <small>{detail}</small>}

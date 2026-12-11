@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { IconButton } from '../../components/IconButton';
 import type { BlockingWordMode } from '../../types';
 import { SettingsDialog } from './SettingsDialog';
+import { ICON_SIZE } from '../../components/iconSizes';
 
 export function BlockingWordsDialog({
     words,
@@ -56,7 +57,7 @@ export function BlockingWordsDialog({
                         disabled={busy}
                         onClick={() => onSave(draft, draftMode)}
                     >
-                        {busy && <Loading3Regular className="spin" size={15} />}
+                        {busy && <Loading3Regular className="spin" size={ICON_SIZE.menu} />}
                         保存
                     </button>
                 </>
@@ -114,7 +115,7 @@ export function BlockingWordsDialog({
                                 label={`删除屏蔽词 ${word}`}
                                 onClick={() => setDraft((current) => current.filter((item) => item !== word))}
                             >
-                                <Delete2Regular size={16} />
+                                <Delete2Regular size={ICON_SIZE.action} />
                             </IconButton>
                         </div>
                     ))}

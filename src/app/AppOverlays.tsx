@@ -19,6 +19,7 @@ import { ThemeColorDialog } from '../features/settings/ThemeColorDialog';
 import type { DiscussionCache } from '../lib/discussionCache';
 import type { BlockingWordMode, BookmarkGroup, Hole, PostingIdentity } from '../types';
 import { AuthExpiredPrompt } from './AuthExpiredPrompt';
+import { ICON_SIZE } from '../components/iconSizes';
 
 export interface AppOverlaysProps {
     sheetHole: Hole | null;
@@ -225,7 +226,7 @@ export const AppOverlays = memo(function AppOverlays({
             <div className="notice-stack">
                 <AuthExpiredPrompt />
                 {toast && (
-                    <Notice icon={<CheckRegular size={17} />}>
+                    <Notice icon={<CheckRegular size={ICON_SIZE.heading} />}>
                         <TextWithHoleIds text={toast} />
                     </Notice>
                 )}

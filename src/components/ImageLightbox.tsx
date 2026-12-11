@@ -1,7 +1,9 @@
 import { FullscreenRegular, ZoomInRegular, ZoomOutRegular } from '@mingcute/react/core-regular';
 import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'react';
 import { createPortal } from 'react-dom';
+import { useBodyClass } from '../lib/useOverlayLayer';
 import { WindowCloseButton } from './WindowCloseButton';
+import { ICON_SIZE } from './iconSizes';
 
 const MIN_LIGHTBOX_ZOOM = 0.25;
 const MAX_LIGHTBOX_ZOOM = 8;
@@ -87,7 +89,6 @@ export function ImageLightbox({
     }, []);
 
     useEffect(() => {
-        document.body.classList.add('image-lightbox-open');
         const handleKeyboard = (event: KeyboardEvent) => {
             if (event.key === 'Escape') {
                 event.preventDefault();
@@ -108,10 +109,11 @@ export function ImageLightbox({
         };
         document.addEventListener('keydown', handleKeyboard, true);
         return () => {
-            document.body.classList.remove('image-lightbox-open');
             document.removeEventListener('keydown', handleKeyboard, true);
         };
     }, [onClose, setZoomAround]);
+
+    useBodyClass('image-lightbox-open', true);
 
     useEffect(() => {
         const scrollArea = lightboxScrollRef.current;
@@ -274,7 +276,7 @@ export function ImageLightbox({
                         setZoomAround(zoom - LIGHTBOX_ZOOM_STEP);
                     }}
                 >
-                    <ZoomOutRegular size={21} />
+                    <ZoomOutRegular size={ICON_SIZE.zoom} />
                 </button>
                 <button
                     type="button"
@@ -287,7 +289,7 @@ export function ImageLightbox({
                         setZoomAround(1);
                     }}
                 >
-                    <FullscreenRegular size={19} />
+                    <FullscreenRegular size={ICON_SIZE.navigation} />
                     <span>{Math.round(zoom * 100)}%</span>
                 </button>
                 <button
@@ -300,7 +302,7 @@ export function ImageLightbox({
                         setZoomAround(zoom + LIGHTBOX_ZOOM_STEP);
                     }}
                 >
-                    <ZoomInRegular size={21} />
+                    <ZoomInRegular size={ICON_SIZE.zoom} />
                 </button>
             </div>
         </div>,

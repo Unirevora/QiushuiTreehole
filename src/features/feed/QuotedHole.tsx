@@ -6,6 +6,7 @@ import { PostImage } from '../../components/MediaImages';
 import { findBlockingWord } from '../../lib/blockingWords';
 import { formatTime, fullTime } from '../../lib/presentation';
 import type { BlockingWordMode, Hole } from '../../types';
+import { ICON_SIZE } from '../../components/iconSizes';
 
 export function QuotedHole({
     pid,
@@ -92,14 +93,14 @@ export function QuotedHole({
                 <time title={fullTime(hole.timestamp)}>{formatTime(hole.timestamp)}</time>
                 {isBounty && (
                     <span className="quoted-bounty-badge">
-                        <AwardRegular size={13} />
+                        <AwardRegular size={ICON_SIZE.caret} />
                         {bountyLabel}
                     </span>
                 )}
             </div>
             {blockedWord && !showBlockedContent ? (
                 <div className="blocked-content quoted-blocked" onClick={(event) => event.stopPropagation()}>
-                    <ShieldRegular size={16} />
+                    <ShieldRegular size={ICON_SIZE.action} />
                     <span>引用内容包含屏蔽词「{blockedWord}」</span>
                     <button type="button" onClick={() => setShowBlockedContent(true)}>
                         查看原文

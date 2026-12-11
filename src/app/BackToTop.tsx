@@ -1,5 +1,6 @@
 import { ArrowToUpRegular } from '@mingcute/react/core-regular';
 import { useEffect, useState } from 'react';
+import { ICON_SIZE } from '../components/iconSizes';
 
 const VISIBLE_AFTER_PX = 640;
 
@@ -26,7 +27,7 @@ export function BackToTop() {
     return (
         <button
             type="button"
-            className="back-to-top"
+            className="back-to-top glass-surface"
             data-visible={visible ? '' : undefined}
             inert={!visible}
             aria-label="回到顶部"
@@ -40,7 +41,7 @@ export function BackToTop() {
                 })
             }
         >
-            <ArrowToUpRegular size={18} />
+            <ArrowToUpRegular size={ICON_SIZE.chrome} />
         </button>
     );
 }

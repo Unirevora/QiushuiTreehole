@@ -5,6 +5,7 @@ import { DropdownCaret } from '../../components/DropdownCaret';
 import { ToggleSwitch } from '../../components/ToggleSwitch';
 import type { PostingIdentity } from '../../types';
 import { IDENTITY_LABELS } from './identityLabels';
+import { ICON_SIZE } from '../../components/iconSizes';
 
 export function PostingIdentityControls({
     identities,
@@ -84,7 +85,7 @@ export function PostingIdentityControls({
                     disabled={authorizing}
                     onClick={() => setOpen((value) => !value)}
                 >
-                    <User4Regular size={16} />
+                    <User4Regular size={ICON_SIZE.action} />
                     <span>{current?.exclusive_id ?? '匿名发布'}</span>
                     <DropdownCaret />
                 </button>
@@ -103,7 +104,7 @@ export function PostingIdentityControls({
                             onClick={() => choose(0)}
                         >
                             <span>匿名发布</span>
-                            {!exclusiveId && <CheckRegular size={14} />}
+                            {!exclusiveId && <CheckRegular size={ICON_SIZE.compact} />}
                         </button>
                         {identities.map((identity) => (
                             <button
@@ -115,7 +116,7 @@ export function PostingIdentityControls({
                                 onClick={() => choose(identity.id)}
                             >
                                 <span>{identity.exclusive_id}</span>
-                                {exclusiveId === identity.id && <CheckRegular size={14} />}
+                                {exclusiveId === identity.id && <CheckRegular size={ICON_SIZE.compact} />}
                             </button>
                         ))}
                     </div>

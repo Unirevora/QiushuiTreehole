@@ -2,6 +2,7 @@ import { Search2Regular } from '@mingcute/react/core-regular';
 import { type CSSProperties, useRef, useState } from 'react';
 import { saveCustomBackgroundBlob } from '../../lib/backgroundStore';
 import { SettingsDialog } from './SettingsDialog';
+import { ICON_SIZE } from '../../components/iconSizes';
 
 const backgroundEffectsKey = 'qiushui-background-effects';
 const supportedImages = ['image/jpeg', 'image/png', 'image/webp', 'image/avif'];
@@ -173,7 +174,7 @@ export function BackgroundDialog({
                     )}
                     <div className="background-preview-details" aria-hidden="true" />
                     <div className="background-preview-control" aria-hidden="true">
-                        <Search2Regular size={16} />
+                        <Search2Regular size={ICON_SIZE.action} />
                         控件预览
                     </div>
                 </div>

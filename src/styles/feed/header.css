@@ -28,7 +28,7 @@
   background: var(--surface);
   color: var(--text-secondary);
   font: inherit;
-  font-size: 12px;
+  font-size: var(--font-size-12);
 }
 
 .leaf-balance {
@@ -39,7 +39,7 @@
   padding: var(--space-1) var(--space-2);
   background: var(--positive-soft);
   color: var(--positive);
-  font-size: 12px;
+  font-size: var(--font-size-12);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -48,7 +48,7 @@
   position: relative;
   margin: 0;
   color: var(--text);
-  font-size: 27px;
+  font-size: var(--font-size-27);
   font-weight: 400;
   line-height: 1.2;
 }
@@ -75,7 +75,7 @@
   border-radius: 999px;
   background-color: color-mix(in srgb, var(--accent) 15%, transparent);
   color: var(--accent);
-  font-size: 12px;
+  font-size: var(--font-size-12);
   font-weight: 600;
   transition:
     translate 280ms var(--glass-ease),
@@ -111,7 +111,7 @@
 .query-summary > span {
   flex: 0 0 auto;
   color: var(--text-tertiary);
-  font-size: 11px;
+  font-size: var(--font-size-11);
 }
 
 .query-chips {
@@ -131,15 +131,9 @@
   border-radius: var(--chip-radius);
   background: color-mix(in srgb, var(--text) 6%, transparent);
   color: var(--text-secondary);
-  font-size: 10px;
+  font-size: var(--font-size-10);
   font-weight: 600;
   line-height: 15px;
-}
-
-.query-chip.include {
-  border-color: color-mix(in srgb, var(--positive) 30%, transparent);
-  background: color-mix(in srgb, var(--positive) 12%, transparent);
-  color: var(--positive);
 }
 
 .query-chip.exclude {

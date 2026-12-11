@@ -7,6 +7,7 @@ import {
 import { memo, type RefObject } from 'react';
 import { redirectToTreeholeLogin } from '../api';
 import { TextWithHoleIds } from '../components/HoleId';
+import { InlineError } from '../components/InlineError';
 import type { useTreeholeAccount } from '../features/account/useTreeholeAccount';
 import { FeedItems, type FeedItemsProps } from '../features/feed/FeedItems';
 import { EmptyState, feedEmptyMessage, LoadingRows } from '../features/feed/FeedStates';
@@ -22,6 +23,7 @@ import type {
     PostingIdentity,
 } from '../types';
 import { BackToTop } from './BackToTop';
+import { ICON_SIZE } from '../components/iconSizes';
 
 export interface FeedSectionProps {
     mode: FeedMode;
@@ -123,7 +125,7 @@ export const FeedSection = memo(function FeedSection({
                     </h1>
                     {mode === 'bounty' && (
                         <span className="leaf-balance" role="status" title={accountState.error || undefined}>
-                            <LeafRegular size={16} aria-hidden="true" />
+                            <LeafRegular size={ICON_SIZE.action} aria-hidden="true" />
                             {accountState.account?.leafBalance ?? (accountState.loading ? '…' : '—')} 树叶
                         </span>
                     )}
@@ -143,7 +145,7 @@ export const FeedSection = memo(function FeedSection({
                     )}
                 </div>
                 <button type="button" className="feed-refresh-button" onClick={onRefresh}>
-                    <Refresh3Regular size={16} />
+                    <Refresh3Regular size={ICON_SIZE.action} />
                     刷新
                 </button>
             </div>
@@ -180,7 +182,7 @@ export const FeedSection = memo(function FeedSection({
                     <LoadingRows />
                 ) : blockingError ? (
                     <div className="error-state">
-                        <InformationRegular size={22} />
+                        <InformationRegular size={ICON_SIZE.state} />
                         <strong>
                             <TextWithHoleIds text={blockingError} />
                         </strong>
@@ -218,17 +220,10 @@ export const FeedSection = memo(function FeedSection({
                                 onReport={onReport}
                             />
                         )}
-                        {visibleHoles.length > 0 && feedError && (
-                            <div className="inline-error">
-                                <InformationRegular size={18} />
-                                <span>
-                                    <TextWithHoleIds text={feedError} />
-                                </span>
-                            </div>
-                        )}
+                        {visibleHoles.length > 0 && feedError && <InlineError message={feedError} />}
                         {hasMore ? (
                             <div className="infinite-sentinel" ref={feedSentinelRef}>
-                                <Loading3Regular size={17} className="spin" />
+                                <Loading3Regular size={ICON_SIZE.heading} className="spin" />
                                 {visibleHoles.length ? '正在加载更多' : '正在继续查找'}
                             </div>
                         ) : visibleHoles.length ? (

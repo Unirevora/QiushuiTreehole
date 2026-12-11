@@ -48,7 +48,7 @@ const FeedRow = memo(function FeedRow({
 
     return (
         <>
-            <PostCard {...row} actions={actions} onOpenComments={openComments} />
+            <PostCard {...row} className="glass-surface" actions={actions} onOpenComments={openComments} />
             {inlineOpen && (
                 <CommentsPanel
                     hole={hole}

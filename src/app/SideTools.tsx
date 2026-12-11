@@ -11,6 +11,7 @@ import { SideBookmarkMenu } from '../features/bookmarks/BookmarkDialogs';
 import { SideTagMenu } from '../features/tags/TagMenus';
 import { themeColorPresets } from '../lib/themeColor';
 import type { BookmarkGroup, FeedMode, TagNode } from '../types';
+import { ICON_SIZE } from '../components/iconSizes';
 
 export interface SideToolsProps {
     tagMenuPlacement: 'left' | 'right';
@@ -69,7 +70,7 @@ export const SideTools = memo(function SideTools({
             <section className="side-tags-section">
                 <div className="side-heading">
                     <span>标签</span>
-                    <HashtagRegular size={17} />
+                    <HashtagRegular size={ICON_SIZE.heading} />
                 </div>
                 <SideTagMenu
                     tags={tags}
@@ -81,7 +82,7 @@ export const SideTools = memo(function SideTools({
             <section className="side-settings-section">
                 <div className="side-heading">
                     <span>偏好</span>
-                    <Settings3Regular size={17} />
+                    <Settings3Regular size={ICON_SIZE.heading} />
                 </div>
                 <div className="side-options">
                     <button
@@ -91,7 +92,7 @@ export const SideTools = memo(function SideTools({
                         onClick={onOpenBlockingWords}
                     >
                         <span>
-                            <ShieldRegular size={16} />
+                            <ShieldRegular size={ICON_SIZE.action} />
                             屏蔽词
                         </span>
                         <small>{blockingWordsCount ? `${blockingWordsCount} 个` : '未设置'}</small>
@@ -103,7 +104,7 @@ export const SideTools = memo(function SideTools({
                         onClick={onOpenBackground}
                     >
                         <span>
-                            <PicRegular size={16} />
+                            <PicRegular size={ICON_SIZE.action} />
                             自定义背景
                         </span>
                         <small>{hasBackground ? '已设置' : '默认'}</small>
@@ -115,7 +116,7 @@ export const SideTools = memo(function SideTools({
                         onClick={onOpenThemeColor}
                     >
                         <span>
-                            <PaletteRegular size={16} />
+                            <PaletteRegular size={ICON_SIZE.action} />
                             主题色
                         </span>
                         <small>
@@ -131,7 +132,7 @@ export const SideTools = memo(function SideTools({
                         onClick={onOpenAbout}
                     >
                         <span>
-                            <InformationRegular size={16} />
+                            <InformationRegular size={ICON_SIZE.action} />
                             关于
                         </span>
                         <small>v{__APP_VERSION__}</small>

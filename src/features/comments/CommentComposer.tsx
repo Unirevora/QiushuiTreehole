@@ -14,6 +14,7 @@ import type { PostingIdentity, TreeholeComment } from '../../types';
 import { ComposerInput } from '../composer/ComposerInput';
 import { PostingIdentityControls } from '../composer/PostingIdentityControls';
 import { useComposerDraft } from '../composer/useComposerDraft';
+import { ICON_SIZE } from '../../components/iconSizes';
 
 const COMMENT_PLACEHOLDERS = ['写下你的评论…', '说说你的看法…', '给这个树洞留句话…'] as const;
 
@@ -78,7 +79,7 @@ export function CommentComposer({
                 <div className="comment-reply-context">
                     <span>{replyLabel}</span>
                     <IconButton label="取消回复" onClick={onClearReply}>
-                        <CloseRegular size={14} />
+                        <CloseRegular size={ICON_SIZE.compact} />
                     </IconButton>
                 </div>
             )}
@@ -95,7 +96,7 @@ export function CommentComposer({
                     <img src={previewUrl || undefined} alt="待发布评论图片预览" />
                     <span>{image.name}</span>
                     <IconButton label="移除图片" onClick={() => setImage(undefined)}>
-                        <Delete2Regular size={16} />
+                        <Delete2Regular size={ICON_SIZE.action} />
                     </IconButton>
                 </div>
             )}
@@ -108,7 +109,7 @@ export function CommentComposer({
                         title="添加评论图片"
                         onClick={() => imageInputRef.current?.click()}
                     >
-                        <PicRegular size={16} />
+                        <PicRegular size={ICON_SIZE.action} />
                         <span>图片</span>
                     </button>
                     <PostingIdentityControls
@@ -128,9 +129,9 @@ export function CommentComposer({
                         disabled={publishing || (!text.trim() && !image)}
                     >
                         {publishing ? (
-                            <Loading3Regular className="spin" size={16} />
+                            <Loading3Regular className="spin" size={ICON_SIZE.action} />
                         ) : (
-                            <SendRegular size={16} />
+                            <SendRegular size={ICON_SIZE.action} />
                         )}
                         {publishing ? '发布中…' : '发布'}
                     </button>

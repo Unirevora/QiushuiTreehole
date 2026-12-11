@@ -5,6 +5,7 @@ import { AccountMenu } from '../features/account/AccountMenu';
 import type { useTreeholeAccount } from '../features/account/useTreeholeAccount';
 import type { FeedMode, PostingIdentity } from '../types';
 import { SideTools, type SideToolsProps } from './SideTools';
+import { ICON_SIZE } from '../components/iconSizes';
 
 export interface LeftRailProps {
     mode: FeedMode;
@@ -41,7 +42,7 @@ export const LeftRail = memo(function LeftRail({
 }: LeftRailProps) {
     return (
         <aside
-            className={`left-rail ${mobileMenuOpen ? 'mobile-open' : ''}`}
+            className={`left-rail ${mobileMenuOpen ? 'mobile-open' : ''} glass-surface`}
             onClick={(event) => event.stopPropagation()}
         >
             <AccountMenu
@@ -56,7 +57,7 @@ export const LeftRail = memo(function LeftRail({
             />
             <nav aria-label="主导航">
                 <button type="button" className={mode === 'latest' ? 'active' : ''} onClick={onGoHome}>
-                    <Home4Regular size={19} />
+                    <Home4Regular size={ICON_SIZE.navigation} />
                     <span>最新</span>
                 </button>
                 <button
@@ -64,7 +65,7 @@ export const LeftRail = memo(function LeftRail({
                     className={mode === 'bookmarks' ? 'active' : ''}
                     onClick={() => onSwitchMode('bookmarks')}
                 >
-                    <BookmarkRegular size={19} />
+                    <BookmarkRegular size={ICON_SIZE.navigation} />
                     <span>关注</span>
                 </button>
                 <button
@@ -72,7 +73,7 @@ export const LeftRail = memo(function LeftRail({
                     className={mode === 'bounty' ? 'active' : ''}
                     onClick={() => onSwitchMode('bounty')}
                 >
-                    <CoinRegular size={19} />
+                    <CoinRegular size={ICON_SIZE.navigation} />
                     <span>悬赏</span>
                 </button>
                 <button
@@ -80,7 +81,7 @@ export const LeftRail = memo(function LeftRail({
                     className={mode === 'mine' ? 'active' : ''}
                     onClick={() => onSwitchMode('mine')}
                 >
-                    <User4Regular size={19} />
+                    <User4Regular size={ICON_SIZE.navigation} />
                     <span>我的</span>
                 </button>
             </nav>

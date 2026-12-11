@@ -21,6 +21,7 @@ html.qiushui-treehole-active body {
 }
 
 html.qiushui-treehole-active body.drawer-open,
+html.qiushui-treehole-active body.notification-layer-open,
 html.qiushui-treehole-active body.image-lightbox-open {
   overflow: hidden;
 }

@@ -50,9 +50,13 @@
 @import './styles/shared/notice.mobile.css';
 @import './styles/layout/topbar.compact.css';
 
-/* Shared interaction, glass, and wide-layout overrides. */
-@import './styles/shared/motion.css';
-@import './styles/shared/material.css';
+/*
+ * Cross-cutting layers come last and are grouped by what they override, not by which
+ * component they touch. `overrides/` may restate any rule above it; nothing below the
+ * block may restate a rule from it.
+ */
+@import './styles/overrides/motion.css';
+@import './styles/overrides/material.css';
 @import './styles/layout/wide.css';
 
 /* System accessibility preferences have the final say. */

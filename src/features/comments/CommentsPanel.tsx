@@ -1,14 +1,10 @@
-import {
-    ArrowLeftRegular,
-    CloseRegular,
-    InformationRegular,
-    Loading3Regular,
-} from '@mingcute/react/core-regular';
+import { ArrowLeftRegular, CloseRegular, Loading3Regular } from '@mingcute/react/core-regular';
 import type { CSSProperties, ReactNode } from 'react';
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { ReportTarget } from '../../api';
-import { HoleId, TextWithHoleIds } from '../../components/HoleId';
+import { HoleId } from '../../components/HoleId';
 import { IconButton } from '../../components/IconButton';
+import { InlineError } from '../../components/InlineError';
 import { ToggleSwitch } from '../../components/ToggleSwitch';
 import { WindowCloseButton } from '../../components/WindowCloseButton';
 import type { DiscussionCache } from '../../lib/discussionCache';
@@ -20,6 +16,7 @@ import { ConfirmationDialog } from '../settings/ConfirmationDialog';
 import { CommentComposer } from './CommentComposer';
 import { CommentRow } from './CommentRow';
 import { useComments } from './useComments';
+import { ICON_SIZE } from '../../components/iconSizes';
 
 function commentQuoteNames(comment: TreeholeComment) {
     return [commentSender(comment), comment.name_tag, commentAuthorKey(comment)];
@@ -184,7 +181,7 @@ export function CommentsPanel({
             <header className="drawer-header">
                 {onBack && (
                     <IconButton label="返回来源树洞" className="discussion-back" onClick={onBack}>
-                        <ArrowLeftRegular size={18} />
+                        <ArrowLeftRegular size={ICON_SIZE.chrome} />
                     </IconButton>
                 )}
                 <div className="discussion-title">
@@ -199,7 +196,7 @@ export function CommentsPanel({
                             title={authorChip?.label}
                         >
                             <span>{authorChip?.label}</span>
-                            <CloseRegular size={14} />
+                            <CloseRegular size={ICON_SIZE.compact} />
                         </button>
                     </div>
                     {Number(hole.kind) === 1 && (
@@ -243,7 +240,7 @@ export function CommentsPanel({
                 />
                 {loadingReference && (
                     <div className="reference-loading" role="status">
-                        <Loading3Regular className="spin" size={15} />
+                        <Loading3Regular className="spin" size={ICON_SIZE.menu} />
                         <span>
                             正在打开 <HoleId pid={loadingReference} />
                         </span>
@@ -264,12 +261,7 @@ export function CommentsPanel({
                 {loading ? (
                     <LoadingRows />
                 ) : error ? (
-                    <div className="inline-error">
-                        <InformationRegular size={18} />
-                        <span>
-                            <TextWithHoleIds text={error} />
-                        </span>
-                    </div>
+                    <InlineError message={error} />
                 ) : comments.length ? (
                     <>
                         {visibleComments.map((comment) => (
@@ -300,7 +292,7 @@ export function CommentsPanel({
                                 onClick={() => void loadMore()}
                                 disabled={loadingMore}
                             >
-                                {loadingMore && <Loading3Regular className="spin" size={16} />}
+                                {loadingMore && <Loading3Regular className="spin" size={ICON_SIZE.action} />}
                                 查看更多评论
                             </button>
                         )}
@@ -341,7 +333,7 @@ export function CommentsPanel({
             <>
                 <section
                     ref={inlineRef}
-                    className="comments-inline"
+                    className="comments-inline glass-surface"
                     aria-labelledby={`comments-title-${hole.pid}`}
                 >
                     {discussion}

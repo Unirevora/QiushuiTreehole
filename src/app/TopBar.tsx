@@ -15,6 +15,7 @@ import { IconButton } from '../components/IconButton';
 import { AccountMenu } from '../features/account/AccountMenu';
 import type { useTreeholeAccount } from '../features/account/useTreeholeAccount';
 import type { CommentViewMode, PostingIdentity, ThemeMode } from '../types';
+import { ICON_SIZE } from '../components/iconSizes';
 
 export interface TopBarProps {
     mobileMenuOpen: boolean;
@@ -81,11 +82,11 @@ export const TopBar = memo(function TopBar({
 
     const themeIcon =
         themeMode === 'light' ? (
-            <SunRegular size={18} />
+            <SunRegular size={ICON_SIZE.chrome} />
         ) : themeMode === 'dark' ? (
-            <MoonRegular size={18} />
+            <MoonRegular size={ICON_SIZE.chrome} />
         ) : (
-            <ComputerRegular size={18} />
+            <ComputerRegular size={ICON_SIZE.chrome} />
         );
     const themeLabel = themeMode === 'light' ? '浅色' : themeMode === 'dark' ? '深色' : '跟随系统';
     const commentViewLabel = commentViewMode === 'modal' ? '悬浮' : '展开';
@@ -113,10 +114,14 @@ export const TopBar = memo(function TopBar({
                     onToggleMobileMenu();
                 }}
             >
-                {mobileMenuOpen ? <CloseRegular size={20} /> : <MenuRegular size={20} />}
+                {mobileMenuOpen ? (
+                    <CloseRegular size={ICON_SIZE.mobile} />
+                ) : (
+                    <MenuRegular size={ICON_SIZE.mobile} />
+                )}
             </IconButton>
             <form
-                className="search-box"
+                className="search-box glass-surface"
                 onSubmit={(event) => {
                     onSubmitSearch(event);
                     setSearchHistoryOpen(false);
@@ -128,7 +133,7 @@ export const TopBar = memo(function TopBar({
                     }
                 }}
             >
-                <Search2Regular size={18} />
+                <Search2Regular size={ICON_SIZE.chrome} />
                 <input
                     ref={searchRef}
                     onClick={() => setSearchHistoryOpen(true)}
@@ -139,7 +144,7 @@ export const TopBar = memo(function TopBar({
                     title="使用 | 或 ｜ 分隔或搜索，使用 -:关键字 排除包含该词的结果"
                 />
                 <IconButton label="清空搜索" className="search-clear" onClick={onClearSearch}>
-                    <CloseRegular size={15} />
+                    <CloseRegular size={ICON_SIZE.menu} />
                 </IconButton>
                 <button type="submit" className="search-submit">
                     搜索
@@ -147,7 +152,7 @@ export const TopBar = memo(function TopBar({
                 {searchHistoryOpen && recentSearches.length > 0 && (
                     <div
                         id="recent-searches"
-                        className="search-history"
+                        className="search-history glass-surface"
                         aria-label="最近搜索"
                         onMouseDown={(event) => {
                             // Safari can blur the input and close the menu before a button's click.
@@ -178,7 +183,7 @@ export const TopBar = memo(function TopBar({
                                             setSearchHistoryOpen(false);
                                         }}
                                     >
-                                        <Search2Regular size={14} />
+                                        <Search2Regular size={ICON_SIZE.compact} />
                                         <span>
                                             <TextWithHoleIds text={query} barePid />
                                         </span>
@@ -192,7 +197,7 @@ export const TopBar = memo(function TopBar({
                                             onRemoveRecentSearch(query);
                                         }}
                                     >
-                                        <CloseRegular size={14} />
+                                        <CloseRegular size={ICON_SIZE.compact} />
                                     </IconButton>
                                 </div>
                             ))}
@@ -200,22 +205,22 @@ export const TopBar = memo(function TopBar({
                     </div>
                 )}
             </form>
-            <div className="topbar-actions">
+            <div className="topbar-actions glass-surface">
                 <IconButton
                     label={unreadNotifications ? `${unreadNotifications} 条未读消息` : '消息通知'}
                     className={`notification-button ${unreadNotifications ? 'has-unread' : ''}`}
                     onClick={onOpenNotifications}
                 >
-                    <NotificationRegular size={18} />
+                    <NotificationRegular size={ICON_SIZE.chrome} />
                     {unreadNotifications > 0 && (
                         <span className="notification-badge">{Math.min(unreadNotifications, 99)}</span>
                     )}
                 </IconButton>
                 <IconButton label={`评论展示：${commentViewLabel}，点击切换`} onClick={onToggleCommentView}>
                     {commentViewMode === 'modal' ? (
-                        <WindowsRegular size={18} />
+                        <WindowsRegular size={ICON_SIZE.chrome} />
                     ) : (
-                        <LayoutBottomOpenRegular size={18} />
+                        <LayoutBottomOpenRegular size={ICON_SIZE.chrome} />
                     )}
                 </IconButton>
                 <IconButton label={`外观：${themeLabel}，点击切换`} onClick={onCycleTheme}>

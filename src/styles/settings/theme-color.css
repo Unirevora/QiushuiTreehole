@@ -48,10 +48,10 @@
   border: 1px solid var(--sheet-divider);
   padding: var(--space-3);
   border-radius: var(--radius-sm);
-  background: #fbf8f4;
+  background: var(--preview-light);
   font-weight: 600;
 }
 
 .theme-color-preview > span + span {
-  background: #26201d;
+  background: var(--preview-dark);
 }

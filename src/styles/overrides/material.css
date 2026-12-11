@@ -3,44 +3,25 @@
   position: relative;
 }
 
+/*
+ * Rails and composers drop their resting shadow, but the comment composer is not a glass
+ * surface and the cards are, so this stays an explicit pair rather than `.glass-surface`.
+ */
 html.qiushui-treehole-active :is(.left-rail, .composer) {
   box-shadow: none;
 }
 
-html.qiushui-treehole-active
-  :is(
-    .search-box,
-    .topbar-actions,
-    .left-rail,
-    .composer:not(.comment-composer),
-    .right-rail,
-    .feed > .hole-row,
-    .feed > .comments-inline,
-    .mobile-nav,
-    .search-history,
-    .back-to-top,
-    .notice,
-    .popover:not(:is(.tag-picker-popover, .side-tag-submenu, .identity-popover))
-  ) {
+/*
+ * Frosted surfaces opt in with `.glass-surface` rather than being listed here, so a new
+ * surface only has to add the class. The element keeps its own background rule; this
+ * layer clears it and paints the frosted fill on a `::before` behind the content.
+ */
+html.qiushui-treehole-active .glass-surface {
   isolation: isolate;
   background-color: transparent;
 }
 
-html.qiushui-treehole-active
-  :is(
-    .search-box,
-    .topbar-actions,
-    .left-rail,
-    .composer:not(.comment-composer),
-    .right-rail,
-    .feed > .hole-row,
-    .feed > .comments-inline,
-    .mobile-nav,
-    .search-history,
-    .back-to-top,
-    .notice,
-    .popover:not(:is(.tag-picker-popover, .side-tag-submenu, .identity-popover))
-  )::before {
+html.qiushui-treehole-active .glass-surface::before {
   position: absolute;
   z-index: -1;
   inset: 0;

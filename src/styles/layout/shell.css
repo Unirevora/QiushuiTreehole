@@ -52,3 +52,8 @@
   background: var(--surface);
   box-shadow: var(--panel-shadow);
 }
+
+/* The drawer scrim only exists while the mobile drawer is open. */
+.mobile-drawer-scrim {
+  display: none;
+}

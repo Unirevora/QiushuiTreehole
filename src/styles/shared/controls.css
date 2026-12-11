@@ -35,6 +35,13 @@
   background: transparent;
 }
 
+/* Mobile-only chrome. The mobile sheets switch these back on below the breakpoint. */
+.mobile-menu-button,
+.mobile-pku-logo,
+.mobile-home-button {
+  display: none;
+}
+
 .dropdown-caret {
   display: block;
   flex: none;
@@ -102,7 +109,7 @@
   background: var(--text);
   color: var(--surface);
   content: attr(data-tooltip);
-  font-size: 11px;
+  font-size: var(--font-size-11);
   line-height: 1;
   opacity: 0;
   pointer-events: none;
@@ -118,22 +125,6 @@
   transform: translate(-50%, 0);
 }
 
-.topbar-actions > .icon-button:last-child::after {
-  right: 0;
-  left: auto;
-  transform: translateY(-2px);
-}
-
-.topbar-actions > .icon-button:last-child:hover::after {
-  transform: translateY(0);
-}
-
-.bookmark-anchor {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-}
-
 .popover {
   position: absolute;
   z-index: 70;
@@ -142,65 +133,6 @@
   border-radius: var(--sheet-control-radius);
   background: var(--surface-raised);
   box-shadow: var(--sheet-shadow);
-}
-
-.bookmark-options button,
-.create-bookmark {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  width: 100%;
-  height: 34px;
-  padding: 0 9px;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  color: var(--text-secondary);
-  font-size: 12px;
-  text-align: left;
-}
-
-.bookmark-options button:hover,
-.create-bookmark:hover {
-  background: var(--surface-hover);
-  color: var(--text);
-}
-
-.bookmark-options button span {
-  flex: 1;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.mobile-menu-button,
-.mobile-pku-logo,
-.mobile-home-button,
-.mobile-drawer-scrim {
-  display: none;
-}
-
-.notification-button.has-unread {
-  color: var(--accent);
-}
-
-.notification-badge {
-  position: absolute;
-  top: 1px;
-  right: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 15px;
-  height: 15px;
-  padding: 0 4px;
-  border: 2px solid var(--surface);
-  border-radius: 999px;
-  background: var(--accent);
-  color: #fff;
-  font-size: 8px;
-  font-weight: 700;
-  line-height: 1;
 }
 
 .visually-hidden {

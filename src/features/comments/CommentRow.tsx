@@ -9,6 +9,7 @@ import { ExpandableRichText, RichText } from '../../components/RichText';
 import { THREAD_OWNER, commentAuthorKey, commentSender, formatTime, fullTime } from '../../lib/presentation';
 import { displayText } from '../../normalize';
 import type { TreeholeComment } from '../../types';
+import { ICON_SIZE } from '../../components/iconSizes';
 
 function commentColor(name = '洞友') {
     const normalizedName = displayText(name) || '洞友';
@@ -109,9 +110,9 @@ export function CommentRow({
                             }}
                         >
                             {settingBest ? (
-                                <Loading3Regular className="spin" size={14} />
+                                <Loading3Regular className="spin" size={ICON_SIZE.compact} />
                             ) : (
-                                <AwardRegular size={14} />
+                                <AwardRegular size={ICON_SIZE.compact} />
                             )}
                             设为最佳答案
                         </button>

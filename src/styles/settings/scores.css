@@ -42,7 +42,7 @@
 .score-semester h3 {
   margin: 0;
   color: var(--text);
-  font-size: 18px;
+  font-size: var(--font-size-18);
   font-weight: 600;
   line-height: 1.4;
 }
@@ -52,7 +52,7 @@
   align-items: center;
   gap: var(--space-3);
   color: var(--text-secondary);
-  font-size: 13px;
+  font-size: var(--font-size-13);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -162,7 +162,7 @@
   text-align: right;
   font-variant-numeric: tabular-nums;
   color: var(--text-tertiary);
-  font-size: 11px;
+  font-size: var(--font-size-11);
 }
 
 .score-course-result strong {
@@ -180,13 +180,13 @@
 
 .score-course-result strong {
   color: var(--text);
-  font-size: 18px;
+  font-size: var(--font-size-18);
   font-weight: 600;
   line-height: 1.15;
 }
 
 .score-course:not([data-colored]) .score-course-result strong {
-  font-size: 14px;
+  font-size: var(--font-size-14);
 }
 
 .score-course[data-colored] .score-course-result strong,
@@ -205,7 +205,7 @@
 
 .score-course-mask {
   color: var(--text-tertiary);
-  font-size: 14px;
+  font-size: var(--font-size-14);
   letter-spacing: 0.12em;
   opacity: 0;
 }
@@ -235,13 +235,13 @@
 
 .score-course-name {
   color: var(--text);
-  font-size: 14px;
+  font-size: var(--font-size-14);
   overflow-wrap: anywhere;
 }
 
 .score-course-meta {
   color: var(--text-secondary);
-  font-size: 12px;
+  font-size: var(--font-size-12);
   overflow-wrap: anywhere;
 }
 
@@ -256,7 +256,7 @@
 
 .scores-notice strong {
   color: var(--text);
-  font-size: 14px;
+  font-size: var(--font-size-14);
   font-weight: 600;
 }
 

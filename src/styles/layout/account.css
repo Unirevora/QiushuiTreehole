@@ -56,7 +56,7 @@
   padding-bottom: var(--space-3);
   border-bottom: 1px solid var(--sheet-divider);
   color: var(--text-secondary);
-  font-size: 12px;
+  font-size: var(--font-size-12);
 }
 
 .account-details {
@@ -75,7 +75,7 @@
   color: var(--text);
   font-family: var(--heading-font);
   font-weight: 600;
-  font-size: 14px;
+  font-size: var(--font-size-14);
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
@@ -96,7 +96,7 @@
   border-radius: var(--radius-sm);
   background: transparent;
   color: var(--accent);
-  font-size: 12px;
+  font-size: var(--font-size-12);
 }
 
 .account-retry {

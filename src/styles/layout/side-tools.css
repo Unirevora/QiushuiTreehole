@@ -28,7 +28,7 @@
   min-height: 30px;
   padding: 0 10px;
   color: var(--text);
-  font-size: 17px;
+  font-size: var(--font-size-17);
   font-weight: 400;
 }
 
@@ -53,7 +53,7 @@
   border-radius: var(--radius-sm);
   background: transparent;
   color: var(--text-secondary);
-  font-size: 12px;
+  font-size: var(--font-size-12);
   text-align: left;
 }
 
@@ -112,7 +112,7 @@
 .side-settings-button small {
   flex: 0 0 auto;
   color: var(--text-tertiary);
-  font-size: 10px;
+  font-size: var(--font-size-10);
   font-weight: 400;
 }
 
@@ -127,7 +127,7 @@
   border-radius: var(--radius-sm);
   background: transparent;
   color: var(--text-secondary);
-  font-size: 12px;
+  font-size: var(--font-size-12);
 }
 
 .side-settings-button:hover {
@@ -162,7 +162,7 @@
   outline: 0;
   background: var(--surface);
   color: var(--text);
-  font-size: 11px;
+  font-size: var(--font-size-11);
 }
 
 .side-bookmark-form input:focus {
@@ -188,7 +188,7 @@
   border-radius: 6px;
   background: transparent;
   color: var(--accent);
-  font: 600 11px var(--body-font);
+  font: 600 var(--font-size-11) var(--body-font);
   white-space: nowrap;
 }
 
@@ -235,5 +235,5 @@
 .side-empty {
   padding: 8px;
   color: var(--text-tertiary);
-  font-size: 11px;
+  font-size: var(--font-size-11);
 }

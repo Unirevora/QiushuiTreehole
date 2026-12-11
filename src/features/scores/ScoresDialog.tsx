@@ -7,6 +7,7 @@ import { LoadingRows } from '../feed/FeedStates';
 import { SettingsDialog } from '../settings/SettingsDialog';
 import { ScoreSemesterSection } from './ScoreSemesterSection';
 import { useScoreSheet } from './useScoreSheet';
+import { ICON_SIZE } from '../../components/iconSizes';
 
 export function ScoresDialog({ onClose }: { onClose: () => void }) {
     const { sheet, status, error, load, reset } = useScoreSheet();
@@ -53,7 +54,7 @@ export function ScoresDialog({ onClose }: { onClose: () => void }) {
                         rel="noreferrer"
                     >
                         官方成绩页
-                        <ArrowRightUpRegular size={14} />
+                        <ArrowRightUpRegular size={ICON_SIZE.compact} />
                     </a>
                     <button
                         type="button"
@@ -61,7 +62,7 @@ export function ScoresDialog({ onClose }: { onClose: () => void }) {
                         disabled={status === 'loading'}
                         onClick={load}
                     >
-                        <Refresh3Regular size={14} />
+                        <Refresh3Regular size={ICON_SIZE.compact} />
                         重新读取
                     </button>
                 </>
@@ -78,7 +79,7 @@ export function ScoresDialog({ onClose }: { onClose: () => void }) {
             )}
             {status === 'verification' && (
                 <div className="scores-notice">
-                    <SchoolRegular size={26} />
+                    <SchoolRegular size={ICON_SIZE.illustration} />
                     <strong>需要先完成短信验证</strong>
                     <p className="preference-help">
                         官方要求在成绩页完成一次短信认证。请在新标签页打开官方成绩页完成验证，再回到这里重新读取。

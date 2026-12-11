@@ -51,7 +51,7 @@
   -webkit-backdrop-filter: var(--frosted-filter, none);
   backdrop-filter: var(--frosted-filter, none);
   color: var(--text);
-  font-size: 13px;
+  font-size: var(--font-size-13);
   font-weight: 650;
 }
 

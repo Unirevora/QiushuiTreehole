@@ -24,6 +24,7 @@ import type { BlockingWordMode, BookmarkGroup, Hole } from '../../types';
 import { BookmarkMenu } from '../bookmarks/BookmarkMenu';
 import { bookmarkCount } from '../../lib/bookmarks';
 import { QuotedHole } from './QuotedHole';
+import { ICON_SIZE } from '../../components/iconSizes';
 
 function tagTone(id?: number) {
     return `tag-tone-${Math.abs(id ?? 0) % 5}`;
@@ -62,6 +63,7 @@ export const HoleRow = memo(function HoleRow({
     blockingWords,
     blockingWordMode,
     collapsedLines = 8,
+    className = '',
 }: {
     hole: Hole;
     bookmarkOpen: boolean;
@@ -85,6 +87,7 @@ export const HoleRow = memo(function HoleRow({
     blockingWords: string[];
     blockingWordMode: BlockingWordMode;
     collapsedLines?: number;
+    className?: string;
 }) {
     const blockedWord = findBlockingWord(hole.text, blockingWords);
     const nickname = displayText(hole.exclusive_id_info?.exclusive_id).trim();
@@ -112,7 +115,7 @@ export const HoleRow = memo(function HoleRow({
 
     return (
         <article
-            className={`hole-row ${isBounty ? 'is-bounty' : ''} ${bountyResolved ? 'is-bounty-resolved' : ''}`}
+            className={`hole-row ${isBounty ? 'is-bounty' : ''} ${bountyResolved ? 'is-bounty-resolved' : ''}${className ? ` ${className}` : ''}`}
             onClick={openCommentsOnCardClick ? onOpenComments : undefined}
         >
             <div className="hole-meta">
@@ -153,7 +156,7 @@ export const HoleRow = memo(function HoleRow({
             )}
             {blockedWord && !showBlockedContent ? (
                 <div className="blocked-content" onClick={(event) => event.stopPropagation()}>
-                    <ShieldRegular size={18} />
+                    <ShieldRegular size={ICON_SIZE.chrome} />
                     <span>内容包含屏蔽词「{blockedWord}」</span>
                     <button type="button" onClick={() => setShowBlockedContent(true)}>
                         查看原文
@@ -198,7 +201,11 @@ export const HoleRow = memo(function HoleRow({
                         onOpenComments();
                     }}
                 >
-                    {commented ? <Message3Filled size={16} /> : <Message3Regular size={16} />}
+                    {commented ? (
+                        <Message3Filled size={ICON_SIZE.action} />
+                    ) : (
+                        <Message3Regular size={ICON_SIZE.action} />
+                    )}
                     <span>{hole.reply > 0 ? `${hole.reply} 条评论` : '评论'}</span>
                 </button>
                 <div className="bookmark-anchor">
@@ -216,7 +223,11 @@ export const HoleRow = memo(function HoleRow({
                             onToggleBookmarkDirect();
                         }}
                     >
-                        {hole.is_follow ? <BookmarkFilled size={16} /> : <BookmarkRegular size={16} />}
+                        {hole.is_follow ? (
+                            <BookmarkFilled size={ICON_SIZE.action} />
+                        ) : (
+                            <BookmarkRegular size={ICON_SIZE.action} />
+                        )}
                         <span>{hole.is_follow ? '已收藏' : '收藏'}</span>
                         {totalBookmarks !== undefined && (
                             <span className="bookmark-count">{totalBookmarks}</span>
@@ -256,7 +267,11 @@ export const HoleRow = memo(function HoleRow({
                         onTogglePraise();
                     }}
                 >
-                    {hole.is_praise ? <HeartFilled size={16} /> : <HeartRegular size={16} />}
+                    {hole.is_praise ? (
+                        <HeartFilled size={ICON_SIZE.action} />
+                    ) : (
+                        <HeartRegular size={ICON_SIZE.action} />
+                    )}
                     <span>{praiseCount}</span>
                 </button>
                 <div className="hole-end-actions">
@@ -268,24 +283,24 @@ export const HoleRow = memo(function HoleRow({
                             onClick={openCopyMenu}
                             title="选择复制范围；桌面端可按 Alt/Option 点击直接复制正文和评论"
                         >
-                            <Copy2Regular size={16} />
+                            <Copy2Regular size={ICON_SIZE.action} />
                             <span>复制</span>
                         </button>
                         {copyOpen && (
                             <div
-                                className="popover copy-popover"
+                                className="popover copy-popover glass-surface"
                                 role="menu"
                                 onClick={(event) => event.stopPropagation()}
                             >
                                 <button type="button" role="menuitem" onClick={() => onCopy(false)}>
-                                    <Copy2Regular size={16} />
+                                    <Copy2Regular size={ICON_SIZE.action} />
                                     <span>
                                         <strong>复制正文</strong>
                                         <small>洞号、时间与正文</small>
                                     </span>
                                 </button>
                                 <button type="button" role="menuitem" onClick={() => onCopy(true)}>
-                                    <Message3Regular size={16} />
+                                    <Message3Regular size={ICON_SIZE.action} />
                                     <span>
                                         <strong>正文和评论</strong>
                                         <small>移动端也可直接选择</small>
@@ -304,7 +319,7 @@ export const HoleRow = memo(function HoleRow({
                             onReport({ pid: hole.pid });
                         }}
                     >
-                        <Flag1Regular size={16} />
+                        <Flag1Regular size={ICON_SIZE.action} />
                         <span>举报</span>
                     </button>
                 </div>

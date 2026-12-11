@@ -10,6 +10,7 @@ import { type FormEvent, type RefObject, useRef, useState } from 'react';
 import { IconButton } from '../../components/IconButton';
 import type { BookmarkGroup } from '../../types';
 import { ConfirmationDialog } from '../settings/ConfirmationDialog';
+import { ICON_SIZE } from '../../components/iconSizes';
 
 export function SideBookmarkMenu({
     groups,
@@ -56,7 +57,7 @@ export function SideBookmarkMenu({
                         setName('');
                     }}
                 >
-                    <AddRegular size={15} />
+                    <AddRegular size={ICON_SIZE.menu} />
                     新建收藏夹
                 </button>
             </div>
@@ -68,7 +69,7 @@ export function SideBookmarkMenu({
                     onClick={() => onSelect(undefined)}
                 >
                     <span>全部收藏</span>
-                    {active && !selectedId && <CheckRegular size={15} />}
+                    {active && !selectedId && <CheckRegular size={ICON_SIZE.menu} />}
                 </button>
                 {creating && (
                     <form className="side-bookmark-form" onSubmit={(event) => void submit(event)}>
@@ -88,13 +89,13 @@ export function SideBookmarkMenu({
                                 setName('');
                             }}
                         >
-                            <CloseRegular size={14} />
+                            <CloseRegular size={ICON_SIZE.compact} />
                         </button>
                         <button type="submit" aria-label="创建收藏夹" disabled={busy || !name.trim()}>
                             {busy ? (
-                                <Loading3Regular className="spin" size={14} />
+                                <Loading3Regular className="spin" size={ICON_SIZE.compact} />
                             ) : (
-                                <CheckRegular size={14} />
+                                <CheckRegular size={ICON_SIZE.compact} />
                             )}
                         </button>
                     </form>
@@ -107,7 +108,7 @@ export function SideBookmarkMenu({
                             onClick={() => onSelect(group.id)}
                         >
                             <span>
-                                <FolderRegular size={15} />
+                                <FolderRegular size={ICON_SIZE.menu} />
                                 {group.bookmark_name}
                             </span>
                             {typeof group.hole_count === 'number' && <small>{group.hole_count}</small>}
@@ -123,7 +124,7 @@ export function SideBookmarkMenu({
                                 onRequestDelete(group, allBookmarksButton.current);
                             }}
                         >
-                            <Delete2Regular size={14} />
+                            <Delete2Regular size={ICON_SIZE.compact} />
                         </IconButton>
                     </div>
                 ))}

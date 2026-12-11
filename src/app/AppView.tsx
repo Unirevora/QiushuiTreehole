@@ -190,7 +190,7 @@ export function AppView({ controller }: { controller: AppController }) {
             </main>
 
             {!compactSideTools && (
-                <aside className="right-rail" aria-label="收藏夹、标签与偏好">
+                <aside className="right-rail glass-surface" aria-label="收藏夹、标签与偏好">
                     <div className="right-rail-content">
                         <SideTools {...sideTools} tagMenuPlacement="left" />
                     </div>

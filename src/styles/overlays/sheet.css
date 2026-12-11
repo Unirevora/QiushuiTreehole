@@ -5,7 +5,7 @@
 }
 
 .comments-inline {
-  --discussion-gutter: 20px;
+  --discussion-gutter: var(--discussion-gutter-inline);
   display: flex;
   flex-direction: column;
   padding: 0 var(--discussion-gutter) 20px;
@@ -41,8 +41,7 @@
   }
 }
 
-:is(.comments-drawer, .notification-dialog, .settings-dialog, .preferences-dialog) {
-  --sheet-gutter: 22px;
+:is(.comments-drawer, .notification-dialog, .preferences-dialog) {
   overflow: hidden;
   border: 0;
   border-radius: var(--sheet-radius);
@@ -71,7 +70,7 @@
 }
 
 .discussion-sheet {
-  --discussion-gutter: clamp(18px, 3vw, 28px);
+  --discussion-gutter: var(--discussion-gutter-modal);
   position: relative;
   width: min(810px, calc(100% - 48px));
   min-height: 0;
@@ -94,6 +93,7 @@
 }
 
 .notification-dialog {
+  --sheet-gutter: var(--sheet-gutter-desktop);
   animation: notification-enter 340ms var(--glass-ease) backwards;
   position: relative;
   display: flex;
@@ -120,7 +120,7 @@
   background: var(--sheet-bg);
   box-shadow: var(--shadow-sm);
   color: var(--text-secondary);
-  font-size: 12px;
+  font-size: var(--font-size-12);
   pointer-events: none;
   animation: fade-in 160ms 140ms backwards;
 }

@@ -17,7 +17,7 @@
   }
 
   .feed-heading h1 {
-    font-size: 23px;
+    font-size: var(--font-size-23);
   }
 
   .query-summary {
@@ -30,7 +30,7 @@
   }
 
   .hole-text {
-    font-size: 15px;
+    font-size: var(--font-size-15);
     line-height: var(--leading-body);
   }
 

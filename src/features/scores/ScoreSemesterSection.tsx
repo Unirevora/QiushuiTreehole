@@ -3,6 +3,7 @@ import { memo, useId } from 'react';
 import { scoreTone, scoreToneStyle } from '../../lib/scoreColors';
 import type { ScoreSemester } from '../../lib/scores';
 import { ScoreCourseRow } from './ScoreCourseRow';
+import { ICON_SIZE } from '../../components/iconSizes';
 
 export const ScoreSemesterSection = memo(function ScoreSemesterSection({
     semester,
@@ -36,7 +37,7 @@ export const ScoreSemesterSection = memo(function ScoreSemesterSection({
                         aria-label={collapsed ? '展开学期' : '折叠学期'}
                         onClick={() => onToggle(semester.key)}
                     >
-                        <DownRegular size={14} />
+                        <DownRegular size={ICON_SIZE.compact} />
                     </button>
                 </div>
             </header>
