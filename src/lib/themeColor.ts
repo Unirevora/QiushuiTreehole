@@ -13,12 +13,12 @@ export function normalizeThemeColor(value: string | null) {
     return value && /^#[0-9a-f]{6}$/i.test(value) ? value.toLowerCase() : null;
 }
 
-function toRgb(hex: string): Rgb {
+export function themeColorChannels(hex: string): Rgb {
     const color = Number.parseInt(hex.slice(1), 16);
     return [(color >> 16) & 255, (color >> 8) & 255, color & 255];
 }
 
-function toHex(rgb: Rgb) {
+export function themeColorHex(rgb: readonly number[]) {
     return '#' + rgb.map((value) => value.toString(16).padStart(2, '0')).join('');
 }
 
@@ -31,16 +31,16 @@ function luminance(rgb: Rgb) {
 }
 
 export function themeContrast(first: string, second: string) {
-    const a = luminance(toRgb(first));
-    const b = luminance(toRgb(second));
+    const a = luminance(themeColorChannels(first));
+    const b = luminance(themeColorChannels(second));
     return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
 }
 
 function readableColor(seed: string, background: string, endpoint: number, minimum: number) {
-    const rgb = toRgb(seed);
+    const rgb = themeColorChannels(seed);
     if (themeContrast(seed, background) >= minimum) return seed;
     const colorAt = (percent: number) =>
-        toHex(rgb.map((value) => Math.round(value + ((endpoint - value) * percent) / 100)) as Rgb);
+        themeColorHex(rgb.map((value) => Math.round(value + ((endpoint - value) * percent) / 100)));
     let low = 1;
     let high = 100;
     while (low < high) {

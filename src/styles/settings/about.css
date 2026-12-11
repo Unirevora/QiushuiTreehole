@@ -60,6 +60,11 @@
   font-size: var(--font-size-13);
 }
 
+.about-facts a {
+  color: var(--accent);
+  text-underline-offset: 0.2em;
+}
+
 .about-syntax {
   display: grid;
   gap: var(--space-2);

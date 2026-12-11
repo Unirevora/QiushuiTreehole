@@ -65,7 +65,8 @@ html.qiushui-treehole-active :is(.tag-picker-popover, .side-tag-submenu, .identi
 
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   @media not (prefers-reduced-transparency: reduce) {
-    html.qiushui-treehole-active {
+    html.qiushui-treehole-active,
+    .background-preview {
       --frosted-fill: var(--chrome-fill);
       --frosted-filter: blur(var(--control-blur)) saturate(var(--glass-saturation));
     }

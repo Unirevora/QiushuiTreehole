@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { updateBlockingWords } from '../api';
+import { useEffect, useRef, useState } from 'react';
+import { fetchBlockingWords, updateBlockingWords } from '../api';
 import { readPreference, writePreference } from '../lib/preferences';
 import type { BlockingWordMode } from '../types';
 
@@ -10,6 +10,19 @@ export function useBlockingWords(setToast: (message: string) => void) {
     );
     const [blockingWordsOpen, setBlockingWordsOpen] = useState(false);
     const [blockingWordsBusy, setBlockingWordsBusy] = useState(false);
+    const saved = useRef(false);
+
+    useEffect(() => {
+        let active = true;
+        void fetchBlockingWords()
+            .then((words) => {
+                if (active && !saved.current) setBlockingWords(words);
+            })
+            .catch(() => undefined);
+        return () => {
+            active = false;
+        };
+    }, []);
 
     useEffect(() => {
         writePreference('blocking-word-mode', blockingWordMode);
@@ -20,6 +33,7 @@ export function useBlockingWords(setToast: (message: string) => void) {
         try {
             const normalizedWords = [...new Set(words.map((word) => word.trim()).filter(Boolean))];
             await updateBlockingWords(normalizedWords);
+            saved.current = true;
             setBlockingWords(normalizedWords);
             setBlockingWordMode(nextMode);
             setBlockingWordsOpen(false);
@@ -35,7 +49,6 @@ export function useBlockingWords(setToast: (message: string) => void) {
 
     return {
         blockingWords,
-        setBlockingWords,
         blockingWordMode,
         blockingWordsOpen,
         setBlockingWordsOpen,

@@ -1,6 +1,8 @@
-import { useMemo } from 'react';
-import { normalizeThemeColor, themeColorPalette, themeColorPresets } from '../../lib/themeColor';
+import { useState } from 'react';
+import { themeColorPalette, themeColorPresets } from '../../lib/themeColor';
+import { PreferenceSaveActions } from './PreferenceSaveActions';
 import { SettingsDialog } from './SettingsDialog';
+import { ThemeColorPicker } from './ThemeColorPicker';
 
 const defaultColor = themeColorPresets[0].color;
 
@@ -13,8 +15,16 @@ export function ThemeColorDialog({
     onChange: (color: string | null) => void;
     onClose: () => void;
 }) {
-    const current = color ?? defaultColor;
-    const palette = useMemo(() => themeColorPalette(current), [current]);
+    const [current, setCurrent] = useState(color ?? defaultColor);
+    const [valid, setValid] = useState(true);
+    const [pickerRevision, setPickerRevision] = useState(0);
+    const palette = themeColorPalette(current);
+    const useDefault = current === defaultColor;
+    const selectPreset = (value: string) => {
+        setCurrent(value);
+        setValid(true);
+        setPickerRevision((revision) => revision + 1);
+    };
     return (
         <SettingsDialog
             title="主题色"
@@ -22,29 +32,68 @@ export function ThemeColorDialog({
             closeLabel="关闭主题色"
             onClose={onClose}
             footer={
-                <button
-                    className="secondary-button"
-                    type="button"
-                    disabled={!color}
-                    onClick={() => onChange(null)}
-                >
-                    恢复默认
-                </button>
+                <PreferenceSaveActions
+                    disabled={!valid}
+                    onClose={onClose}
+                    onSave={() => {
+                        onChange(useDefault ? null : current);
+                        onClose();
+                    }}
+                />
             }
         >
             <div className="preference-stack">
+                <section className="preference-section" aria-labelledby="theme-preview-title">
+                    <h3 className="preference-label" id="theme-preview-title">
+                        主题预览
+                    </h3>
+                    <p className="preference-help">对比两种外观的强调色与主按钮。</p>
+                    <div className="theme-color-preview">
+                        <div className="theme-preview-light">
+                            <strong
+                                style={{ color: useDefault ? 'var(--default-light-accent)' : palette.light }}
+                            >
+                                浅色外观
+                            </strong>
+                            <span
+                                style={{
+                                    backgroundColor: useDefault
+                                        ? 'var(--default-light-action)'
+                                        : palette.action,
+                                }}
+                            >
+                                主按钮
+                            </span>
+                        </div>
+                        <div className="theme-preview-dark">
+                            <strong
+                                style={{ color: useDefault ? 'var(--default-dark-accent)' : palette.dark }}
+                            >
+                                深色外观
+                            </strong>
+                            <span
+                                style={{
+                                    backgroundColor: useDefault
+                                        ? 'var(--default-dark-action)'
+                                        : palette.darkAction,
+                                }}
+                            >
+                                主按钮
+                            </span>
+                        </div>
+                    </div>
+                </section>
                 <fieldset className="preference-fieldset">
                     <legend>内置主题色</legend>
                     <div className="theme-color-presets">
                         {themeColorPresets.map((preset) => (
                             <label className="preference-choice" key={preset.color}>
                                 <input
+                                    className="visually-hidden"
                                     type="radio"
                                     name="theme-color-preset"
                                     checked={current === preset.color}
-                                    onChange={() =>
-                                        onChange(preset.color === defaultColor ? null : preset.color)
-                                    }
+                                    onChange={() => selectPreset(preset.color)}
                                 />
                                 <span
                                     className="theme-color-swatch"
@@ -55,22 +104,12 @@ export function ThemeColorDialog({
                         ))}
                     </div>
                 </fieldset>
-                <label className="theme-color-field preference-choice">
-                    <span>自定义颜色</span>
-                    <code>{current.toUpperCase()}</code>
-                    <input
-                        type="color"
-                        value={current}
-                        onChange={(event) => {
-                            const value = normalizeThemeColor(event.currentTarget.value);
-                            if (value) onChange(value === defaultColor ? null : value);
-                        }}
-                    />
-                </label>
-                <div className="theme-color-preview" aria-label="浅色与深色预览">
-                    <span style={{ color: color ? palette.light : '#9b3226' }}>浅色外观</span>
-                    <span style={{ color: color ? palette.dark : '#f09c8c' }}>深色外观</span>
-                </div>
+                <ThemeColorPicker
+                    key={pickerRevision}
+                    color={current}
+                    onChange={setCurrent}
+                    onValidityChange={setValid}
+                />
             </div>
         </SettingsDialog>
     );

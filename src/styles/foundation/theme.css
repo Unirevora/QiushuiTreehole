@@ -11,11 +11,11 @@
   --border: #e4dcd3;
   --border-strong: #d7cabd;
   --pku-red: var(--custom-primary-action, #a43125);
-  --accent: var(--custom-light-accent, #9b3226);
+  --accent: var(--custom-light-accent, var(--default-light-accent));
   --custom-emblem: var(--custom-light-accent, transparent);
   --active-icon: var(--accent);
   --accent-soft: var(--tint-fill);
-  --primary-action: var(--custom-primary-action, #b33a2b);
+  --primary-action: var(--custom-primary-action, var(--default-light-action));
   --primary-action-hover: var(--custom-primary-hover, #982d22);
   --primary-action-pressed: var(--custom-primary-pressed, #7b241c);
   --comment-name-0: #b42345;
@@ -122,6 +122,10 @@
   /* The theme colour dialog shows both themes side by side, so it cannot read --surface. */
   --preview-light: #fbf8f4;
   --preview-dark: #26201d;
+  --default-light-accent: #9b3226;
+  --default-dark-accent: #f09c8c;
+  --default-light-action: #b33a2b;
+  --default-dark-action: #ad3d30;
 
   /* Search highlight. */
   --search-highlight-fill: #ffe780;
@@ -183,10 +187,10 @@
   --border: #40342e;
   --border-strong: #57473f;
   --pku-red: var(--custom-dark-action, #9f372b);
-  --accent: var(--custom-dark-accent, #f09c8c);
+  --accent: var(--custom-dark-accent, var(--default-dark-accent));
   --custom-emblem: var(--custom-dark-accent, transparent);
   --active-icon: var(--custom-dark-accent, #e44c47);
-  --primary-action: var(--custom-dark-action, #ad3d30);
+  --primary-action: var(--custom-dark-action, var(--default-dark-action));
   --primary-action-hover: var(--custom-primary-hover, #bd4739);
   --primary-action-pressed: var(--custom-primary-pressed, #a1161f);
   --comment-name-0: #e27388;

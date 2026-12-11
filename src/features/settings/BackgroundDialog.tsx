@@ -1,6 +1,8 @@
 import { Search2Regular } from '@mingcute/react/core-regular';
-import { type CSSProperties, useRef, useState } from 'react';
+import { type CSSProperties, useEffect, useRef, useState } from 'react';
 import { saveCustomBackgroundBlob } from '../../lib/backgroundStore';
+import { PreferenceSaveActions } from './PreferenceSaveActions';
+import { PreferenceSlider } from './PreferenceSlider';
 import { SettingsDialog } from './SettingsDialog';
 import { ICON_SIZE } from '../../components/iconSizes';
 
@@ -78,28 +80,44 @@ export function BackgroundDialog({
     onClose: () => void;
 }) {
     const dialog = useRef<HTMLDialogElement>(null);
-    const [busy, setBusy] = useState(false);
+    const [draftEffects, setDraftEffects] = useState(effects);
+    const [draftImage, setDraftImage] = useState<Blob | null>();
+    const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+    const [processing, setProcessing] = useState(false);
+    const [saving, setSaving] = useState(false);
     const [error, setError] = useState('');
+    const preview = draftImage === undefined ? background : previewUrl;
 
-    const saveBackground = async (blob: Blob | null) => {
+    useEffect(() => {
+        const url = draftImage ? URL.createObjectURL(draftImage) : null;
+        setPreviewUrl(url);
+        return () => {
+            if (url) URL.revokeObjectURL(url);
+        };
+    }, [draftImage]);
+
+    const saveBackground = async () => {
+        setSaving(true);
+        setError('');
         try {
-            const nextUrl = await saveCustomBackgroundBlob(blob);
-            setError('');
-            onChange(nextUrl);
+            if (draftImage !== undefined) {
+                onChange(await saveCustomBackgroundBlob(draftImage));
+                setDraftImage(undefined);
+            }
+            if (draftEffects !== effects) {
+                localStorage.setItem(backgroundEffectsKey, JSON.stringify(draftEffects));
+                onEffectsChange(draftEffects);
+            }
+            onClose();
         } catch {
             setError('保存失败，请检查浏览器存储空间或选择较小的图片。');
+        } finally {
+            setSaving(false);
         }
     };
 
     const updateEffect = (name: keyof BackgroundEffects, value: number) => {
-        const next = { ...effects, [name]: value };
-        onEffectsChange(next);
-        try {
-            localStorage.setItem(backgroundEffectsKey, JSON.stringify(next));
-            setError('');
-        } catch {
-            setError('效果已应用，当前浏览器无法保存这些设置。');
-        }
+        setDraftEffects((current) => ({ ...current, [name]: value }));
     };
 
     const selectImage = async (file: File) => {
@@ -108,14 +126,14 @@ export function BackgroundDialog({
             setError('请选择 24 MB 以内的 JPG、PNG、WebP 或 AVIF 图片。');
             return;
         }
-        setBusy(true);
+        setProcessing(true);
         try {
             const resized = await resizeBackground(file);
-            if (dialog.current?.open) await saveBackground(resized);
+            if (dialog.current?.open) setDraftImage(resized);
         } catch {
             setError('无法读取这张图片，请尝试其他文件。');
         } finally {
-            setBusy(false);
+            setProcessing(false);
         }
     };
 
@@ -125,107 +143,101 @@ export function BackgroundDialog({
             titleId="background-title"
             closeLabel="关闭背景设置"
             dialogRef={dialog}
+            dismissible={!saving}
             onClose={onClose}
             footer={
-                <>
-                    {background && (
-                        <button
-                            className="secondary-button"
-                            type="button"
-                            disabled={busy}
-                            onClick={() => void saveBackground(null)}
-                        >
-                            移除背景
-                        </button>
-                    )}
-                    <label className="background-file secondary-button">
-                        <span>{background ? '更换图片' : '选择图片'}</span>
-                        <input
-                            type="file"
-                            accept={supportedImages.join(',')}
-                            disabled={busy}
-                            onChange={(event) => {
-                                const file = event.currentTarget.files?.[0];
-                                event.currentTarget.value = '';
-                                if (file) void selectImage(file);
-                            }}
-                        />
-                    </label>
-                </>
+                <PreferenceSaveActions
+                    onClose={onClose}
+                    onSave={() => void saveBackground()}
+                    busy={saving}
+                    disabled={processing}
+                />
             }
         >
             <div className="preference-stack">
-                <p className="preference-help">背景图片和效果设置保存在此浏览器。</p>
-                <div
-                    className="background-preview"
-                    role="img"
-                    aria-label="背景与控件实时预览"
-                    style={
-                        {
-                            '--background-blur': `${effects.backgroundBlur}px`,
-                            '--background-opacity': 1 - effects.transparency / 100,
-                        } as CSSProperties
-                    }
-                >
-                    {background ? (
-                        <img className="background-preview-image" src={background} alt="" />
-                    ) : (
-                        <div className="background-preview-image is-sample" />
-                    )}
-                    <div className="background-preview-details" aria-hidden="true" />
-                    <div className="background-preview-control" aria-hidden="true">
-                        <Search2Regular size={ICON_SIZE.action} />
-                        控件预览
+                <section className="preference-section" aria-labelledby="background-preview-title">
+                    <h3 className="preference-label" id="background-preview-title">
+                        背景预览
+                    </h3>
+                    <p className="preference-help">
+                        {preview
+                            ? '使用所选图片预览背景与控件效果。'
+                            : '当前使用示意背景，选择图片后可预览实际效果。'}
+                    </p>
+                    <div
+                        className="background-preview"
+                        role="img"
+                        aria-label="背景与控件实时预览"
+                        style={
+                            {
+                                '--background-blur': `${draftEffects.backgroundBlur}px`,
+                                '--background-opacity': 1 - draftEffects.transparency / 100,
+                                '--control-blur': `${draftEffects.controlBlur}px`,
+                            } as CSSProperties
+                        }
+                    >
+                        {preview ? (
+                            <img className="background-preview-image" src={preview} alt="" />
+                        ) : (
+                            <div className="background-preview-image is-sample" />
+                        )}
+                        <div className="background-preview-details" aria-hidden="true" />
+                        <div className="background-preview-control" aria-hidden="true">
+                            <Search2Regular size={ICON_SIZE.action} />
+                            控件预览
+                        </div>
                     </div>
-                </div>
-                <div className="background-sliders">
-                    <div className="background-slider preference-choice">
-                        <label htmlFor="control-blur">控件模糊</label>
-                        <output htmlFor="control-blur">{effects.controlBlur} px</output>
-                        <input
-                            id="control-blur"
-                            type="range"
-                            min={0}
-                            max={maxControlBlur}
-                            value={effects.controlBlur}
-                            aria-valuetext={`${effects.controlBlur} 像素`}
-                            onChange={(event) =>
-                                updateEffect('controlBlur', event.currentTarget.valueAsNumber)
-                            }
-                        />
+                    <div className="background-image-actions">
+                        <label className="background-file secondary-button">
+                            <span>{preview ? '更换图片' : '选择图片'}</span>
+                            <input
+                                type="file"
+                                accept={supportedImages.join(',')}
+                                disabled={processing || saving}
+                                onChange={(event) => {
+                                    const file = event.currentTarget.files?.[0];
+                                    event.currentTarget.value = '';
+                                    if (file) void selectImage(file);
+                                }}
+                            />
+                        </label>
+                        {preview && (
+                            <button
+                                className="secondary-button"
+                                type="button"
+                                disabled={processing || saving}
+                                onClick={() => setDraftImage(null)}
+                            >
+                                移除背景
+                            </button>
+                        )}
                     </div>
-                    <div className="background-slider preference-choice">
-                        <label htmlFor="background-blur">背景模糊</label>
-                        <output htmlFor="background-blur">{effects.backgroundBlur} px</output>
-                        <input
-                            id="background-blur"
-                            type="range"
-                            min={0}
-                            max={maxBackgroundBlur}
-                            value={effects.backgroundBlur}
-                            aria-valuetext={`${effects.backgroundBlur} 像素`}
-                            onChange={(event) =>
-                                updateEffect('backgroundBlur', event.currentTarget.valueAsNumber)
-                            }
-                        />
-                    </div>
-                    <div className="background-slider preference-choice">
-                        <label htmlFor="background-transparency">背景淡化</label>
-                        <output htmlFor="background-transparency">{effects.transparency}%</output>
-                        <input
-                            id="background-transparency"
-                            type="range"
-                            min={0}
-                            max={100}
-                            value={effects.transparency}
-                            aria-valuetext={`${effects.transparency}%`}
-                            onChange={(event) =>
-                                updateEffect('transparency', event.currentTarget.valueAsNumber)
-                            }
-                        />
-                    </div>
-                </div>
-                {busy && (
+                </section>
+                <fieldset className="preference-fieldset" disabled={saving}>
+                    <legend>背景与控件效果</legend>
+                    <PreferenceSlider
+                        label="控件模糊"
+                        value={draftEffects.controlBlur}
+                        max={maxControlBlur}
+                        unit=" px"
+                        onChange={(value) => updateEffect('controlBlur', value)}
+                    />
+                    <PreferenceSlider
+                        label="背景模糊"
+                        value={draftEffects.backgroundBlur}
+                        max={maxBackgroundBlur}
+                        unit=" px"
+                        onChange={(value) => updateEffect('backgroundBlur', value)}
+                    />
+                    <PreferenceSlider
+                        label="背景淡化"
+                        value={draftEffects.transparency}
+                        max={100}
+                        unit="%"
+                        onChange={(value) => updateEffect('transparency', value)}
+                    />
+                </fieldset>
+                {processing && (
                     <p className="preference-help" role="status">
                         正在处理图片…
                     </p>

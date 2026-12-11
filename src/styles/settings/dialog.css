@@ -79,6 +79,15 @@
   border: 0;
 }
 
+.preference-section {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.preference-section > .preference-label {
+  margin: 0;
+}
+
 .preference-fieldset legend {
   padding: 0;
   margin-bottom: var(--space-2);
@@ -117,6 +126,43 @@
 
 .preference-choice:hover {
   background: var(--surface-hover);
+}
+
+.preference-input {
+  min-width: 0;
+  height: 40px;
+  padding-inline: var(--space-3);
+  border: 1px solid var(--sheet-divider);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.preference-input[aria-invalid='true'] {
+  border-color: var(--accent);
+}
+
+.preference-slider {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 var(--space-2);
+  padding-block: var(--space-1);
+}
+
+.preference-slider output {
+  color: var(--text-tertiary);
+  font-size: var(--type-control);
+  font-variant-numeric: tabular-nums;
+}
+
+.preference-slider input {
+  grid-column: 1 / -1;
+  width: 100%;
+  min-height: 24px;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
 }
 
 .preference-choice:has(:checked) {

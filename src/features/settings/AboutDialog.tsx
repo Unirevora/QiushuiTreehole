@@ -28,6 +28,14 @@ export function AboutDialog({ onClose }: { onClose: () => void }) {
 
                 <dl className="about-facts">
                     <div>
+                        <dt>作者</dt>
+                        <dd>
+                            <a href="https://github.com/Unirevora" target="_blank" rel="noreferrer">
+                                Unirevora
+                            </a>
+                        </dd>
+                    </div>
+                    <div>
                         <dt>登录</dt>
                         <dd>复用浏览器已有的树洞登录状态，不记录、不导出 Token。</dd>
                     </div>
@@ -37,7 +45,7 @@ export function AboutDialog({ onClose }: { onClose: () => void }) {
                     </div>
                     <div>
                         <dt>存储</dt>
-                        <dd>外观、屏蔽词与背景只保存在此浏览器。</dd>
+                        <dd>外观与背景保存在此浏览器，屏蔽词同步到树洞账号。</dd>
                     </div>
                 </dl>
 

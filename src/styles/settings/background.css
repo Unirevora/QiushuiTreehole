@@ -6,8 +6,7 @@
   overflow: hidden;
   width: 100%;
   aspect-ratio: 5 / 2;
-  margin-bottom: 14px;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   background: var(--page);
 }
 
@@ -55,40 +54,10 @@
   font-weight: 650;
 }
 
-.background-sliders {
-  display: grid;
+.background-image-actions {
+  display: flex;
+  flex-wrap: wrap;
   gap: var(--space-2);
-}
-
-.background-slider {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: center;
-  gap: 3px 10px;
-  cursor: default;
-}
-
-.background-slider output {
-  color: var(--text-secondary);
-  font-variant-numeric: tabular-nums;
-}
-
-.background-slider input {
-  grid-column: 1 / -1;
-  width: 100%;
-  min-height: 24px;
-  margin: 0;
-  accent-color: var(--accent);
-  cursor: pointer;
-}
-
-.background-slider:has(input:focus-visible) {
-  border-color: var(--accent);
-  box-shadow: var(--focus);
-}
-
-.background-slider input:focus-visible {
-  box-shadow: none;
 }
 
 .background-file {

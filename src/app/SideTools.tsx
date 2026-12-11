@@ -95,7 +95,7 @@ export const SideTools = memo(function SideTools({
                             <ShieldRegular size={ICON_SIZE.action} />
                             屏蔽词
                         </span>
-                        <small>{blockingWordsCount ? `${blockingWordsCount} 个` : '未设置'}</small>
+                        <small>{blockingWordsCount ? `设置了 ${blockingWordsCount} 个` : '未设置'}</small>
                     </button>
                     <button
                         type="button"

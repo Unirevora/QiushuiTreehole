@@ -1,7 +1,6 @@
 import type { FormEvent } from 'react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
-    fetchBlockingWords,
     fetchBookmarks,
     fetchComments,
     fetchPostingIdentities,
@@ -65,7 +64,6 @@ export function useAppController() {
     const { unreadNotifications, refreshUnreadCount } = useUnreadNotifications();
     const {
         blockingWords,
-        setBlockingWords,
         blockingWordMode,
         blockingWordsOpen,
         setBlockingWordsOpen,
@@ -181,15 +179,12 @@ export function useAppController() {
     }, []);
 
     useEffect(() => {
-        Promise.allSettled([fetchTags(), fetchBookmarks(), fetchBlockingWords()]).then(
-            ([tagsResult, bookmarksResult, blockingWordsResult]) => {
-                if (tagsResult.status === 'fulfilled') setTags(tagsResult.value);
-                if (bookmarksResult.status === 'fulfilled') setBookmarkGroups(bookmarksResult.value);
-                if (blockingWordsResult.status === 'fulfilled') setBlockingWords(blockingWordsResult.value);
-            },
-        );
+        Promise.allSettled([fetchTags(), fetchBookmarks()]).then(([tagsResult, bookmarksResult]) => {
+            if (tagsResult.status === 'fulfilled') setTags(tagsResult.value);
+            if (bookmarksResult.status === 'fulfilled') setBookmarkGroups(bookmarksResult.value);
+        });
         void refreshPostingIdentities();
-    }, [refreshPostingIdentities, setBlockingWords, setBookmarkGroups]);
+    }, [refreshPostingIdentities, setBookmarkGroups]);
 
     useEffect(() => {
         const onKeyDown = (event: KeyboardEvent) => {
