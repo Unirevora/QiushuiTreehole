@@ -88,6 +88,24 @@
   margin: 0;
 }
 
+.typography-preview {
+  padding: var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font: var(--weight-regular) var(--reading-size)/var(--leading-body) var(--body-font);
+}
+
+.preference-reset {
+  margin-inline-end: auto;
+}
+
+.typography-size button[aria-pressed='true'] {
+  border-color: transparent;
+  background: var(--tint-fill);
+  color: var(--accent);
+}
+
 .preference-fieldset legend {
   padding: 0;
   margin-bottom: var(--space-2);
@@ -165,7 +183,7 @@
   cursor: pointer;
 }
 
-.preference-choice:has(:checked) {
+.preference-choice:is(:has(:checked), [aria-pressed='true']) {
   border-color: color-mix(in srgb, var(--accent) 34%, var(--border));
   background: var(--tint-fill);
   color: var(--accent);

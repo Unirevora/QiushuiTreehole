@@ -9,7 +9,7 @@ import {
     SunRegular,
     WindowsRegular,
 } from '@mingcute/react/core-regular';
-import { type FormEvent, memo, type RefObject, useEffect, useRef, useState } from 'react';
+import { type FormEvent, memo, type RefObject, useState } from 'react';
 import { TextWithHoleIds } from '../components/HoleId';
 import { IconButton } from '../components/IconButton';
 import { AccountMenu } from '../features/account/AccountMenu';
@@ -69,16 +69,6 @@ export const TopBar = memo(function TopBar({
     onCycleTheme,
 }: TopBarProps) {
     const [searchHistoryOpen, setSearchHistoryOpen] = useState(false);
-    const scrollEdgeRef = useRef<HTMLDivElement>(null);
-
-    useEffect(() => {
-        const edge = scrollEdgeRef.current;
-        if (!edge) return;
-        const updateScrolled = () => edge.toggleAttribute('data-scrolled', window.scrollY > 4);
-        updateScrolled();
-        window.addEventListener('scroll', updateScrolled, { passive: true });
-        return () => window.removeEventListener('scroll', updateScrolled);
-    }, []);
 
     const themeIcon =
         themeMode === 'light' ? (
@@ -93,7 +83,6 @@ export const TopBar = memo(function TopBar({
 
     return (
         <header className="topbar">
-            <div ref={scrollEdgeRef} className="scroll-edge" aria-hidden="true" />
             <AccountMenu
                 mobile
                 open={accountMenuOpen}

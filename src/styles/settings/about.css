@@ -60,7 +60,7 @@
   font-size: var(--font-size-13);
 }
 
-.about-facts a {
+.about-identity a {
   color: var(--accent);
   text-underline-offset: 0.2em;
 }

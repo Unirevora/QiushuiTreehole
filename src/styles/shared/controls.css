@@ -79,6 +79,10 @@
   cursor: pointer;
 }
 
+.segmented-equal > :is(label, button) {
+  flex: 1 1 0;
+}
+
 .segmented-option {
   display: grid;
   min-width: 44px;

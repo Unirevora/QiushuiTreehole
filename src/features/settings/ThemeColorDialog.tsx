@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { themeColorPalette, themeColorPresets } from '../../lib/themeColor';
-import { PreferenceSaveActions } from './PreferenceSaveActions';
 import { SettingsDialog } from './SettingsDialog';
 import { ThemeColorPicker } from './ThemeColorPicker';
 
@@ -15,14 +14,13 @@ export function ThemeColorDialog({
     onChange: (color: string | null) => void;
     onClose: () => void;
 }) {
-    const [current, setCurrent] = useState(color ?? defaultColor);
-    const [valid, setValid] = useState(true);
+    const current = color ?? defaultColor;
     const [pickerRevision, setPickerRevision] = useState(0);
     const palette = themeColorPalette(current);
     const useDefault = current === defaultColor;
+    const applyColor = (value: string) => onChange(value === defaultColor ? null : value);
     const selectPreset = (value: string) => {
-        setCurrent(value);
-        setValid(true);
+        applyColor(value);
         setPickerRevision((revision) => revision + 1);
     };
     return (
@@ -32,14 +30,9 @@ export function ThemeColorDialog({
             closeLabel="关闭主题色"
             onClose={onClose}
             footer={
-                <PreferenceSaveActions
-                    disabled={!valid}
-                    onClose={onClose}
-                    onSave={() => {
-                        onChange(useDefault ? null : current);
-                        onClose();
-                    }}
-                />
+                <button type="button" className="primary-button" onClick={onClose}>
+                    保存
+                </button>
             }
         >
             <div className="preference-stack">
@@ -106,8 +99,8 @@ export function ThemeColorDialog({
                 <ThemeColorPicker
                     key={pickerRevision}
                     color={current}
-                    onChange={setCurrent}
-                    onValidityChange={setValid}
+                    selected={!themeColorPresets.some((preset) => preset.color === current)}
+                    onChange={applyColor}
                 />
             </div>
         </SettingsDialog>

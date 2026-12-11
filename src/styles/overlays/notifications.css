@@ -19,6 +19,15 @@
   margin-inline-start: auto;
 }
 
+.notification-header-actions .segmented-option {
+  min-height: 34px;
+  font-size: var(--type-label);
+}
+
+.notification-header-actions [role='tab'] {
+  min-width: 5.65em;
+}
+
 .mark-read-button,
 .load-notifications {
   border-radius: var(--chip-radius);
@@ -31,7 +40,7 @@
   min-height: 34px;
   padding-inline: 12px;
   border: 0;
-  font-size: var(--font-size-12);
+  font-size: var(--type-label);
 }
 
 .mark-read-button:hover,
@@ -102,18 +111,18 @@
 
 .notification-item-heading strong {
   color: var(--text-secondary);
-  font-size: var(--font-size-12);
+  font-size: var(--type-action);
 }
 
 .notification-item-heading time {
   color: var(--text-tertiary);
-  font-size: var(--font-size-10);
+  font-size: var(--type-control);
 }
 
 .notification-item > p {
   margin: 7px 0 0;
   color: var(--text);
-  font-size: var(--font-size-13);
+  font-size: var(--reading-size);
   line-height: 1.65;
   white-space: pre-wrap;
 }
@@ -124,7 +133,7 @@
   border-left: 2px solid var(--border-strong);
   background-color: transparent;
   color: var(--text-tertiary);
-  font-size: var(--font-size-10);
+  font-size: var(--type-control);
 }
 
 .notification-origin p {
@@ -132,7 +141,7 @@
   margin: 3px 0 0;
   overflow: hidden;
   color: var(--text-secondary);
-  font-size: var(--font-size-11);
+  font-size: var(--type-label);
   line-height: 1.5;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;

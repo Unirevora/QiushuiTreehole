@@ -5,6 +5,7 @@ import { readBackgroundEffects, type BackgroundEffects } from '../features/setti
 import { loadCustomBackgroundUrl } from '../lib/backgroundStore';
 import { readPreference, writePreference } from '../lib/preferences';
 import { normalizeThemeColor, themeColorPalette } from '../lib/themeColor';
+import { readTypography, type Typography } from '../lib/typography';
 import type { BlockingWordMode, BookmarkGroup, Hole } from '../types';
 import type { SideToolsProps } from './SideTools';
 import type { AppController } from './useAppController';
@@ -54,6 +55,10 @@ export function useAppViewModel(controller: AppController) {
     const [scoresOpen, setScoresOpen] = useState(false);
     const [themeColorOpen, setThemeColorOpen] = useState(false);
     const [themeColor, setThemeColor] = useState(() => normalizeThemeColor(readPreference('theme-color')));
+    const [typographyOpen, setTypographyOpen] = useState(false);
+    const [typography, setTypography] = useState(readTypography);
+    const [typographyPreview, setTypographyPreview] = useState<Typography | null>(null);
+    const activeTypography = typographyPreview ?? typography;
     const [reportTarget, setReportTarget] = useState<ReportTarget | null>(null);
     const [accountMenu, setAccountMenu] = useState<'desktop' | 'mobile' | null>(null);
     const sheetHole = currentDetailHole ?? (commentViewMode === 'modal' ? selectedHole : null);
@@ -112,6 +117,16 @@ export function useAppViewModel(controller: AppController) {
 
     useLayoutEffect(() => {
         const root = document.documentElement;
+        root.dataset.bodyFont = activeTypography.font;
+        root.style.setProperty('--reading-size', `${activeTypography.size}px`);
+        return () => {
+            delete root.dataset.bodyFont;
+            root.style.removeProperty('--reading-size');
+        };
+    }, [activeTypography.font, activeTypography.size]);
+
+    useLayoutEffect(() => {
+        const root = document.documentElement;
         root.style.setProperty('--control-blur', `${backgroundEffects.controlBlur}px`);
         return () => {
             root.style.removeProperty('--control-blur');
@@ -143,6 +158,18 @@ export function useAppViewModel(controller: AppController) {
         setMobileMenuOpen(false);
     }, [setMobileMenuOpen]);
     const closeThemeColor = useCallback(() => setThemeColorOpen(false), []);
+    const openTypography = useCallback(() => {
+        setTypographyOpen(true);
+        setMobileMenuOpen(false);
+    }, [setMobileMenuOpen]);
+    const closeTypography = useCallback(() => {
+        setTypographyPreview(null);
+        setTypographyOpen(false);
+    }, []);
+    const saveTypography = useCallback((next: Typography) => {
+        writePreference('typography', JSON.stringify(next));
+        setTypography(next);
+    }, []);
     const closeReport = useCallback(() => setReportTarget(null), []);
     const openNotifications = useCallback(() => setNotificationsOpen(true), [setNotificationsOpen]);
     const closeNotifications = useCallback(() => setNotificationsOpen(false), [setNotificationsOpen]);
@@ -240,6 +267,7 @@ export function useAppViewModel(controller: AppController) {
             blockingWordsCount: blockingWords.length,
             hasBackground: Boolean(background),
             themeColor,
+            readingSize: typography.size,
             onSwitchBookmarks: switchBookmarks,
             onCreateBookmark: createEmptyBookmark,
             onRequestDeleteBookmark: requestDeleteBookmark,
@@ -247,6 +275,7 @@ export function useAppViewModel(controller: AppController) {
             onOpenBlockingWords: openBlockingWords,
             onOpenBackground: openBackground,
             onOpenThemeColor: openThemeColor,
+            onOpenTypography: openTypography,
             onOpenAbout: openAbout,
         }),
         [
@@ -260,6 +289,7 @@ export function useAppViewModel(controller: AppController) {
             openBackground,
             openBlockingWords,
             openThemeColor,
+            openTypography,
             requestDeleteBookmark,
             selectTag,
             selectedBookmark,
@@ -267,6 +297,7 @@ export function useAppViewModel(controller: AppController) {
             switchBookmarks,
             tags,
             themeColor,
+            typography.size,
         ],
     );
 
@@ -282,6 +313,11 @@ export function useAppViewModel(controller: AppController) {
         scoresOpen,
         themeColor,
         themeColorOpen,
+        typography: activeTypography,
+        setTypographyPreview,
+        typographyOpen,
+        closeTypography,
+        saveTypography,
         reportTarget,
         setReportTarget,
         bookmarkFallbackFocusRef,

@@ -6,7 +6,7 @@
   align-items: start;
   gap: var(--space-4);
   width: min(calc(100% - 2 * var(--space-8)), 1432px);
-  min-height: 100vh;
+  min-height: 100dvh;
   margin: 0 auto;
   color: var(--text);
   -webkit-font-smoothing: antialiased;

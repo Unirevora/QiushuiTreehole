@@ -3,13 +3,89 @@
   margin-inline: auto;
 }
 
+.feed-masthead {
+  --feed-action-size: 34px;
+  position: relative;
+  z-index: 19;
+  flex: none;
+}
+
+.feed-viewport {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  overflow-anchor: none;
+}
+
+.feed-viewport:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: -1px;
+}
+
+.feed-masthead[data-scrolled] + .feed-viewport .feed-content {
+  /* Preserve the threshold if the viewport grows around a short feed. */
+  min-height: calc(100% + var(--feed-compact-threshold) + var(--space-2));
+}
+
+.feed-composer-frame {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows var(--text-reveal-size);
+}
+
+.feed-composer-content {
+  min-height: 0;
+  transition: var(--text-reveal-motion);
+}
+
+.feed-masthead[data-collapsed] .feed-composer-frame {
+  grid-template-rows: 0fr;
+}
+
+.feed-composer-content[inert] {
+  overflow: clip;
+  opacity: 0;
+  filter: var(--text-reveal-blur);
+  translate: var(--text-reveal-offset);
+}
+
 .feed-heading {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-height: 64px;
-  margin-top: var(--space-2);
-  padding-block: 10px 12px;
+  gap: var(--space-2);
+  min-height: 72px;
+  padding-block: 18px 12px;
+}
+
+.feed-heading-actions {
+  display: flex;
+  align-items: center;
+  flex: none;
+}
+
+.feed-compose-slot {
+  display: flex;
+  width: 0;
+  min-width: 0;
+  opacity: 0;
+  transition:
+    width var(--text-reveal-size),
+    margin-inline-start var(--text-reveal-size),
+    var(--text-reveal-motion);
+}
+
+.feed-masthead[data-scrolled] .feed-compose-slot {
+  width: var(--feed-action-size);
+  margin-inline-start: var(--space-2);
+  opacity: 1;
+}
+
+.feed-heading-actions > .feed-compose-slot > .feed-compose-button {
+  justify-content: center;
+  width: var(--feed-action-size);
+  padding: 0;
 }
 
 .feed-heading-title {
@@ -69,7 +145,7 @@
   flex: 0 0 auto;
   align-items: center;
   gap: 5px;
-  min-height: 34px;
+  height: var(--feed-action-size);
   padding: 0 var(--space-3);
   border: 0;
   border-radius: 999px;

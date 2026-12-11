@@ -5,7 +5,7 @@
 @media (max-width: 1060px) {
   .back-to-top {
     /* The rail is gone here, so the button may only reach into the page margin. */
-    margin-right: clamp(-18px, calc((100% - var(--feed-width)) / 2 - 46px), var(--space-8));
+    right: clamp(-18px, calc((100% - var(--feed-width)) / 2 - 46px), var(--space-8));
   }
 
   .desktop-account-menu .account-popover {
@@ -22,7 +22,7 @@
   }
 
   .left-rail {
-    height: calc(100dvh - 32px);
+    height: calc(100dvh - var(--desktop-rail-inset) - 28px);
     overflow-x: hidden;
     overflow-y: auto;
     overscroll-behavior: contain;

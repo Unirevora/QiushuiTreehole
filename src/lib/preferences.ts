@@ -1,6 +1,7 @@
 type Preference =
     | 'theme'
     | 'theme-color'
+    | 'typography'
     | 'comment-view'
     | 'search-history'
     | 'blocking-word-mode'

@@ -1,5 +1,5 @@
 .back-to-top {
-  position: sticky;
+  position: absolute;
   bottom: 80px;
   z-index: 30;
   display: flex;
@@ -8,7 +8,7 @@
   width: 38px;
   height: 38px;
   /* Keeps the approved 32px inset on wide screens and never lets the button cover a card's actions. */
-  margin: 0 clamp(-22px, calc((100% - var(--feed-width)) / 2 - 46px), var(--space-8)) 0 auto;
+  right: clamp(-22px, calc((100% - var(--feed-width)) / 2 - 46px), var(--space-8));
   padding: 0;
   border: 0;
   border-radius: var(--radius-md);

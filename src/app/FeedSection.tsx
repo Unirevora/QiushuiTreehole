@@ -1,14 +1,8 @@
-import {
-    InformationRegular,
-    LeafRegular,
-    Loading3Regular,
-    Refresh3Regular,
-} from '@mingcute/react/core-regular';
+import { InformationRegular, Loading3Regular } from '@mingcute/react/core-regular';
 import { memo, type RefObject } from 'react';
 import { redirectToTreeholeLogin } from '../api';
 import { TextWithHoleIds } from '../components/HoleId';
 import { InlineError } from '../components/InlineError';
-import type { useTreeholeAccount } from '../features/account/useTreeholeAccount';
 import { FeedItems, type FeedItemsProps } from '../features/feed/FeedItems';
 import { EmptyState, feedEmptyMessage, LoadingRows } from '../features/feed/FeedStates';
 import type { PostActions } from '../features/feed/postActions';
@@ -22,7 +16,6 @@ import type {
     Hole,
     PostingIdentity,
 } from '../types';
-import { BackToTop } from './BackToTop';
 import { ICON_SIZE } from '../components/iconSizes';
 
 export interface FeedSectionProps {
@@ -31,7 +24,6 @@ export interface FeedSectionProps {
     postingIdentities: PostingIdentity[];
     identitiesLoading: boolean;
     identitiesError: string;
-    accountState: ReturnType<typeof useTreeholeAccount>;
     activeQuery: ParsedQuery;
     holes: Hole[];
     visibleHoles: Hole[];
@@ -52,8 +44,6 @@ export interface FeedSectionProps {
     blockingWords: string[];
     blockingWordMode: BlockingWordMode;
     feedSentinelRef: RefObject<HTMLDivElement | null>;
-    onRefresh: () => void;
-    onSelectMineIdentity: (id: number) => void;
     onRetry: () => void;
     onOpenComments: (hole: Hole) => void;
     onCloseInlineComments: (pid: number) => void;
@@ -68,7 +58,6 @@ export const FeedSection = memo(function FeedSection({
     postingIdentities,
     identitiesLoading,
     identitiesError,
-    accountState,
     activeQuery,
     holes,
     visibleHoles,
@@ -89,8 +78,6 @@ export const FeedSection = memo(function FeedSection({
     blockingWords,
     blockingWordMode,
     feedSentinelRef,
-    onRefresh,
-    onSelectMineIdentity,
     onRetry,
     onOpenComments,
     onCloseInlineComments,
@@ -110,46 +97,6 @@ export const FeedSection = memo(function FeedSection({
 
     return (
         <>
-            <div className="feed-heading">
-                <div className="feed-heading-title">
-                    <h1>
-                        {mode === 'mine'
-                            ? mineIdentity
-                                ? `${mineIdentity.exclusive_id}发布的`
-                                : '我的'
-                            : mode === 'latest'
-                              ? '最新树洞'
-                              : mode === 'bounty'
-                                ? '悬赏树洞'
-                                : '我的关注'}
-                    </h1>
-                    {mode === 'bounty' && (
-                        <span className="leaf-balance" role="status" title={accountState.error || undefined}>
-                            <LeafRegular size={ICON_SIZE.action} aria-hidden="true" />
-                            {accountState.account?.leafBalance ?? (accountState.loading ? '…' : '—')} 树叶
-                        </span>
-                    )}
-                    {mode === 'mine' && postingIdentities.length > 1 && (
-                        <select
-                            className="mine-identity-picker"
-                            aria-label="切换发布昵称"
-                            value={mineIdentity?.id}
-                            onChange={(event) => onSelectMineIdentity(Number(event.currentTarget.value))}
-                        >
-                            {postingIdentities.map((identity) => (
-                                <option key={identity.id} value={identity.id}>
-                                    {identity.exclusive_id}
-                                </option>
-                            ))}
-                        </select>
-                    )}
-                </div>
-                <button type="button" className="feed-refresh-button" onClick={onRefresh}>
-                    <Refresh3Regular size={ICON_SIZE.action} />
-                    刷新
-                </button>
-            </div>
-
             {activeQuery.hasAdvanced && (
                 <div className="query-summary" role="status">
                     <div className="query-chips">
@@ -236,8 +183,6 @@ export const FeedSection = memo(function FeedSection({
                     </>
                 )}
             </section>
-
-            <BackToTop />
         </>
     );
 });

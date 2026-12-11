@@ -182,7 +182,7 @@
   max-inline-size: 45ic;
   margin: 2px 0 0;
   color: var(--text);
-  font-size: var(--type-body);
+  font-size: var(--reading-size);
   font-weight: var(--weight-regular);
   line-height: var(--leading-body);
   overflow-wrap: anywhere;

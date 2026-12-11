@@ -2,7 +2,7 @@
   max-inline-size: 44ic;
   margin-top: 5px;
   color: var(--text);
-  font-size: var(--type-body);
+  font-size: var(--reading-size);
   line-height: var(--leading-body);
   overflow-wrap: anywhere;
   white-space: pre-wrap;
@@ -90,7 +90,7 @@
     transparent 90%
   );
   color: var(--text-secondary);
-  font-size: var(--font-size-14);
+  font-size: calc(var(--reading-size) - 2px);
   line-height: 1.65;
   cursor: pointer;
 }

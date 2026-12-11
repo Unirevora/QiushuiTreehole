@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { fetchFeed } from '../api';
 import {
     createFeedBranches,
@@ -21,6 +21,7 @@ export function useFeed({
     blockingWords,
     blockingWordMode,
     setBookmarkMenuPid,
+    feedViewportRef,
 }: {
     mode: FeedMode;
     selectedBookmark?: number;
@@ -30,6 +31,7 @@ export function useFeed({
     blockingWords: string[];
     blockingWordMode: BlockingWordMode;
     setBookmarkMenuPid: (pid: null) => void;
+    feedViewportRef: RefObject<HTMLDivElement | null>;
 }) {
     const [holes, setHoles] = useState<Hole[]>([]);
     const [page, setPage] = useState(1);
@@ -177,11 +179,11 @@ export function useFeed({
             ([entry]) => {
                 if (entry.isIntersecting) loadMoreAction.current();
             },
-            { rootMargin: '480px 0px' },
+            { root: feedViewportRef.current, rootMargin: '480px 0px' },
         );
         observer.observe(sentinel);
         return () => observer.disconnect();
-    }, [hasMore, loading, loadingMore, page, visibleHoles.length]);
+    }, [feedViewportRef, hasMore, loading, loadingMore, page, visibleHoles.length]);
 
     return {
         holes,

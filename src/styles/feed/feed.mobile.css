@@ -1,7 +1,7 @@
 @media (max-width: 760px) {
   .feed-heading {
-    min-height: 66px;
-    padding-block: 14px 11px;
+    min-height: 74px;
+    padding-block: 22px 11px;
   }
 
   .composer {
@@ -27,11 +27,6 @@
 
   .hole-row {
     padding: 10px 16px 8px;
-  }
-
-  .hole-text {
-    font-size: var(--font-size-15);
-    line-height: var(--leading-body);
   }
 
   .hole-actions {

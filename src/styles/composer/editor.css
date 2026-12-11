@@ -22,7 +22,7 @@
   background: transparent;
   color: var(--text);
   font: inherit;
-  font-size: var(--type-body);
+  font-size: var(--reading-size);
   font-weight: var(--weight-regular);
   line-height: var(--leading-body);
   transition: height 150ms var(--glass-ease);

@@ -10,18 +10,18 @@ import {
 } from 'react';
 import { ICON_SIZE } from '../../components/iconSizes';
 import { normalizeThemeColor, themeColorFromHsv, themeColorHsv } from '../../lib/themeColor';
+import { PreferenceSlider } from './PreferenceSlider';
 
-const hues = ['红', '橙', '黄', '黄绿', '绿', '青绿', '青', '天蓝', '蓝', '蓝紫', '紫', '玫红'];
 const clampChannel = (value: number) => Math.max(0, Math.min(1, value));
 
 export function ThemeColorPicker({
     color,
+    selected,
     onChange,
-    onValidityChange,
 }: {
     color: string;
+    selected: boolean;
     onChange: (color: string) => void;
-    onValidityChange: (valid: boolean) => void;
 }) {
     const id = useId();
     const root = useRef<HTMLDivElement>(null);
@@ -39,8 +39,7 @@ export function ThemeColorPicker({
     const close = useCallback(() => {
         setOpen(false);
         setEntry(undefined);
-        onValidityChange(true);
-    }, [onValidityChange]);
+    }, []);
 
     useEffect(() => {
         if (!open) return;
@@ -55,7 +54,6 @@ export function ThemeColorPicker({
     const select = (nextHue: number, nextSaturation: number, nextValue: number) => {
         setHsv([nextHue, nextSaturation, nextValue]);
         setEntry(undefined);
-        onValidityChange(true);
         onChange(themeColorFromHsv(nextHue, nextSaturation, nextValue));
     };
 
@@ -86,8 +84,9 @@ export function ThemeColorPicker({
         >
             <button
                 type="button"
-                className="theme-picker-trigger"
+                className="preference-choice theme-picker-trigger"
                 aria-expanded={open}
+                aria-pressed={selected}
                 aria-controls={open ? id : undefined}
                 ref={trigger}
                 onClick={() => (open ? close() : setOpen(true))}
@@ -96,7 +95,7 @@ export function ThemeColorPicker({
                     <PaletteRegular size={ICON_SIZE.action} aria-hidden="true" />
                 </span>
                 <span>自定义颜色</span>
-                <code>{color.toUpperCase()}</code>
+                <span className="theme-picker-value">{color.toUpperCase()}</span>
             </button>
             {open && (
                 <div className="popover theme-picker-popover" id={id} role="group" aria-label="自定义取色器">
@@ -136,22 +135,14 @@ export function ThemeColorPicker({
                     >
                         <span aria-hidden="true" />
                     </button>
-                    <div className="theme-picker-hues" role="group" aria-label="色相">
-                        {hues.map((label, index) => (
-                            <button
-                                type="button"
-                                key={label}
-                                aria-label={label}
-                                aria-pressed={Math.round(hue / 30) % hues.length === index}
-                                style={
-                                    {
-                                        '--hue-swatch': themeColorFromHsv(index * 30, 0.75, 0.9),
-                                    } as CSSProperties
-                                }
-                                onClick={() => select(index * 30, saturation, value)}
-                            />
-                        ))}
-                    </div>
+                    <PreferenceSlider
+                        className="theme-picker-hue"
+                        label="色相"
+                        value={Math.min(359, Math.round(hue))}
+                        max={359}
+                        unit="°"
+                        onChange={(nextHue) => select(nextHue, saturation, value)}
+                    />
                     <div className="theme-color-field">
                         <label htmlFor={`${id}-hex`}>色值</label>
                         <input
@@ -166,7 +157,6 @@ export function ThemeColorPicker({
                                 const next = event.currentTarget.value.trim();
                                 const normalized = normalizeThemeColor(next);
                                 setEntry(next);
-                                onValidityChange(normalized !== null);
                                 if (normalized) {
                                     setHsv(themeColorHsv(normalized));
                                     onChange(normalized);

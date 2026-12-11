@@ -58,6 +58,10 @@ export function useAppController() {
     const [likingPids, setLikingPids] = useState<Set<number>>(() => new Set());
     const likingPidsRef = useRef<Set<number>>(new Set());
     const searchRef = useRef<HTMLInputElement>(null);
+    const feedViewportRef = useRef<HTMLDivElement>(null);
+    const resetFeedScroll = useCallback(() => {
+        feedViewportRef.current?.scrollTo({ top: 0 });
+    }, []);
 
     const { themeMode, cycleTheme } = useTheme();
     const { toast, setToast } = useToast();
@@ -93,6 +97,7 @@ export function useAppController() {
         blockingWords,
         blockingWordMode,
         setBookmarkMenuPid,
+        feedViewportRef,
     });
 
     const {
@@ -218,9 +223,9 @@ export function useAppController() {
             resetDiscussions();
             setCopyMenuPid(null);
             setMobileMenuOpen(false);
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            resetFeedScroll();
         },
-        [mode, resetDiscussions, setLoading, setQueryInput],
+        [mode, resetDiscussions, resetFeedScroll, setLoading, setQueryInput],
     );
 
     const selectMineIdentity = useCallback(
@@ -253,9 +258,9 @@ export function useAppController() {
                     ),
                 );
             }
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            resetFeedScroll();
         },
-        [mode, resetDiscussions],
+        [mode, resetDiscussions, resetFeedScroll],
     );
 
     const submitSearch = useCallback(
@@ -421,6 +426,7 @@ export function useAppController() {
         setToast,
         searchRef,
         feedSentinelRef,
+        feedViewportRef,
         refreshUnreadCount,
         visibleHoles,
         highlightTerms,

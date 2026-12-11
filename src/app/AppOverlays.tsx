@@ -16,6 +16,8 @@ import { BlockingWordsDialog } from '../features/settings/BlockingWordsDialog';
 import { ReportDialog } from '../features/settings/ReportDialog';
 import { ScoresDialog } from '../features/scores/ScoresDialog';
 import { ThemeColorDialog } from '../features/settings/ThemeColorDialog';
+import { TypographyDialog } from '../features/settings/TypographyDialog';
+import type { Typography } from '../lib/typography';
 import type { DiscussionCache } from '../lib/discussionCache';
 import type { BlockingWordMode, BookmarkGroup, Hole, PostingIdentity } from '../types';
 import { AuthExpiredPrompt } from './AuthExpiredPrompt';
@@ -56,6 +58,11 @@ export interface AppOverlaysProps {
     onBackgroundChange: (url: string | null) => void;
     onBackgroundEffectsChange: (effects: BackgroundEffects) => void;
     themeColorOpen: boolean;
+    typographyOpen: boolean;
+    typography: Typography;
+    onCloseTypography: () => void;
+    onSaveTypography: (typography: Typography) => void;
+    onPreviewTypography: (typography: Typography) => void;
     themeColor: string | null;
     onCloseThemeColor: () => void;
     onThemeColorChange: (color: string | null) => void;
@@ -108,6 +115,11 @@ export const AppOverlays = memo(function AppOverlays({
     onBackgroundChange,
     onBackgroundEffectsChange,
     themeColorOpen,
+    typographyOpen,
+    typography,
+    onCloseTypography,
+    onSaveTypography,
+    onPreviewTypography,
     themeColor,
     onCloseThemeColor,
     onThemeColorChange,
@@ -200,6 +212,14 @@ export const AppOverlays = memo(function AppOverlays({
                     onChange={onBackgroundChange}
                     onEffectsChange={onBackgroundEffectsChange}
                     onClose={onCloseBackground}
+                />
+            )}
+            {typographyOpen && (
+                <TypographyDialog
+                    typography={typography}
+                    onPreview={onPreviewTypography}
+                    onSave={onSaveTypography}
+                    onClose={onCloseTypography}
                 />
             )}
             {themeColorOpen && (

@@ -168,7 +168,7 @@ export function NotificationCenter({
                         >
                             全部已读
                         </button>
-                        <SegmentedControl role="tablist" aria-label="消息类别">
+                        <SegmentedControl className="segmented-equal" role="tablist" aria-label="消息类别">
                             <button
                                 type="button"
                                 role="tab"

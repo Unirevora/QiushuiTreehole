@@ -2,13 +2,13 @@
   .app-shell {
     display: block;
     width: 100%;
-    padding-bottom: 58px;
+    padding-bottom: calc(58px + env(safe-area-inset-bottom));
   }
 
   .main-column {
     --feed-width: 100%;
+    --main-viewport-height: calc(100dvh - 58px - env(safe-area-inset-bottom));
     width: 100%;
-    min-height: calc(100vh - 58px);
     border: 0;
     padding-inline: 12px;
   }

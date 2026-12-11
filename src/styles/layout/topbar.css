@@ -1,55 +1,23 @@
 .main-column {
   --feed-width: max(80%, min(100%, 560px));
+  --topbar-height: var(--desktop-rail-inset);
+  --main-viewport-height: 100dvh;
+  position: relative;
+  display: flex;
+  flex-direction: column;
   min-width: 0;
-  min-height: 100vh;
+  height: var(--main-viewport-height);
 }
 
 .topbar {
-  position: sticky;
-  top: 0;
+  position: relative;
   z-index: 20;
   display: flex;
+  flex-shrink: 0;
   align-items: center;
   gap: 12px;
-  height: var(--desktop-rail-inset);
+  height: var(--topbar-height);
   padding: 8px 0;
-}
-
-.scroll-edge {
-  position: absolute;
-  z-index: -1;
-  inset: 0 0 auto;
-  height: calc(100% + 15px);
-  background: radial-gradient(
-    ellipse at 50% 44%,
-    color-mix(in srgb, var(--page) 50%, transparent) 24%,
-    transparent 73%
-  );
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 200ms ease;
-}
-
-.scroll-edge[data-scrolled] {
-  opacity: 1;
-}
-
-@supports (mask-image: linear-gradient(black, transparent)) {
-  @media not (prefers-reduced-transparency: reduce) {
-    .scroll-edge {
-      background: color-mix(in srgb, var(--page) 44%, transparent);
-      mask-image: radial-gradient(ellipse at 50% 44%, black 54%, transparent 72%);
-    }
-
-    @supports (mask-composite: intersect) {
-      .scroll-edge {
-        mask-image:
-          var(--scroll-edge-fade),
-          linear-gradient(to right, transparent, black 36px, black calc(100% - 36px), transparent);
-        mask-composite: intersect;
-      }
-    }
-  }
 }
 
 .search-box {

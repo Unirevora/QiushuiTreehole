@@ -3,19 +3,23 @@ import { useId } from 'react';
 export function PreferenceSlider({
     label,
     value,
+    min = 0,
     max,
     unit = '',
+    className,
     onChange,
 }: {
     label: string;
     value: number;
+    min?: number;
     max: number;
     unit?: string;
+    className?: string;
     onChange: (value: number) => void;
 }) {
     const id = useId();
     return (
-        <div className="preference-slider">
+        <div className={className ? `preference-slider ${className}` : 'preference-slider'}>
             <label htmlFor={id}>{label}</label>
             <output htmlFor={id}>
                 {value}
@@ -24,7 +28,7 @@ export function PreferenceSlider({
             <input
                 id={id}
                 type="range"
-                min={0}
+                min={min}
                 max={max}
                 value={value}
                 aria-valuetext={unit ? `${value}${unit}` : undefined}

@@ -21,20 +21,17 @@ export function AboutDialog({ onClose }: { onClose: () => void }) {
                     <div>
                         <strong>秋水</strong>
                         <small>QiushuiTreehole · v{__APP_VERSION__}</small>
+                        <small>
+                            <a href="https://github.com/Unirevora" target="_blank" rel="noreferrer">
+                                Unirevora（澹台枕流）
+                            </a>
+                        </small>
                     </div>
                 </header>
 
                 <p className="preference-help">北大树洞的第三方界面，只替换浏览器里的页面外观。</p>
 
                 <dl className="about-facts">
-                    <div>
-                        <dt>作者</dt>
-                        <dd>
-                            <a href="https://github.com/Unirevora" target="_blank" rel="noreferrer">
-                                Unirevora（澹台枕流）
-                            </a>
-                        </dd>
-                    </div>
                     <div>
                         <dt>登录</dt>
                         <dd>复用浏览器已有的树洞登录状态，不记录、不导出 Token。</dd>

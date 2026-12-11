@@ -1,8 +1,9 @@
 import { type CSSProperties } from 'react';
-import { Composer } from '../features/composer/Composer';
 import { usePostActions } from '../features/feed/PostCard';
 import { useMediaQuery } from '../lib/useMediaQuery';
 import { AppOverlays } from './AppOverlays';
+import { BackToTop } from './BackToTop';
+import { FeedMasthead, feedCompactThreshold } from './FeedMasthead';
 import { FeedSection } from './FeedSection';
 import { LeftRail } from './LeftRail';
 import { MobileNav } from './MobileNav';
@@ -48,6 +49,7 @@ export function AppView({ controller }: { controller: AppController }) {
         setToast,
         searchRef,
         feedSentinelRef,
+        feedViewportRef,
         refreshUnreadCount,
         visibleHoles,
         highlightTerms,
@@ -117,7 +119,10 @@ export function AppView({ controller }: { controller: AppController }) {
                 onSwitchMode={switchMode}
             />
 
-            <main className="main-column">
+            <main
+                className="main-column"
+                style={{ '--feed-compact-threshold': `${feedCompactThreshold}px` } as CSSProperties}
+            >
                 <TopBar
                     mobileMenuOpen={mobileMenuOpen}
                     onToggleMobileMenu={view.toggleMobileMenu}
@@ -144,49 +149,66 @@ export function AppView({ controller }: { controller: AppController }) {
                     onCycleTheme={cycleTheme}
                 />
 
-                <Composer
-                    tags={tags}
-                    identities={postingIdentities}
-                    onPublished={view.publishHole}
-                    onNotice={setToast}
+                <FeedMasthead
+                    mode={mode}
+                    identity={mineIdentity}
+                    leafBalance={accountState.account?.leafBalance ?? (accountState.loading ? '…' : '—')}
+                    leafStatus={accountState.error || undefined}
+                    composer={{
+                        tags,
+                        identities: postingIdentities,
+                        onPublished: view.publishHole,
+                        onNotice: setToast,
+                    }}
+                    onRefresh={view.refreshFeed}
+                    onSelectIdentity={selectMineIdentity}
+                    scrollRef={feedViewportRef}
                 />
 
-                <FeedSection
-                    mode={mode}
-                    mineIdentity={mineIdentity}
-                    postingIdentities={postingIdentities}
-                    identitiesLoading={identitiesLoading}
-                    identitiesError={identitiesError}
-                    accountState={accountState}
-                    activeQuery={activeQuery}
-                    holes={holes}
-                    visibleHoles={visibleHoles}
-                    hasMore={hasMore}
-                    loading={loading}
-                    feedError={feedError}
-                    isSearching={isSearching}
-                    actions={postActions}
-                    bookmarkMenuPid={bookmarkMenuPid}
-                    copyMenuPid={copyMenuPid}
-                    bookmarkGroups={bookmarkGroups}
-                    bookmarkBusy={bookmarkBusy}
-                    likingPids={likingPids}
-                    commentViewMode={commentViewMode}
-                    expandedCommentPids={expandedCommentPids}
-                    discussionCache={discussionCache}
-                    highlightTerms={highlightTerms}
-                    blockingWords={blockingWords}
-                    blockingWordMode={blockingWordMode}
-                    feedSentinelRef={feedSentinelRef}
-                    onRefresh={view.refreshFeed}
-                    onSelectMineIdentity={selectMineIdentity}
-                    onRetry={loadFirstPage}
-                    onOpenComments={openComments}
-                    onCloseInlineComments={closeInlineComments}
-                    onUpdateHole={updateHole}
-                    onNotice={setToast}
-                    onReport={view.setReportTarget}
-                />
+                <div
+                    ref={feedViewportRef}
+                    className="feed-viewport"
+                    tabIndex={0}
+                    role="region"
+                    aria-label="树洞列表"
+                >
+                    <div className="feed-content">
+                        <FeedSection
+                            mode={mode}
+                            mineIdentity={mineIdentity}
+                            postingIdentities={postingIdentities}
+                            identitiesLoading={identitiesLoading}
+                            identitiesError={identitiesError}
+                            activeQuery={activeQuery}
+                            holes={holes}
+                            visibleHoles={visibleHoles}
+                            hasMore={hasMore}
+                            loading={loading}
+                            feedError={feedError}
+                            isSearching={isSearching}
+                            actions={postActions}
+                            bookmarkMenuPid={bookmarkMenuPid}
+                            copyMenuPid={copyMenuPid}
+                            bookmarkGroups={bookmarkGroups}
+                            bookmarkBusy={bookmarkBusy}
+                            likingPids={likingPids}
+                            commentViewMode={commentViewMode}
+                            expandedCommentPids={expandedCommentPids}
+                            discussionCache={discussionCache}
+                            highlightTerms={highlightTerms}
+                            blockingWords={blockingWords}
+                            blockingWordMode={blockingWordMode}
+                            feedSentinelRef={feedSentinelRef}
+                            onRetry={loadFirstPage}
+                            onOpenComments={openComments}
+                            onCloseInlineComments={closeInlineComments}
+                            onUpdateHole={updateHole}
+                            onNotice={setToast}
+                            onReport={view.setReportTarget}
+                        />
+                    </div>
+                </div>
+                <BackToTop scrollRef={feedViewportRef} />
             </main>
 
             {!compactSideTools && (
@@ -234,6 +256,11 @@ export function AppView({ controller }: { controller: AppController }) {
                 onBackgroundChange={view.applyBackground}
                 onBackgroundEffectsChange={view.setBackgroundEffects}
                 themeColorOpen={view.themeColorOpen}
+                typographyOpen={view.typographyOpen}
+                typography={view.typography}
+                onCloseTypography={view.closeTypography}
+                onSaveTypography={view.saveTypography}
+                onPreviewTypography={view.setTypographyPreview}
                 themeColor={view.themeColor}
                 onCloseThemeColor={view.closeThemeColor}
                 onThemeColorChange={view.changeThemeColor}

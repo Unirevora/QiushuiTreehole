@@ -4,6 +4,7 @@ import {
     PaletteRegular,
     PicRegular,
     Settings3Regular,
+    TextRegular,
     ShieldRegular,
 } from '@mingcute/react/core-regular';
 import { memo } from 'react';
@@ -24,6 +25,7 @@ export interface SideToolsProps {
     blockingWordsCount: number;
     hasBackground: boolean;
     themeColor: string | null;
+    readingSize: number;
     onSwitchBookmarks: (id?: number) => void;
     onCreateBookmark: (name: string) => Promise<boolean>;
     onRequestDeleteBookmark: (group: BookmarkGroup, fallbackFocus: HTMLButtonElement | null) => void;
@@ -31,6 +33,7 @@ export interface SideToolsProps {
     onOpenBlockingWords: () => void;
     onOpenBackground: () => void;
     onOpenThemeColor: () => void;
+    onOpenTypography: () => void;
     onOpenAbout: () => void;
 }
 
@@ -45,6 +48,7 @@ export const SideTools = memo(function SideTools({
     blockingWordsCount,
     hasBackground,
     themeColor,
+    readingSize,
     onSwitchBookmarks,
     onCreateBookmark,
     onRequestDeleteBookmark,
@@ -52,6 +56,7 @@ export const SideTools = memo(function SideTools({
     onOpenBlockingWords,
     onOpenBackground,
     onOpenThemeColor,
+    onOpenTypography,
     onOpenAbout,
 }: SideToolsProps) {
     return (
@@ -124,6 +129,18 @@ export const SideTools = memo(function SideTools({
                                 (preset) => preset.color === (themeColor ?? themeColorPresets[0].color),
                             )?.name ?? '自定义'}
                         </small>
+                    </button>
+                    <button
+                        type="button"
+                        className="side-settings-button"
+                        aria-haspopup="dialog"
+                        onClick={onOpenTypography}
+                    >
+                        <span>
+                            <TextRegular size={ICON_SIZE.action} />
+                            字体与字号
+                        </span>
+                        <small>{readingSize} px</small>
                     </button>
                     <button
                         type="button"
