@@ -1,12 +1,12 @@
+import type { BlockingFilter } from '../../lib/blockingWords';
 import { AwardRegular } from '@mingcute/react/core-regular';
 import { BlockedContentBanner } from './BlockedContentBanner';
 import { useEffect, useState } from 'react';
 import { holeCache } from '../../api';
 import { ExpandableRichText } from '../../components/RichText';
 import { PostImage } from '../../components/MediaImages';
-import { findBlockingWord } from '../../lib/blockingWords';
 import { formatTime, fullTime } from '../../lib/presentation';
-import type { BlockingWordMode, Hole } from '../../types';
+import type { Hole } from '../../types';
 import { ICON_SIZE } from '../../components/iconSizes';
 
 export function QuotedHole({
@@ -15,8 +15,7 @@ export function QuotedHole({
     onOpen,
     onPid,
     highlightTerms,
-    blockingWords,
-    blockingWordMode,
+    blocking,
     onCopyPid,
 }: {
     pid: number;
@@ -24,15 +23,14 @@ export function QuotedHole({
     onOpen: (pid: number) => void;
     onPid: (pid: number) => void;
     highlightTerms?: readonly string[];
-    blockingWords: string[];
-    blockingWordMode: BlockingWordMode;
+    blocking: BlockingFilter;
     onCopyPid: (pid: number) => void;
 }) {
     const [hole, setHole] = useState<Hole | undefined>(() =>
         initialHole?.pid === pid ? initialHole : holeCache.read(pid),
     );
     const [showBlockedContent, setShowBlockedContent] = useState(false);
-    const blockedWord = hole && findBlockingWord(hole.text, blockingWords);
+    const blockedWord = hole && blocking.match(hole);
 
     useEffect(() => {
         if (initialHole?.pid === pid) {
@@ -56,7 +54,7 @@ export function QuotedHole({
 
     useEffect(() => setShowBlockedContent(false), [blockedWord, pid]);
 
-    if (!hole || (blockedWord && blockingWordMode === 'hide')) return null;
+    if (!hole || (blockedWord && blocking.mode === 'hide')) return null;
     const isBounty = Number(hole.kind) === 1;
     const rewardCost = Number(hole.reward_cost);
     const bountyLabel =

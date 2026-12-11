@@ -1,6 +1,7 @@
+import type { BlockingFilter } from '../../lib/blockingWords';
 import { memo, useCallback } from 'react';
 import type { DiscussionCache } from '../../lib/discussionCache';
-import type { BlockingWordMode, BookmarkGroup, CommentViewMode, Hole, PostingIdentity } from '../../types';
+import type { BookmarkGroup, CommentViewMode, Hole, PostingIdentity } from '../../types';
 import { CommentsPanel } from '../comments/CommentsPanel';
 import { PostCard, type PostCardProps } from './PostCard';
 import type { PostActions } from './postActions';
@@ -80,8 +81,7 @@ export interface FeedItemsProps {
     postingIdentities: PostingIdentity[];
     discussionCache: DiscussionCache;
     highlightTerms: string[];
-    blockingWords: string[];
-    blockingWordMode: BlockingWordMode;
+    blocking: BlockingFilter;
     onOpenComments: FeedRowProps['onOpenComments'];
     onCloseInlineComments: FeedRowProps['onCloseInlineComments'];
     onUpdateHole: FeedRowProps['onUpdateHole'];
@@ -102,8 +102,7 @@ export const FeedItems = memo(function FeedItems({
     postingIdentities,
     discussionCache,
     highlightTerms,
-    blockingWords,
-    blockingWordMode,
+    blocking,
     onOpenComments,
     onCloseInlineComments,
     onUpdateHole,
@@ -125,8 +124,7 @@ export const FeedItems = memo(function FeedItems({
             identities={postingIdentities}
             cache={discussionCache}
             highlightTerms={highlightTerms}
-            blockingWords={blockingWords}
-            blockingWordMode={blockingWordMode}
+            blocking={blocking}
             onOpenComments={onOpenComments}
             onCloseInlineComments={onCloseInlineComments}
             onUpdateHole={onUpdateHole}

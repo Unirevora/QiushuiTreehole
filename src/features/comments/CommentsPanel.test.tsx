@@ -2,6 +2,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import type { Hole } from '../../types';
+import * as colors from '../../commentColors';
 import { mockComments } from '../../mock';
 import { CommentsPanel } from './CommentsPanel';
 
@@ -136,4 +137,27 @@ describe('CommentsPanel', () => {
             delete mockComments[pid];
         }
     });
+});
+
+it('re-renders only the affected row when a reply is selected', async () => {
+    const pid = 42000009;
+    const color = vi.spyOn(colors, 'commentColorIndex');
+    mockComments[pid] = Array.from({ length: 15 }, (_, index) => ({
+        pid,
+        cid: index + 1,
+        text: 'fixture',
+        name: 'Author' + index,
+        timestamp: 1,
+    }));
+    try {
+        renderPanel({ ...hole, pid, reply: 15 });
+        const reply = await screen.findByRole('button', { name: '回复 Author7' });
+        color.mockClear();
+        fireEvent.click(reply);
+        expect(reply.getAttribute('aria-pressed')).toBe('true');
+        expect(color.mock.calls.map(([name]) => name)).toEqual(['Author7']);
+    } finally {
+        color.mockRestore();
+        delete mockComments[pid];
+    }
 });

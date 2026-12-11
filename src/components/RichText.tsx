@@ -1,26 +1,12 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { Fragment, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { observeTextHeight } from '../lib/observeTextHeight';
 import { displayText } from '../normalize';
 
 const NO_HIGHLIGHTS: readonly string[] = [];
 const MAX_HIGHLIGHTERS = 32;
 const highlighters = new Map<string, ReturnType<typeof createHighlighter>>();
 const identityHighlighter = (text: string) => text;
-const heightListeners = new WeakMap<Element, (height: number) => void>();
-let textObserver: ResizeObserver | undefined;
-
-function observeTextHeight(element: HTMLElement, listener: (height: number) => void) {
-    textObserver ??= new ResizeObserver((entries) => {
-        for (const entry of entries) heightListeners.get(entry.target)?.(entry.contentRect.height);
-    });
-    const observer = textObserver;
-    heightListeners.set(element, listener);
-    observer.observe(element);
-    return () => {
-        heightListeners.delete(element);
-        observer.unobserve(element);
-    };
-}
 
 function escapeRegExp(value: string) {
     return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -76,7 +62,7 @@ export function RichText({
     onPid?: (pid: number) => void;
     highlightTerms?: readonly string[];
 }) {
-    const highlight = highlighterFor(highlightTerms);
+    const highlight = useMemo(() => highlighterFor(highlightTerms), [highlightTerms]);
     const raw = displayText(text);
     const pieces = useMemo(
         () =>
@@ -161,9 +147,7 @@ export function ExpandableRichText({
         setExpanded(false);
         const content = contentRef.current;
         if (!content) return;
-        return observeTextHeight(content, (height) => {
-            // The line height changes with the viewport, so it has to be read on every measurement.
-            const lineHeight = Number.parseFloat(getComputedStyle(content).lineHeight);
+        return observeTextHeight(content, (height, lineHeight) => {
             content.parentElement?.style.setProperty('--full-text-height', `${height}px`);
             setOverflowing(Number.isFinite(lineHeight) && height > lineHeight * collapsedLines + 1);
         });

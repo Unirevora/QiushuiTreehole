@@ -1,3 +1,4 @@
+import type { BlockingFilter } from '../lib/blockingWords';
 import { CheckRegular } from '@mingcute/react/core-regular';
 import { memo, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
@@ -33,8 +34,7 @@ export interface AppOverlaysProps {
     bookmarkGroups: BookmarkGroup[];
     bookmarkBusy: boolean;
     likingPids: Set<number>;
-    blockingWords: string[];
-    blockingWordMode: BlockingWordMode;
+    blocking: BlockingFilter;
     postingIdentities: PostingIdentity[];
     discussionCache: DiscussionCache;
     onCloseDiscussion: () => void;
@@ -90,8 +90,7 @@ export const AppOverlays = memo(function AppOverlays({
     bookmarkGroups,
     bookmarkBusy,
     likingPids,
-    blockingWords,
-    blockingWordMode,
+    blocking,
     postingIdentities,
     discussionCache,
     onCloseDiscussion,
@@ -172,8 +171,7 @@ export const AppOverlays = memo(function AppOverlays({
                                             })
                                     }
                                     onReport={onReport}
-                                    blockingWords={blockingWords}
-                                    blockingWordMode={blockingWordMode}
+                                    blocking={blocking}
                                     collapsedLines={6}
                                 />
                             </div>
@@ -198,8 +196,8 @@ export const AppOverlays = memo(function AppOverlays({
             />
             {blockingWordsOpen && (
                 <BlockingWordsDialog
-                    words={blockingWords}
-                    mode={blockingWordMode}
+                    words={blocking.words}
+                    mode={blocking.mode}
                     busy={blockingWordsBusy}
                     onClose={onCloseBlockingWords}
                     onSave={onSaveBlockingWords}

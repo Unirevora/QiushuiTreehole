@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { AwardRegular, Loading3Regular } from '@mingcute/react/core-regular';
 import type { CSSProperties } from 'react';
 import type { ReportTarget } from '../../api';
@@ -6,7 +7,7 @@ import { BountyBanner } from '../../components/BountyBanner';
 import { IdentityBadges, NamedIdentity } from '../../components/IdentityBadges';
 import { MediaImages } from '../../components/MediaImages';
 import { ExpandableRichText, RichText } from '../../components/RichText';
-import { THREAD_OWNER, commentAuthorKey, commentSender, formatTime, fullTime } from '../../lib/presentation';
+import { THREAD_OWNER, commentAuthorKey, commentSender, fullTime } from '../../lib/presentation';
 import { displayText } from '../../normalize';
 import type { TreeholeComment } from '../../types';
 import { ICON_SIZE } from '../../components/iconSizes';
@@ -16,8 +17,9 @@ function commentColor(name = '洞友') {
     return commentColorToken(commentColorIndex(normalizedName));
 }
 
-export function CommentRow({
+export const CommentRow = memo(function CommentRow({
     comment,
+    timeLabel,
     rewardCost,
     canSetBest,
     settingBest,
@@ -35,6 +37,7 @@ export function CommentRow({
     onSetBest,
 }: {
     comment: TreeholeComment;
+    timeLabel: string;
     rewardCost?: number;
     canSetBest: boolean;
     settingBest: boolean;
@@ -95,7 +98,7 @@ export function CommentRow({
                             (!nickname || anonymous !== THREAD_OWNER) && (
                                 <span className="comment-owner-label">洞主</span>
                             )}
-                        <time title={fullTime(comment.timestamp)}>{formatTime(comment.timestamp)}</time>
+                        <time title={fullTime(comment.timestamp)}>{timeLabel}</time>
                         <IdentityBadges item={comment} />
                         {justPublished && <span className="comment-new-label">刚发布</span>}
                     </div>
@@ -187,4 +190,4 @@ export function CommentRow({
             </div>
         </article>
     );
-}
+});

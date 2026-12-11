@@ -1,3 +1,4 @@
+import type { BlockingFilter } from '../lib/blockingWords';
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { fetchFeed } from '../api';
 import {
@@ -8,8 +9,7 @@ import {
     type FeedRequestPacingState,
 } from '../feedPagination';
 import { matchesAdvancedQuery, type ParsedQuery } from '../search';
-import type { BlockingWordMode, FeedMode, Hole } from '../types';
-import { containsBlockingWord } from '../lib/blockingWords';
+import type { FeedMode, Hole } from '../types';
 
 const PAGE_SIZE = 8;
 export function useFeed({
@@ -18,8 +18,7 @@ export function useFeed({
     selectedLabel,
     feedIdentityId,
     activeQuery,
-    blockingWords,
-    blockingWordMode,
+    blocking,
     setBookmarkMenuPid,
     feedViewportRef,
 }: {
@@ -28,8 +27,7 @@ export function useFeed({
     selectedLabel?: number;
     feedIdentityId?: number;
     activeQuery: ParsedQuery;
-    blockingWords: string[];
-    blockingWordMode: BlockingWordMode;
+    blocking: BlockingFilter;
     setBookmarkMenuPid: (pid: null) => void;
     feedViewportRef: RefObject<HTMLDivElement | null>;
 }) {
@@ -128,9 +126,9 @@ export function useFeed({
         const matchingHoles = activeQuery.hasAdvanced
             ? holes.filter((hole) => matchesAdvancedQuery(hole.text, activeQuery))
             : holes;
-        if (blockingWordMode !== 'hide' || !blockingWords.length) return matchingHoles;
-        return matchingHoles.filter((hole) => !containsBlockingWord(hole, blockingWords));
-    }, [activeQuery, blockingWordMode, blockingWords, holes]);
+        if (blocking.mode !== 'hide' || !blocking.words.length) return matchingHoles;
+        return matchingHoles.filter((hole) => !blocking.match(hole));
+    }, [activeQuery, blocking, holes]);
 
     const highlightTerms = useMemo(() => {
         const baseTerms = activeQuery.orQueries.flatMap((query) =>

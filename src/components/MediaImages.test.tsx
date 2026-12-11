@@ -41,8 +41,14 @@ describe('MediaImages', () => {
         expect(fetchCommentImage).not.toHaveBeenCalled();
 
         await act(async () => {
+            expect(observers).toHaveLength(1);
             for (const observer of observers) {
-                observer.callback([{ isIntersecting: true } as IntersectionObserverEntry]);
+                observer.callback([
+                    {
+                        target: container.firstElementChild!,
+                        isIntersecting: true,
+                    } as IntersectionObserverEntry,
+                ]);
             }
             await Promise.resolve();
         });

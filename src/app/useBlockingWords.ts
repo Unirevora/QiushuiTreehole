@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { fetchBlockingWords, updateBlockingWords } from '../api';
 import { readPreference, writePreference } from '../lib/preferences';
+import { createBlockingFilter } from '../lib/blockingWords';
 import type { BlockingWordMode } from '../types';
 
 export function useBlockingWords(setToast: (message: string) => void) {
@@ -10,6 +11,10 @@ export function useBlockingWords(setToast: (message: string) => void) {
     );
     const [blockingWordsOpen, setBlockingWordsOpen] = useState(false);
     const [blockingWordsBusy, setBlockingWordsBusy] = useState(false);
+    const blocking = useMemo(
+        () => createBlockingFilter(blockingWords, blockingWordMode),
+        [blockingWords, blockingWordMode],
+    );
     const saved = useRef(false);
 
     useEffect(() => {
@@ -48,8 +53,7 @@ export function useBlockingWords(setToast: (message: string) => void) {
     };
 
     return {
-        blockingWords,
-        blockingWordMode,
+        blocking,
         blockingWordsOpen,
         setBlockingWordsOpen,
         blockingWordsBusy,

@@ -1,19 +1,17 @@
+import type { BlockingFilter } from '../lib/blockingWords';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { holeCache } from '../api';
 import { createDiscussionCache } from '../lib/discussionCache';
 import { readPreference, writePreference } from '../lib/preferences';
-import type { BlockingWordMode, CommentViewMode, Hole } from '../types';
-import { containsBlockingWord } from '../lib/blockingWords';
+import type { CommentViewMode, Hole } from '../types';
 
 export function useDiscussionNavigation({
     holes,
-    blockingWords,
-    blockingWordMode,
+    blocking,
     setToast,
 }: {
     holes: Hole[];
-    blockingWords: string[];
-    blockingWordMode: BlockingWordMode;
+    blocking: BlockingFilter;
     setToast: (message: string) => void;
 }) {
     const [commentViewMode, setCommentViewMode] = useState<CommentViewMode>(() =>
@@ -34,14 +32,10 @@ export function useDiscussionNavigation({
     }, [commentViewMode]);
 
     useEffect(() => {
-        if (blockingWordMode !== 'hide' || !blockingWords.length) return;
-        setSelectedHole((current) =>
-            current && containsBlockingWord(current, blockingWords) ? null : current,
-        );
-        setDetailStack((current) =>
-            current.some((hole) => containsBlockingWord(hole, blockingWords)) ? [] : current,
-        );
-    }, [blockingWordMode, blockingWords]);
+        if (blocking.mode !== 'hide' || !blocking.words.length) return;
+        setSelectedHole((current) => (current && blocking.match(current) ? null : current));
+        setDetailStack((current) => (current.some((hole) => blocking.match(hole)) ? [] : current));
+    }, [blocking]);
 
     const closeHoleDetails = useCallback(() => {
         detailRequestController.current?.abort();

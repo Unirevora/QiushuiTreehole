@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Hole } from '../types';
-import { containsBlockingWord, findBlockingWord } from './blockingWords';
+import { containsBlockingWord, createBlockingFilter, findBlockingWord } from './blockingWords';
 
 function makeHole(text: string): Hole {
     return {
@@ -22,4 +22,14 @@ describe('blockingWords', () => {
         expect(containsBlockingWord(hole, ['不存在', 'ai'])).toBe(true);
         expect(findBlockingWord(hole, ['其他'])).toBeUndefined();
     });
+});
+
+it('reuses compiled rules, preserves first-match spelling, and follows edits to the text', () => {
+    const filter = createBlockingFilter([' ', ' ＡＩ ', 'ai'], 'hide');
+    const post = makeHole('ai');
+    expect(filter.match(post)).toBe(' ＡＩ ');
+    expect(filter.match(post)).toBe(' ＡＩ ');
+    post.text = 'not present';
+    expect(filter.match(post)).toBeUndefined();
+    expect(createBlockingFilter(['not'], 'collapse').match(post)).toBe('not');
 });

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { fetchComments, setBestAnswer } from '../../api';
 import type { DiscussionCache } from '../../lib/discussionCache';
 import type { Hole, TreeholeComment } from '../../types';
@@ -86,45 +86,48 @@ export function useComments({
         }
     };
 
-    const loadMore = async (
-        find?: (items: TreeholeComment[], morePages: boolean) => TreeholeComment | null | undefined,
-    ) => {
-        if (loading || loadingMore || page >= lastPage) return;
-        requestController.current?.abort();
-        const controller = new AbortController();
-        requestController.current = controller;
-        setLoadingMore(true);
-        try {
-            let nextPage = page + 1;
-            let finalPage = lastPage;
-            do {
-                const { items, lastPage: availablePages } = await fetchComments(
-                    hole,
-                    nextPage,
-                    sort,
-                    controller.signal,
-                );
-                if (controller.signal.aborted) return;
-                setComments((current) => {
-                    const known = new Set(current.map((comment) => comment.cid));
-                    return [...current, ...items.filter((comment) => !known.has(comment.cid))];
-                });
-                setPage(nextPage);
-                setLastPage(availablePages);
-                const found = find?.(items, nextPage < availablePages);
-                if (found !== undefined) return found;
-                nextPage += 1;
-                finalPage = availablePages;
-            } while (find && nextPage <= finalPage);
-            return null;
-        } catch (nextError) {
-            if (!controller.signal.aborted && (nextError as Error).name !== 'AbortError') {
-                onNotice(nextError instanceof Error ? nextError.message : '评论加载失败');
+    const loadMore = useCallback(
+        async (
+            find?: (items: TreeholeComment[], morePages: boolean) => TreeholeComment | null | undefined,
+        ) => {
+            if (loading || loadingMore || page >= lastPage) return;
+            requestController.current?.abort();
+            const controller = new AbortController();
+            requestController.current = controller;
+            setLoadingMore(true);
+            try {
+                let nextPage = page + 1;
+                let finalPage = lastPage;
+                do {
+                    const { items, lastPage: availablePages } = await fetchComments(
+                        hole,
+                        nextPage,
+                        sort,
+                        controller.signal,
+                    );
+                    if (controller.signal.aborted) return;
+                    setComments((current) => {
+                        const known = new Set(current.map((comment) => comment.cid));
+                        return [...current, ...items.filter((comment) => !known.has(comment.cid))];
+                    });
+                    setPage(nextPage);
+                    setLastPage(availablePages);
+                    const found = find?.(items, nextPage < availablePages);
+                    if (found !== undefined) return found;
+                    nextPage += 1;
+                    finalPage = availablePages;
+                } while (find && nextPage <= finalPage);
+                return null;
+            } catch (nextError) {
+                if (!controller.signal.aborted && (nextError as Error).name !== 'AbortError') {
+                    onNotice(nextError instanceof Error ? nextError.message : '评论加载失败');
+                }
+            } finally {
+                if (!controller.signal.aborted) setLoadingMore(false);
             }
-        } finally {
-            if (!controller.signal.aborted) setLoadingMore(false);
-        }
-    };
+        },
+        [loading, loadingMore, page, lastPage, hole, sort, onNotice],
+    );
 
     const addPublishedComment = (comment: TreeholeComment) => {
         cache?.invalidate(hole.pid);

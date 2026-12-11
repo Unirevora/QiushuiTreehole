@@ -1,4 +1,5 @@
 import { useEffect, useState, type RefObject } from 'react';
+import { observeNearViewport } from './observeNearViewport';
 
 /** Stays false until the anchor approaches the viewport, so offscreen media is not downloaded. */
 export function useNearViewport(ref: RefObject<Element | null>, rootMargin = '600px 0px') {
@@ -11,16 +12,7 @@ export function useNearViewport(ref: RefObject<Element | null>, rootMargin = '60
             setNear(true);
             return;
         }
-        const observer = new IntersectionObserver(
-            (entries) => {
-                if (!entries.some((entry) => entry.isIntersecting)) return;
-                setNear(true);
-                observer.disconnect();
-            },
-            { rootMargin },
-        );
-        observer.observe(element);
-        return () => observer.disconnect();
+        return observeNearViewport(element, rootMargin, () => setNear(true));
     }, [near, ref, rootMargin]);
 
     return near;

@@ -1,6 +1,6 @@
 import { ArrowLeftRegular, CloseRegular, Loading3Regular } from '@mingcute/react/core-regular';
 import type { CSSProperties, ReactNode } from 'react';
-import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { ReportTarget } from '../../api';
 import { HoleId } from '../../components/HoleId';
 import { IconButton } from '../../components/IconButton';
@@ -9,7 +9,7 @@ import { SegmentedControl } from '../../components/SegmentedControl';
 import { ToggleSwitch } from '../../components/ToggleSwitch';
 import { WindowCloseButton } from '../../components/WindowCloseButton';
 import type { DiscussionCache } from '../../lib/discussionCache';
-import { THREAD_OWNER, commentAuthorKey, commentSender } from '../../lib/presentation';
+import { THREAD_OWNER, commentAuthorKey, commentSender, formatTime } from '../../lib/presentation';
 import { useSheetHeight } from '../../lib/useSheetHeight';
 import type { CommentViewMode, Hole, PostingIdentity, TreeholeComment } from '../../types';
 import { EmptyState, LoadingRows } from '../feed/FeedStates';
@@ -19,9 +19,7 @@ import { CommentRow } from './CommentRow';
 import { useComments } from './useComments';
 import { ICON_SIZE } from '../../components/iconSizes';
 
-function commentQuoteNames(comment: TreeholeComment) {
-    return [commentSender(comment), comment.name_tag, commentAuthorKey(comment)];
-}
+import { createQuoteSourceFinder } from './quoteSource';
 
 export function CommentsPanel({
     hole,
@@ -119,54 +117,44 @@ export function CommentsPanel({
     const inlineMeasureKey = `${hole.pid}:${loading ? 1 : 0}:${error}:${sort}:${authorFilter ?? ''}:${visibleComments.length}:${replyTarget?.cid ?? ''}`;
     useSheetHeight(inlineRef, displayMode === 'inline', undefined, inlineMeasureKey);
 
-    const handleAuthorClick = (comment: TreeholeComment, label: string, color: string) => {
-        const author = commentAuthorKey(comment);
-        if (author !== THREAD_OWNER && author !== authorFilter) setAuthorChip({ label, color });
-        setAuthorFilter((current) => (current === author ? null : author));
-        setReplyTarget(null);
-    };
+    const handleAuthorClick = useCallback(
+        (comment: TreeholeComment, label: string, color: string) => {
+            const author = commentAuthorKey(comment);
+            if (author !== THREAD_OWNER && author !== authorFilter) setAuthorChip({ label, color });
+            setAuthorFilter((current) => (current === author ? null : author));
+            setReplyTarget(null);
+        },
+        [authorFilter],
+    );
 
-    const handleReply = (comment: TreeholeComment) => {
+    const handleReply = useCallback((comment: TreeholeComment) => {
         setReplyTarget((current) => (current?.cid === comment.cid ? null : comment));
-    };
+    }, []);
 
-    const locateQuote = async ({ cid, quote }: TreeholeComment) => {
-        if (!quote || locatingCid !== null || loadingMore) return;
-        const text = quote.text.trim();
-        let match: TreeholeComment | undefined;
-        const findSource = (items: TreeholeComment[], morePages = false) => {
-            if (quote.cid) return items.find((item) => item.cid === quote.cid && item.cid !== cid);
-            if (!text) return null;
-            for (const item of items) {
-                if (
-                    item.cid === cid ||
-                    item.text.trim() !== text ||
-                    !commentQuoteNames(item).includes(quote.name_tag)
-                )
-                    continue;
-                if (match && match.cid !== item.cid) return null;
-                match = item;
+    const locateQuote = useCallback(
+        async ({ cid, quote }: TreeholeComment) => {
+            if (!quote || locatingCid !== null || loadingMore) return;
+            const findSource = createQuoteSourceFinder(cid, quote);
+            let source = findSource(comments);
+            if (source === undefined && hasMore) {
+                setLocatingCid(cid);
+                try {
+                    source = await loadMore(findSource);
+                    if (source === undefined) return;
+                } finally {
+                    setLocatingCid(null);
+                }
             }
-            return morePages ? undefined : match;
-        };
-        let source = findSource(comments);
-        if (source === undefined && hasMore) {
-            setLocatingCid(cid);
-            try {
-                source = await loadMore(findSource);
-                if (source === undefined) return;
-            } finally {
-                setLocatingCid(null);
+            if (!source) {
+                onNotice('未找到这条引用的原评论');
+                return;
             }
-        }
-        if (!source) {
-            onNotice('未找到这条引用的原评论');
-            return;
-        }
-        const sourceAuthor = commentAuthorKey(source);
-        setAuthorFilter((current) => (current === sourceAuthor ? current : null));
-        setLocated({ cid: source.cid });
-    };
+            const sourceAuthor = commentAuthorKey(source);
+            setAuthorFilter((current) => (current === sourceAuthor ? current : null));
+            setLocated({ cid: source.cid });
+        },
+        [comments, hasMore, loadingMore, loadMore, locatingCid, onNotice],
+    );
 
     const handlePublished = (comment: TreeholeComment, replyCid?: number) => {
         addPublishedComment(comment);
@@ -270,6 +258,7 @@ export function CommentsPanel({
                             <CommentRow
                                 key={comment.cid}
                                 comment={comment}
+                                timeLabel={formatTime(comment.timestamp)}
                                 rewardCost={rewardCost}
                                 canSetBest={canSelectBest && Number(comment.is_lz) === 0}
                                 settingBest={settingBestCid === comment.cid}
@@ -281,7 +270,7 @@ export function CommentsPanel({
                                 composerId={composerId}
                                 onAuthorClick={handleAuthorClick}
                                 onReply={handleReply}
-                                onLocateQuote={(target) => void locateQuote(target)}
+                                onLocateQuote={locateQuote}
                                 onReport={onReport}
                                 onPid={onPid}
                                 onSetBest={setBestAnswerTarget}

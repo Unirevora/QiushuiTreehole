@@ -22,8 +22,7 @@ export function AppView({ controller }: { controller: AppController }) {
         activeQuery,
         tags,
         bookmarkGroups,
-        blockingWords,
-        blockingWordMode,
+        blocking,
         postingIdentities,
         identitiesLoading,
         identitiesError,
@@ -192,8 +191,7 @@ export function AppView({ controller }: { controller: AppController }) {
                         expandedCommentPids={expandedCommentPids}
                         discussionCache={discussionCache}
                         highlightTerms={highlightTerms}
-                        blockingWords={blockingWords}
-                        blockingWordMode={blockingWordMode}
+                        blocking={blocking}
                         feedSentinelRef={feedSentinelRef}
                         onRetry={loadFirstPage}
                         onOpenComments={openComments}
@@ -226,8 +224,7 @@ export function AppView({ controller }: { controller: AppController }) {
                 bookmarkGroups={bookmarkGroups}
                 bookmarkBusy={bookmarkBusy}
                 likingPids={likingPids}
-                blockingWords={blockingWords}
-                blockingWordMode={blockingWordMode}
+                blocking={blocking}
                 postingIdentities={postingIdentities}
                 discussionCache={discussionCache}
                 onCloseDiscussion={view.closeDiscussion}

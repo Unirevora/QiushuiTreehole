@@ -1,3 +1,4 @@
+import type { BlockingFilter } from '../../lib/blockingWords';
 import {
     BookmarkRegular,
     Copy2Regular,
@@ -16,11 +17,10 @@ import { IdentityBadges, NamedIdentity } from '../../components/IdentityBadges';
 import { commentColorIndex, commentColorToken } from '../../commentColors';
 import { ExpandableRichText } from '../../components/RichText';
 import { MediaImages, PostImage } from '../../components/MediaImages';
-import { findBlockingWord } from '../../lib/blockingWords';
 import { hasCommented, subscribeToCommentParticipation } from '../../lib/commentParticipation';
 import { displayText } from '../../normalize';
 import { formatTime, fullTime } from '../../lib/presentation';
-import type { BlockingWordMode, BookmarkGroup, Hole } from '../../types';
+import type { BookmarkGroup, Hole } from '../../types';
 import { BookmarkMenu } from '../bookmarks/BookmarkMenu';
 import { bookmarkCount } from '../../lib/bookmarks';
 import { QuotedHole } from './QuotedHole';
@@ -60,8 +60,7 @@ export const HoleRow = memo(function HoleRow({
     onCopyPid,
     onOpenReferencedHole,
     highlightTerms,
-    blockingWords,
-    blockingWordMode,
+    blocking,
     collapsedLines = 8,
     className = '',
 }: {
@@ -84,12 +83,11 @@ export const HoleRow = memo(function HoleRow({
     onCopyPid: (pid: number) => void;
     onOpenReferencedHole: (pid: number) => void;
     highlightTerms?: readonly string[];
-    blockingWords: string[];
-    blockingWordMode: BlockingWordMode;
+    blocking: BlockingFilter;
     collapsedLines?: number;
     className?: string;
 }) {
-    const blockedWord = findBlockingWord(hole.text, blockingWords);
+    const blockedWord = blocking.match(hole);
     const nickname = displayText(hole.exclusive_id_info?.exclusive_id).trim();
     const anonymous = nickname && (displayText(hole.name_tag || hole.name) || '洞主');
     const [showBlockedContent, setShowBlockedContent] = useState(false);
@@ -111,7 +109,7 @@ export const HoleRow = memo(function HoleRow({
     const hasRewardCost = Number.isFinite(rewardCost) && rewardCost > 0;
     const bountyResolved = Number(hole.has_reward_good) === 1;
 
-    if (blockedWord && blockingWordMode === 'hide') return null;
+    if (blockedWord && blocking.mode === 'hide') return null;
 
     return (
         <article
@@ -178,8 +176,7 @@ export const HoleRow = memo(function HoleRow({
                             onOpen={onOpenReferencedHole}
                             onPid={onOpenReferencedHole}
                             highlightTerms={highlightTerms}
-                            blockingWords={blockingWords}
-                            blockingWordMode={blockingWordMode}
+                            blocking={blocking}
                             onCopyPid={onCopyPid}
                         />
                     )}

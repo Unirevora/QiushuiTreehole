@@ -66,14 +66,8 @@ export function useAppController() {
     const { themeMode, cycleTheme } = useTheme();
     const { toast, setToast } = useToast();
     const { unreadNotifications, refreshUnreadCount } = useUnreadNotifications();
-    const {
-        blockingWords,
-        blockingWordMode,
-        blockingWordsOpen,
-        setBlockingWordsOpen,
-        blockingWordsBusy,
-        saveBlockingWords,
-    } = useBlockingWords(setToast);
+    const { blocking, blockingWordsOpen, setBlockingWordsOpen, blockingWordsBusy, saveBlockingWords } =
+        useBlockingWords(setToast);
 
     const {
         holes,
@@ -94,8 +88,7 @@ export function useAppController() {
         selectedLabel,
         feedIdentityId,
         activeQuery,
-        blockingWords,
-        blockingWordMode,
+        blocking,
         setBookmarkMenuPid,
         feedViewportRef,
     });
@@ -118,7 +111,7 @@ export function useAppController() {
         resetDiscussions,
         mapOpenHoles,
         currentDetailHole,
-    } = useDiscussionNavigation({ holes, blockingWords, blockingWordMode, setToast });
+    } = useDiscussionNavigation({ holes, blocking, setToast });
 
     const updateHole = useCallback(
         (pid: number, updater: (hole: Hole) => Hole) => {
@@ -388,8 +381,7 @@ export function useAppController() {
         selectedBookmark,
         tags,
         bookmarkGroups,
-        blockingWords,
-        blockingWordMode,
+        blocking,
         postingIdentities,
         identitiesLoading,
         identitiesError,
