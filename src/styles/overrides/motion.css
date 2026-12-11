@@ -48,13 +48,13 @@
 
 :is(
   .search-history,
-  .popover:not(:is(.tag-picker-popover, .side-tag-submenu, .account-popover)),
+  .popover:not(:is(.tag-picker-popover, .side-tag-submenu, .account-popover, .theme-picker-popover)),
   .comments-inline
 ) {
   animation: sheet-rise 260ms var(--glass-ease) backwards;
 }
 
-:is(.tag-picker-popover, .side-tag-submenu, .comment-reply-context) {
+:is(.tag-picker-popover, .side-tag-submenu, .comment-reply-context, .theme-picker-popover) {
   animation: popover-enter 170ms var(--glass-ease) backwards;
 }
 

@@ -88,8 +88,10 @@
   --text-reveal-size: 260ms var(--glass-ease);
   --text-reveal-fade: opacity 220ms ease, filter 220ms ease;
   --text-reveal-motion: var(--text-reveal-fade), translate 220ms var(--glass-ease);
-  --text-reveal-blur: blur(6px);
-  --text-reveal-offset: 0 2px;
+  --text-reveal-blur-size: 6px;
+  --text-reveal-offset-size: 2px;
+  --text-reveal-blur: blur(var(--text-reveal-blur-size));
+  --text-reveal-offset: 0 var(--text-reveal-offset-size);
   --radius-xs: 4px;
   --radius-sm: 8px;
   --radius-md: 12px;

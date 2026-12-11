@@ -120,6 +120,22 @@ export function BackgroundDialog({
         setDraftEffects((current) => ({ ...current, [name]: value }));
     };
 
+    const resetBackground = async () => {
+        setSaving(true);
+        setError('');
+        try {
+            onChange(await saveCustomBackgroundBlob(null));
+            setDraftImage(undefined);
+            setDraftEffects(defaultEffects);
+            localStorage.setItem(backgroundEffectsKey, JSON.stringify(defaultEffects));
+            onEffectsChange(defaultEffects);
+        } catch {
+            setError('保存失败，请检查浏览器存储空间或选择较小的图片。');
+        } finally {
+            setSaving(false);
+        }
+    };
+
     const selectImage = async (file: File) => {
         setError('');
         if (!supportedImages.includes(file.type) || file.size > maxFileSize) {
@@ -148,6 +164,7 @@ export function BackgroundDialog({
             footer={
                 <PreferenceSaveActions
                     onClose={onClose}
+                    onReset={() => void resetBackground()}
                     onSave={() => void saveBackground()}
                     busy={saving}
                     disabled={processing}

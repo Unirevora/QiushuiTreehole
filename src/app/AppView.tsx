@@ -3,7 +3,7 @@ import { usePostActions } from '../features/feed/PostCard';
 import { useMediaQuery } from '../lib/useMediaQuery';
 import { AppOverlays } from './AppOverlays';
 import { BackToTop } from './BackToTop';
-import { FeedMasthead, feedCompactThreshold } from './FeedMasthead';
+import { FeedMasthead } from './FeedMasthead';
 import { FeedSection } from './FeedSection';
 import { LeftRail } from './LeftRail';
 import { MobileNav } from './MobileNav';
@@ -119,10 +119,7 @@ export function AppView({ controller }: { controller: AppController }) {
                 onSwitchMode={switchMode}
             />
 
-            <main
-                className="main-column"
-                style={{ '--feed-compact-threshold': `${feedCompactThreshold}px` } as CSSProperties}
-            >
+            <main className="main-column">
                 <TopBar
                     mobileMenuOpen={mobileMenuOpen}
                     onToggleMobileMenu={view.toggleMobileMenu}
@@ -172,41 +169,39 @@ export function AppView({ controller }: { controller: AppController }) {
                     role="region"
                     aria-label="树洞列表"
                 >
-                    <div className="feed-content">
-                        <FeedSection
-                            mode={mode}
-                            mineIdentity={mineIdentity}
-                            postingIdentities={postingIdentities}
-                            identitiesLoading={identitiesLoading}
-                            identitiesError={identitiesError}
-                            activeQuery={activeQuery}
-                            holes={holes}
-                            visibleHoles={visibleHoles}
-                            hasMore={hasMore}
-                            loading={loading}
-                            feedError={feedError}
-                            isSearching={isSearching}
-                            actions={postActions}
-                            bookmarkMenuPid={bookmarkMenuPid}
-                            copyMenuPid={copyMenuPid}
-                            bookmarkGroups={bookmarkGroups}
-                            bookmarkBusy={bookmarkBusy}
-                            likingPids={likingPids}
-                            commentViewMode={commentViewMode}
-                            expandedCommentPids={expandedCommentPids}
-                            discussionCache={discussionCache}
-                            highlightTerms={highlightTerms}
-                            blockingWords={blockingWords}
-                            blockingWordMode={blockingWordMode}
-                            feedSentinelRef={feedSentinelRef}
-                            onRetry={loadFirstPage}
-                            onOpenComments={openComments}
-                            onCloseInlineComments={closeInlineComments}
-                            onUpdateHole={updateHole}
-                            onNotice={setToast}
-                            onReport={view.setReportTarget}
-                        />
-                    </div>
+                    <FeedSection
+                        mode={mode}
+                        mineIdentity={mineIdentity}
+                        postingIdentities={postingIdentities}
+                        identitiesLoading={identitiesLoading}
+                        identitiesError={identitiesError}
+                        activeQuery={activeQuery}
+                        holes={holes}
+                        visibleHoles={visibleHoles}
+                        hasMore={hasMore}
+                        loading={loading}
+                        feedError={feedError}
+                        isSearching={isSearching}
+                        actions={postActions}
+                        bookmarkMenuPid={bookmarkMenuPid}
+                        copyMenuPid={copyMenuPid}
+                        bookmarkGroups={bookmarkGroups}
+                        bookmarkBusy={bookmarkBusy}
+                        likingPids={likingPids}
+                        commentViewMode={commentViewMode}
+                        expandedCommentPids={expandedCommentPids}
+                        discussionCache={discussionCache}
+                        highlightTerms={highlightTerms}
+                        blockingWords={blockingWords}
+                        blockingWordMode={blockingWordMode}
+                        feedSentinelRef={feedSentinelRef}
+                        onRetry={loadFirstPage}
+                        onOpenComments={openComments}
+                        onCloseInlineComments={closeInlineComments}
+                        onUpdateHole={updateHole}
+                        onNotice={setToast}
+                        onReport={view.setReportTarget}
+                    />
                 </div>
                 <BackToTop scrollRef={feedViewportRef} />
             </main>

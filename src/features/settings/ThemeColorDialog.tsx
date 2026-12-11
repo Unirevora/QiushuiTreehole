@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { themeColorPalette, themeColorPresets } from '../../lib/themeColor';
+import { PreferenceSaveActions } from './PreferenceSaveActions';
 import { SettingsDialog } from './SettingsDialog';
 import { ThemeColorPicker } from './ThemeColorPicker';
 
@@ -30,9 +31,7 @@ export function ThemeColorDialog({
             closeLabel="关闭主题色"
             onClose={onClose}
             footer={
-                <button type="button" className="primary-button" onClick={onClose}>
-                    保存
-                </button>
+                <PreferenceSaveActions onClose={onClose} onReset={() => onChange(null)} onSave={onClose} />
             }
         >
             <div className="preference-stack">

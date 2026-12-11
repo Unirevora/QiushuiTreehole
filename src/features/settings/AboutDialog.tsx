@@ -3,6 +3,8 @@ import { TextWithHoleIds } from '../../components/HoleId';
 import { PkuEmblem } from '../../components/PkuEmblem';
 import { SettingsDialog } from './SettingsDialog';
 import { ICON_SIZE } from '../../components/iconSizes';
+import { projectUrl } from '../../lib/releaseUpdate';
+import { AboutReleaseCheck } from './AboutReleaseCheck';
 
 const searchSyntax = [
     { query: '关键词', label: '普通搜索' },
@@ -29,6 +31,7 @@ export function AboutDialog({ onClose }: { onClose: () => void }) {
                     </div>
                 </header>
 
+                <AboutReleaseCheck />
                 <p className="preference-help">北大树洞的第三方界面，只替换浏览器里的页面外观。</p>
 
                 <dl className="about-facts">
@@ -65,19 +68,14 @@ export function AboutDialog({ onClose }: { onClose: () => void }) {
                 </section>
 
                 <div className="about-links">
-                    <a
-                        className="secondary-button"
-                        href="https://github.com/Unirevora/QiushuiTreehole"
-                        target="_blank"
-                        rel="noreferrer"
-                    >
+                    <a className="secondary-button" href={projectUrl} target="_blank" rel="noreferrer">
                         <GithubRegular size={ICON_SIZE.menu} />
                         源码
                         <ArrowRightUpRegular size={ICON_SIZE.inline} />
                     </a>
                     <a
                         className="secondary-button"
-                        href="https://github.com/Unirevora/QiushuiTreehole/issues"
+                        href={`${projectUrl}/issues`}
                         target="_blank"
                         rel="noreferrer"
                     >

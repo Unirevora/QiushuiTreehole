@@ -57,6 +57,7 @@ export function BlockingWordsDialog({
             footer={
                 <PreferenceSaveActions
                     onClose={onClose}
+                    onReset={() => onSave([], 'collapse')}
                     onSave={() => onSave(nextWords, draftMode)}
                     busy={busy}
                 />

@@ -1,5 +1,7 @@
 .main-column {
   --feed-width: max(80%, min(100%, 560px));
+  --feed-edge-size: clamp(var(--space-6), 5dvh, var(--space-12));
+  --feed-edge-blur: 10px;
   --topbar-height: var(--desktop-rail-inset);
   --main-viewport-height: 100dvh;
   position: relative;

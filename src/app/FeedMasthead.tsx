@@ -1,10 +1,18 @@
-import { AddRegular, CloseRegular, LeafRegular, Refresh3Regular } from '@mingcute/react/core-regular';
-import { type ComponentProps, type RefObject, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { AddRegular, LeafRegular, Refresh3Regular } from '@mingcute/react/core-regular';
+import {
+    type ComponentProps,
+    type RefObject,
+    useCallback,
+    useEffect,
+    useLayoutEffect,
+    useRef,
+    useState,
+} from 'react';
 import { ICON_SIZE } from '../components/iconSizes';
 import { Composer } from '../features/composer/Composer';
 import type { FeedMode, PostingIdentity } from '../types';
 
-export const feedCompactThreshold = 48;
+const keyboardCollapseThreshold = 48;
 
 export function FeedMasthead({
     mode,
@@ -25,59 +33,106 @@ export function FeedMasthead({
     onSelectIdentity: (id: number) => void;
     scrollRef: RefObject<HTMLDivElement | null>;
 }) {
-    const [scrolled, setScrolled] = useState(false);
-    const [expanded, setExpanded] = useState(false);
-    const [editing, setEditing] = useState(false);
+    const [collapsed, setCollapsed] = useState(false);
+    const frame = useRef<HTMLDivElement>(null);
     const editor = useRef<HTMLDivElement>(null);
     const composerButton = useRef<HTMLButtonElement>(null);
     const focusEditor = useRef(false);
-    const collapsed = scrolled && !expanded && !editing;
+    const composerHeight = useRef(0);
+    const collapse = useRef(0);
+
+    const applyCollapse = useCallback((next: number) => {
+        const limit = composerHeight.current;
+        const value = Math.min(limit, Math.max(0, next));
+        collapse.current = value;
+        const node = frame.current;
+        if (!node || !limit) return;
+        node.style.height = `${limit - value}px`;
+        node.style.setProperty('--composer-progress', String(value / limit));
+        setCollapsed(value >= limit);
+    }, []);
+
+    useEffect(() => {
+        const node = editor.current;
+        if (!node) return;
+        const measure = () => {
+            const previous = composerHeight.current;
+            composerHeight.current = node.offsetHeight;
+            applyCollapse(collapse.current >= previous ? composerHeight.current : collapse.current);
+        };
+        measure();
+        const observer = new ResizeObserver(measure);
+        observer.observe(node);
+        return () => observer.disconnect();
+    }, [applyCollapse]);
 
     useEffect(() => {
         const viewport = scrollRef.current;
         if (!viewport) return;
-        const update = () => {
-            const next = viewport.scrollTop > feedCompactThreshold;
-            setScrolled(next);
-            if (!next) setExpanded(false);
+        const editing = () => editor.current?.contains(document.activeElement) ?? false;
+        // Scroll distance folds the composer away first, so one gesture reaches the posts.
+        const consume = (delta: number) => {
+            if (delta > 0 && collapse.current < composerHeight.current && !editing()) {
+                const room = composerHeight.current - collapse.current;
+                applyCollapse(collapse.current + delta);
+                if (delta > room) viewport.scrollTop += delta - room;
+                return true;
+            }
+            if (delta < 0 && viewport.scrollTop === 0 && collapse.current > 0 && !editing()) {
+                applyCollapse(collapse.current + delta);
+                return true;
+            }
+            return false;
         };
-        update();
-        viewport.addEventListener('scroll', update, { passive: true });
-        return () => viewport.removeEventListener('scroll', update);
-    }, [scrollRef]);
+        const onWheel = (event: WheelEvent) => {
+            if (event.ctrlKey || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+            if (consume(event.deltaY)) event.preventDefault();
+        };
+        let touchY = 0;
+        const onTouchStart = (event: TouchEvent) => {
+            touchY = event.touches[0]?.clientY ?? 0;
+        };
+        const onTouchMove = (event: TouchEvent) => {
+            const y = event.touches[0]?.clientY ?? touchY;
+            const delta = touchY - y;
+            touchY = y;
+            if (delta && consume(delta)) event.preventDefault();
+        };
+        const onScroll = () => {
+            const offset = viewport.scrollTop;
+            viewport.toggleAttribute('data-past-start', offset > 0);
+            if (
+                offset > keyboardCollapseThreshold &&
+                collapse.current < composerHeight.current &&
+                !editing()
+            ) {
+                applyCollapse(composerHeight.current);
+            }
+        };
+        viewport.addEventListener('wheel', onWheel, { passive: false });
+        viewport.addEventListener('touchstart', onTouchStart, { passive: true });
+        viewport.addEventListener('touchmove', onTouchMove, { passive: false });
+        viewport.addEventListener('scroll', onScroll, { passive: true });
+        return () => {
+            viewport.removeEventListener('wheel', onWheel);
+            viewport.removeEventListener('touchstart', onTouchStart);
+            viewport.removeEventListener('touchmove', onTouchMove);
+            viewport.removeEventListener('scroll', onScroll);
+            viewport.removeAttribute('data-past-start');
+        };
+    }, [applyCollapse, scrollRef]);
 
     useLayoutEffect(() => {
-        if (!collapsed && focusEditor.current) {
-            focusEditor.current = false;
-            editor.current?.querySelector('textarea')?.focus({ preventScroll: true });
-        }
+        if (collapsed || !focusEditor.current) return;
+        focusEditor.current = false;
+        editor.current?.querySelector('textarea')?.focus({ preventScroll: true });
     }, [collapsed]);
 
     return (
-        <section
-            className="feed-masthead"
-            data-scrolled={scrolled || undefined}
-            data-collapsed={collapsed || undefined}
-        >
-            <div className="feed-composer-frame">
-                <div
-                    className="feed-composer-content"
-                    ref={editor}
-                    id="feed-composer"
-                    inert={collapsed}
-                    onFocusCapture={() => setEditing(true)}
-                    onBlur={(event) => {
-                        if (!event.currentTarget.contains(event.relatedTarget)) setEditing(false);
-                    }}
-                >
-                    <Composer
-                        {...composer}
-                        onPublished={(hole) => {
-                            composer.onPublished(hole);
-                            if (scrolled) composerButton.current?.focus({ preventScroll: true });
-                            setExpanded(false);
-                        }}
-                    />
+        <section className="feed-masthead" data-collapsed={collapsed || undefined}>
+            <div className="feed-composer-frame" ref={frame}>
+                <div className="feed-composer-content" ref={editor} id="feed-composer" inert={collapsed}>
+                    <Composer {...composer} />
                 </div>
             </div>
             <div className="feed-heading">
@@ -119,25 +174,19 @@ export function FeedMasthead({
                         <Refresh3Regular size={ICON_SIZE.action} />
                         刷新
                     </button>
-                    <div className="feed-compose-slot" inert={!scrolled}>
+                    <div className="feed-compose-slot" inert={!collapsed}>
                         <button
                             type="button"
                             className="feed-refresh-button feed-compose-button"
-                            aria-label={collapsed ? '发布树洞' : '收起发布框'}
-                            aria-expanded={!collapsed}
+                            aria-label="发布树洞"
                             aria-controls="feed-composer"
                             ref={composerButton}
                             onClick={() => {
-                                if (collapsed) focusEditor.current = true;
-                                else setEditing(false);
-                                setExpanded(collapsed);
+                                focusEditor.current = true;
+                                applyCollapse(0);
                             }}
                         >
-                            {collapsed ? (
-                                <AddRegular size={ICON_SIZE.action} />
-                            ) : (
-                                <CloseRegular size={ICON_SIZE.action} />
-                            )}
+                            <AddRegular size={ICON_SIZE.action} />
                         </button>
                     </div>
                 </div>

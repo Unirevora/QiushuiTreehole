@@ -10,6 +10,7 @@ import {
 } from 'react';
 import { ICON_SIZE } from '../../components/iconSizes';
 import { normalizeThemeColor, themeColorFromHsv, themeColorHsv } from '../../lib/themeColor';
+import { useAnchoredLayer } from '../../lib/useAnchoredLayer';
 import { PreferenceSlider } from './PreferenceSlider';
 
 const clampChannel = (value: number) => Math.max(0, Math.min(1, value));
@@ -28,6 +29,7 @@ export function ThemeColorPicker({
     const trigger = useRef<HTMLButtonElement>(null);
     const plane = useRef<HTMLButtonElement>(null);
     const [open, setOpen] = useState(false);
+    const anchor = useAnchoredLayer(trigger, open);
     const [entry, setEntry] = useState<string>();
     const [[hue, saturation, value], setHsv] = useState(() => themeColorHsv(color));
     const valid = entry === undefined || normalizeThemeColor(entry) !== null;
@@ -97,8 +99,14 @@ export function ThemeColorPicker({
                 <span>自定义颜色</span>
                 <span className="theme-picker-value">{color.toUpperCase()}</span>
             </button>
-            {open && (
-                <div className="popover theme-picker-popover" id={id} role="group" aria-label="自定义取色器">
+            {open && anchor && (
+                <div
+                    className="popover theme-picker-popover"
+                    id={id}
+                    role="group"
+                    aria-label="自定义取色器"
+                    style={anchor ? { left: anchor.left, top: anchor.top, width: anchor.width } : undefined}
+                >
                     <button
                         type="button"
                         ref={plane}

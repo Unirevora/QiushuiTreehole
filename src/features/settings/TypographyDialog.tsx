@@ -29,22 +29,17 @@ export function TypographyDialog({
             closeLabel="关闭字体与字号"
             onClose={onClose}
             footer={
-                <>
-                    <button
-                        className="secondary-button preference-reset"
-                        type="button"
-                        onClick={() => onPreview(defaultTypography)}
-                    >
-                        恢复默认
-                    </button>
-                    <PreferenceSaveActions
-                        onClose={onClose}
-                        onSave={() => {
-                            onSave(typography);
-                            onClose();
-                        }}
-                    />
-                </>
+                <PreferenceSaveActions
+                    onClose={onClose}
+                    onReset={() => {
+                        onPreview(defaultTypography);
+                        onSave(defaultTypography);
+                    }}
+                    onSave={() => {
+                        onSave(typography);
+                        onClose();
+                    }}
+                />
             }
         >
             <div className="preference-stack">
@@ -79,7 +74,15 @@ export function TypographyDialog({
                         ))}
                     </SegmentedControl>
                 </fieldset>
-                <div className="typography-size">
+                <div
+                    className="typography-size"
+                    style={
+                        {
+                            '--default-position':
+                                (readingSize.default - readingSize.min) / (readingSize.max - readingSize.min),
+                        } as CSSProperties
+                    }
+                >
                     <PreferenceSlider
                         label="正文字号"
                         min={readingSize.min}
@@ -88,14 +91,9 @@ export function TypographyDialog({
                         unit=" px"
                         onChange={(size) => onPreview({ ...typography, size })}
                     />
-                    <button
-                        className="secondary-button"
-                        type="button"
-                        aria-pressed={typography.size === readingSize.default}
-                        onClick={() => onPreview({ ...typography, size: readingSize.default })}
-                    >
-                        默认字号 · {readingSize.default} px
-                    </button>
+                    <span className="typography-default-mark" aria-hidden="true">
+                        默认
+                    </span>
                 </div>
             </div>
         </SettingsDialog>
