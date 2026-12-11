@@ -116,6 +116,19 @@
   font-weight: 400;
 }
 
+.side-version {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.side-update-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--accent);
+}
+
 .side-settings-button {
   display: flex;
   align-items: center;

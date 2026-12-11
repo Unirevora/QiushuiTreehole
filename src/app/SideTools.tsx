@@ -26,6 +26,7 @@ export interface SideToolsProps {
     hasBackground: boolean;
     themeColor: string | null;
     readingSize: number;
+    updateAvailable: boolean;
     onSwitchBookmarks: (id?: number) => void;
     onCreateBookmark: (name: string) => Promise<boolean>;
     onRequestDeleteBookmark: (group: BookmarkGroup, fallbackFocus: HTMLButtonElement | null) => void;
@@ -49,6 +50,7 @@ export const SideTools = memo(function SideTools({
     hasBackground,
     themeColor,
     readingSize,
+    updateAvailable,
     onSwitchBookmarks,
     onCreateBookmark,
     onRequestDeleteBookmark,
@@ -152,7 +154,12 @@ export const SideTools = memo(function SideTools({
                             <InformationRegular size={ICON_SIZE.action} />
                             关于
                         </span>
-                        <small>v{__APP_VERSION__}</small>
+                        <small className="side-version">
+                            v{__APP_VERSION__}
+                            {updateAvailable && (
+                                <span className="side-update-dot" role="img" aria-label="有新版本可用" />
+                            )}
+                        </small>
                     </button>
                 </div>
             </section>

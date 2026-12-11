@@ -12,8 +12,6 @@ import { ICON_SIZE } from '../components/iconSizes';
 import { Composer } from '../features/composer/Composer';
 import type { FeedMode, PostingIdentity } from '../types';
 
-const keyboardCollapseThreshold = 48;
-
 export function FeedMasthead({
     mode,
     identity,
@@ -39,61 +37,62 @@ export function FeedMasthead({
     const composerButton = useRef<HTMLButtonElement>(null);
     const focusEditor = useRef(false);
     const composerHeight = useRef(0);
-    const collapse = useRef(0);
+    const folded = useRef(false);
+    const settledAt = useRef(0);
 
-    const applyCollapse = useCallback((next: number) => {
-        const limit = composerHeight.current;
-        const value = Math.min(limit, Math.max(0, next));
-        collapse.current = value;
+    // The composer folds and unfolds as one transition. The heading and the publish
+    // button follow the same state, so they appear together with the fold.
+    const setFold = useCallback((next: boolean) => {
+        if (folded.current === next) return;
+        folded.current = next;
         const node = frame.current;
-        if (!node || !limit) return;
-        node.style.height = `${limit - value}px`;
-        node.style.setProperty('--composer-progress', String(value / limit));
-        setCollapsed(value >= limit);
+        if (!node) return;
+        node.style.height = `${next ? 0 : composerHeight.current}px`;
+        node.style.setProperty('--composer-progress', next ? '1' : '0');
+        settledAt.current =
+            performance.now() + (parseFloat(getComputedStyle(node).transitionDuration) || 0) * 1000;
+        setCollapsed(next);
     }, []);
 
     useEffect(() => {
         const node = editor.current;
         if (!node) return;
         const measure = () => {
-            const previous = composerHeight.current;
             composerHeight.current = node.offsetHeight;
-            // A fully folded composer stays folded when its height changes. The first
-            // measurement has nothing to compare against, so the composer starts open.
-            applyCollapse(
-                previous > 0 && collapse.current >= previous ? composerHeight.current : collapse.current,
-            );
+            if (!folded.current) frame.current?.style.setProperty('height', `${composerHeight.current}px`);
         };
         measure();
         const observer = new ResizeObserver(measure);
         observer.observe(node);
         return () => observer.disconnect();
-    }, [applyCollapse]);
+    }, []);
 
     useEffect(() => {
         const viewport = scrollRef.current;
         if (!viewport) return;
         const editing = () => editor.current?.contains(document.activeElement) ?? false;
-        // Scroll distance folds the composer away first, so one gesture reaches the posts,
-        // and the leftover of a gesture that overshoots the top unfolds it again.
+        // Folding is its own transition: the gesture that starts it does not scroll the
+        // feed, so the first post stays whole instead of jumping half out of view.
         const consume = (delta: number) => {
-            if (delta > 0 && collapse.current < composerHeight.current && !editing()) {
-                const room = composerHeight.current - collapse.current;
-                applyCollapse(collapse.current + delta);
-                if (delta > room) viewport.scrollTop += delta - room;
+            if (!delta || editing()) return false;
+            if (delta > 0 && !folded.current) {
+                setFold(true);
                 return true;
             }
-            if (delta < 0 && collapse.current > 0 && !editing()) {
-                const leftover = viewport.scrollTop + delta;
-                if (leftover >= 0) return false;
-                viewport.scrollTop = 0;
-                applyCollapse(collapse.current + leftover);
+            if (delta < 0 && folded.current && viewport.scrollTop === 0) {
+                setFold(false);
                 return true;
             }
             return false;
         };
         const onWheel = (event: WheelEvent) => {
             if (event.ctrlKey || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+            // Hold the feed still until the fold has settled, so a long gesture does
+            // not drag the first post away while the composer is still dissolving.
+            if (performance.now() < settledAt.current) {
+                event.preventDefault();
+                return;
+            }
             if (consume(event.deltaY)) event.preventDefault();
         };
         let touchY = 0;
@@ -113,13 +112,8 @@ export function FeedMasthead({
             // never pops into a fade the moment the feed starts to move.
             const edge = parseFloat(getComputedStyle(viewport).scrollPaddingBlockStart) || 1;
             viewport.style.setProperty('--feed-edge-progress', String(Math.min(1, offset / edge)));
-            if (
-                offset > keyboardCollapseThreshold &&
-                collapse.current < composerHeight.current &&
-                !editing()
-            ) {
-                applyCollapse(composerHeight.current);
-            }
+            if (offset > 0 && !folded.current) setFold(true);
+            if (offset === 0 && folded.current && performance.now() >= settledAt.current) setFold(false);
         };
         viewport.addEventListener('wheel', onWheel, { passive: false });
         viewport.addEventListener('touchstart', onTouchStart, { passive: true });
@@ -134,7 +128,7 @@ export function FeedMasthead({
             viewport.removeAttribute('data-past-start');
             viewport.style.removeProperty('--feed-edge-progress');
         };
-    }, [applyCollapse, scrollRef]);
+    }, [scrollRef, setFold]);
 
     useLayoutEffect(() => {
         if (collapsed || !focusEditor.current) return;
@@ -197,7 +191,7 @@ export function FeedMasthead({
                             ref={composerButton}
                             onClick={() => {
                                 focusEditor.current = true;
-                                applyCollapse(0);
+                                setFold(false);
                             }}
                         >
                             <AddRegular size={ICON_SIZE.action} />

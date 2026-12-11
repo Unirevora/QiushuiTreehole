@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { isDemo, type ReportTarget } from '../api';
 import { useTreeholeAccount } from '../features/account/useTreeholeAccount';
 import { readBackgroundEffects, type BackgroundEffects } from '../features/settings/BackgroundDialog';
+import { useReleaseUpdate } from '../features/settings/useReleaseUpdate';
 import { loadCustomBackgroundUrl } from '../lib/backgroundStore';
 import { readPreference, writePreference } from '../lib/preferences';
 import { normalizeThemeColor, themeColorPalette } from '../lib/themeColor';
@@ -52,6 +53,7 @@ export function useAppViewModel(controller: AppController) {
     const bookmarkFallbackFocusRef = useRef<HTMLButtonElement>(null);
     const [backgroundEffects, setBackgroundEffects] = useState<BackgroundEffects>(readBackgroundEffects);
     const [aboutOpen, setAboutOpen] = useState(false);
+    const { updateAvailable } = useReleaseUpdate();
     const [scoresOpen, setScoresOpen] = useState(false);
     const [themeColorOpen, setThemeColorOpen] = useState(false);
     const [themeColor, setThemeColor] = useState(() => normalizeThemeColor(readPreference('theme-color')));
@@ -268,6 +270,7 @@ export function useAppViewModel(controller: AppController) {
             hasBackground: Boolean(background),
             themeColor,
             readingSize: typography.size,
+            updateAvailable,
             onSwitchBookmarks: switchBookmarks,
             onCreateBookmark: createEmptyBookmark,
             onRequestDeleteBookmark: requestDeleteBookmark,
@@ -298,6 +301,7 @@ export function useAppViewModel(controller: AppController) {
             tags,
             themeColor,
             typography.size,
+            updateAvailable,
         ],
     );
 

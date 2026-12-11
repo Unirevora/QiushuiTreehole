@@ -49,17 +49,14 @@
 
 .feed-composer-frame {
   overflow: clip;
-  transition: height 160ms var(--glass-ease);
+  transition: height var(--text-reveal-size);
 }
 
 .feed-composer-content {
   opacity: calc(1 - var(--composer-progress, 0));
   filter: blur(calc(var(--text-reveal-blur-size) * var(--composer-progress, 0)));
   translate: 0 calc(var(--text-reveal-offset-size) * var(--composer-progress, 0));
-  transition:
-    opacity 160ms ease,
-    filter 160ms ease,
-    translate 160ms var(--glass-ease);
+  transition: var(--text-reveal-motion);
 }
 
 .feed-heading {
