@@ -32,12 +32,6 @@
   filter: blur(var(--background-blur)) saturate(0.95);
 }
 
-.has-custom-background .feed-heading > div:first-child {
-  text-shadow:
-    0 0 3px var(--page),
-    0 1px 6px var(--page);
-}
-
 .left-rail {
   position: sticky;
   top: var(--desktop-rail-inset);

@@ -28,13 +28,19 @@
 }
 
 .tag-picker-popover {
-  top: calc(100% + 5px);
+  --tag-picker-gap: 5px;
+  top: calc(100% + var(--tag-picker-gap));
   left: 0;
   width: min(360px, calc(100vw - 32px));
-  height: min(204px, calc(100vh - 130px));
+  height: 204px;
   padding: 0;
   overflow: hidden;
   cursor: default;
+}
+
+.tag-picker-popover[data-above] {
+  top: auto;
+  bottom: calc(100% + var(--tag-picker-gap));
 }
 
 .tag-cascade {
@@ -50,6 +56,7 @@
   min-height: 0;
   padding: 6px;
   overflow-y: auto;
+  overscroll-behavior-y: contain;
 }
 
 .tag-cascade-groups {
