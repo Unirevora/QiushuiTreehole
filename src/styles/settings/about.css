@@ -1,31 +1,76 @@
+/* Companion subset of Source Han Serif SC Medium under source-han-serif-OFL.txt. */
+@font-face {
+  font-family: QiushuiAbout;
+  src: url('/src/assets/fonts/qiushui-about.woff2?inline') format('woff2');
+  font-weight: 500;
+  font-display: swap;
+}
+
 .about-identity {
-  display: flex;
-  align-items: center;
-  gap: 13px;
+  --about-seal-ink: light-dark(#c32238, #e87180);
+  --about-credit-ink: light-dark(#b72c3e, #f0808d);
+  --about-title-indent: 30%;
+  position: relative;
+  isolation: isolate;
+  container-type: inline-size;
+  inline-size: 86%;
+  margin-inline: auto;
+  padding-block: 4px;
+  font-family: QiushuiAbout, var(--heading-font);
+  font-weight: 500;
 }
 
 .about-identity .pku-emblem {
-  width: 42px;
-  height: 42px;
-  flex: 0 0 auto;
+  --custom-emblem: var(--about-seal-ink);
+  --custom-emblem-opacity: 0;
+  position: absolute;
+  z-index: -1;
+  inset-block-start: 4.5cqi;
+  inset-inline-start: 0;
+  inline-size: 46cqi;
+  aspect-ratio: 1;
+  mask-image: linear-gradient(to right, #000, transparent 94%);
+  pointer-events: none;
 }
 
-.about-identity div {
-  display: grid;
-  gap: 2px;
-  min-width: 0;
+.about-identity-title,
+.about-identity-credit {
+  margin-inline-start: var(--about-title-indent);
 }
 
-.about-identity strong {
+.about-identity-title {
+  display: block;
   color: var(--text);
-  font-size: var(--font-size-17);
-  font-weight: 650;
-  letter-spacing: 0.02em;
+  font-size: max(2rem, 15.8cqi);
+  font-weight: inherit;
+  line-height: 1.12;
 }
 
-.about-identity small {
-  color: var(--text-secondary);
-  font-size: var(--font-size-12);
+.about-identity-project {
+  margin: 1cqi 0 0 37.5%;
+  color: var(--text-tertiary);
+  font-size: max(0.9375rem, 7.35cqi);
+  line-height: 1.04;
+  overflow-wrap: anywhere;
+}
+
+.about-identity-project span {
+  display: block;
+}
+
+.about-identity-credit {
+  margin-block: 3.5cqi 4cqi;
+  margin-inline-end: 0;
+  color: var(--about-credit-ink);
+  font-size: max(0.875rem, 5.35cqi);
+  line-height: 1.35;
+}
+
+.about-identity-credit a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 0.06em;
+  text-underline-offset: 0.16em;
 }
 
 .about-facts {
@@ -60,7 +105,6 @@
   font-size: var(--font-size-13);
 }
 
-.about-identity a,
 .about-update a {
   color: var(--accent);
   text-underline-offset: 0.2em;

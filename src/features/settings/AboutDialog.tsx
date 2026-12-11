@@ -1,9 +1,9 @@
 import { ArrowRightUpRegular, GithubRegular, InformationRegular } from '@mingcute/react/core-regular';
 import { TextWithHoleIds } from '../../components/HoleId';
-import { PkuEmblem } from '../../components/PkuEmblem';
 import { SettingsDialog } from './SettingsDialog';
 import { ICON_SIZE } from '../../components/iconSizes';
 import { projectUrl } from '../../lib/releaseUpdate';
+import { AboutIdentity } from './AboutIdentity';
 import { AboutReleaseCheck } from './AboutReleaseCheck';
 
 const searchSyntax = [
@@ -18,18 +18,7 @@ export function AboutDialog({ onClose }: { onClose: () => void }) {
     return (
         <SettingsDialog title="关于" titleId="about-title" closeLabel="关闭关于" onClose={onClose}>
             <div className="preference-stack">
-                <header className="about-identity">
-                    <PkuEmblem />
-                    <div>
-                        <strong>秋水</strong>
-                        <small>QiushuiTreehole · v{__APP_VERSION__}</small>
-                        <small>
-                            <a href="https://github.com/Unirevora" target="_blank" rel="noreferrer">
-                                Unirevora（澹台枕流）
-                            </a>
-                        </small>
-                    </div>
-                </header>
+                <AboutIdentity />
 
                 <AboutReleaseCheck />
                 <p className="preference-help">北大树洞的第三方界面，只替换浏览器里的页面外观。</p>
