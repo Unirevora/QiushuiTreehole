@@ -19,37 +19,27 @@
   scroll-padding-block-start: var(--feed-edge-size);
 }
 
+/*
+ * The seam between the masthead and the feed dissolves posts over one smoothstep
+ * ramp that spans about four body lines. The ramp has no slope at either end, so a
+ * line never appears on a visible step. `--feed-edge-progress` scales the whole
+ * ramp with the distance scrolled, so the fade grows in while the feed moves
+ * instead of switching on at the first pixel. No backdrop blur: softening the text
+ * on top of the fade flattens the ramp into a smudge and brings the hard edge back.
+ */
 .feed-viewport[data-past-start] {
   mask-image: linear-gradient(
     to bottom,
-    transparent 0,
-    rgb(0 0 0 / 0.07) calc(var(--feed-edge-size) * 0.2),
-    rgb(0 0 0 / 0.32) calc(var(--feed-edge-size) * 0.48),
-    rgb(0 0 0 / 0.7) calc(var(--feed-edge-size) * 0.76),
+    rgb(0 0 0 / calc(1 - var(--feed-edge-progress, 0))) 0,
+    rgb(0 0 0 / calc(1 - 0.957 * var(--feed-edge-progress, 0))) calc(var(--feed-edge-size) * 0.125),
+    rgb(0 0 0 / calc(1 - 0.844 * var(--feed-edge-progress, 0))) calc(var(--feed-edge-size) * 0.25),
+    rgb(0 0 0 / calc(1 - 0.684 * var(--feed-edge-progress, 0))) calc(var(--feed-edge-size) * 0.375),
+    rgb(0 0 0 / calc(1 - 0.5 * var(--feed-edge-progress, 0))) calc(var(--feed-edge-size) * 0.5),
+    rgb(0 0 0 / calc(1 - 0.316 * var(--feed-edge-progress, 0))) calc(var(--feed-edge-size) * 0.625),
+    rgb(0 0 0 / calc(1 - 0.156 * var(--feed-edge-progress, 0))) calc(var(--feed-edge-size) * 0.75),
+    rgb(0 0 0 / calc(1 - 0.043 * var(--feed-edge-progress, 0))) calc(var(--feed-edge-size) * 0.875),
     black var(--feed-edge-size)
   );
-}
-
-@supports (backdrop-filter: blur(1px)) {
-  @media not (prefers-reduced-transparency: reduce) {
-    .feed-masthead:has(+ .feed-viewport[data-past-start])::after {
-      position: absolute;
-      inset-block-start: 100%;
-      inset-inline: calc((100% - var(--feed-width)) / 2);
-      height: var(--feed-edge-size);
-      backdrop-filter: blur(var(--feed-edge-blur));
-      mask-image: linear-gradient(
-        to bottom,
-        black 0%,
-        rgb(0 0 0 / 0.93) 20%,
-        rgb(0 0 0 / 0.68) 48%,
-        rgb(0 0 0 / 0.3) 76%,
-        transparent 100%
-      );
-      pointer-events: none;
-      content: '';
-    }
-  }
 }
 
 .feed-viewport:focus-visible {

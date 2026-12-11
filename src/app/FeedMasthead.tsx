@@ -58,7 +58,11 @@ export function FeedMasthead({
         const measure = () => {
             const previous = composerHeight.current;
             composerHeight.current = node.offsetHeight;
-            applyCollapse(collapse.current >= previous ? composerHeight.current : collapse.current);
+            // A fully folded composer stays folded when its height changes. The first
+            // measurement has nothing to compare against, so the composer starts open.
+            applyCollapse(
+                previous > 0 && collapse.current >= previous ? composerHeight.current : collapse.current,
+            );
         };
         measure();
         const observer = new ResizeObserver(measure);
@@ -70,7 +74,8 @@ export function FeedMasthead({
         const viewport = scrollRef.current;
         if (!viewport) return;
         const editing = () => editor.current?.contains(document.activeElement) ?? false;
-        // Scroll distance folds the composer away first, so one gesture reaches the posts.
+        // Scroll distance folds the composer away first, so one gesture reaches the posts,
+        // and the leftover of a gesture that overshoots the top unfolds it again.
         const consume = (delta: number) => {
             if (delta > 0 && collapse.current < composerHeight.current && !editing()) {
                 const room = composerHeight.current - collapse.current;
@@ -78,8 +83,11 @@ export function FeedMasthead({
                 if (delta > room) viewport.scrollTop += delta - room;
                 return true;
             }
-            if (delta < 0 && viewport.scrollTop === 0 && collapse.current > 0 && !editing()) {
-                applyCollapse(collapse.current + delta);
+            if (delta < 0 && collapse.current > 0 && !editing()) {
+                const leftover = viewport.scrollTop + delta;
+                if (leftover >= 0) return false;
+                viewport.scrollTop = 0;
+                applyCollapse(collapse.current + leftover);
                 return true;
             }
             return false;
@@ -101,6 +109,10 @@ export function FeedMasthead({
         const onScroll = () => {
             const offset = viewport.scrollTop;
             viewport.toggleAttribute('data-past-start', offset > 0);
+            // The seam fade grows with the distance scrolled, so the first post
+            // never pops into a fade the moment the feed starts to move.
+            const edge = parseFloat(getComputedStyle(viewport).scrollPaddingBlockStart) || 1;
+            viewport.style.setProperty('--feed-edge-progress', String(Math.min(1, offset / edge)));
             if (
                 offset > keyboardCollapseThreshold &&
                 collapse.current < composerHeight.current &&
@@ -113,12 +125,14 @@ export function FeedMasthead({
         viewport.addEventListener('touchstart', onTouchStart, { passive: true });
         viewport.addEventListener('touchmove', onTouchMove, { passive: false });
         viewport.addEventListener('scroll', onScroll, { passive: true });
+        onScroll();
         return () => {
             viewport.removeEventListener('wheel', onWheel);
             viewport.removeEventListener('touchstart', onTouchStart);
             viewport.removeEventListener('touchmove', onTouchMove);
             viewport.removeEventListener('scroll', onScroll);
             viewport.removeAttribute('data-past-start');
+            viewport.style.removeProperty('--feed-edge-progress');
         };
     }, [applyCollapse, scrollRef]);
 
