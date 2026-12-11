@@ -52,11 +52,22 @@
   transition: height var(--text-reveal-size);
 }
 
+/* Open menus extend beyond the fold and stack above the feed heading. */
+.feed-masthead:not([data-collapsed]) .feed-composer-frame:has(.popover) {
+  position: relative;
+  z-index: 1;
+  overflow: visible;
+}
+
 .feed-composer-content {
   opacity: calc(1 - var(--composer-progress, 0));
-  filter: blur(calc(var(--text-reveal-blur-size) * var(--composer-progress, 0)));
   translate: 0 calc(var(--text-reveal-offset-size) * var(--composer-progress, 0));
   transition: var(--text-reveal-motion);
+}
+
+/* A resting blur(0) would stop the menus from blurring the feed behind them. */
+.feed-masthead[data-collapsed] .feed-composer-content {
+  filter: var(--text-reveal-blur);
 }
 
 .feed-heading {
@@ -167,7 +178,7 @@
   border: 0;
   border-radius: 999px;
   background-color: color-mix(in srgb, var(--accent) 15%, transparent);
-  color: var(--accent);
+  color: color-mix(in srgb, var(--accent) 50%, var(--text));
   font-size: var(--font-size-12);
   font-weight: 600;
   transition:
@@ -176,9 +187,15 @@
     background-color 240ms var(--glass-ease);
 }
 
+@media not (prefers-reduced-transparency: reduce) {
+  .feed-refresh-button {
+    -webkit-backdrop-filter: blur(12px) saturate(var(--glass-saturation));
+    backdrop-filter: blur(12px) saturate(var(--glass-saturation));
+  }
+}
+
 .feed-refresh-button:hover {
   background-color: color-mix(in srgb, var(--accent) 22%, transparent);
-  color: var(--accent);
 }
 
 .feed-refresh-button:active {
