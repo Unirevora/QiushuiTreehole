@@ -28,7 +28,7 @@ export function usePostActions<T extends PostActions>(controller: T): PostAction
         createBookmarkFor,
         togglePraiseFor,
         copyPid,
-        openReferencedPid,
+        openHoleDetails,
     } = controller;
     return useMemo(
         () => ({
@@ -40,13 +40,13 @@ export function usePostActions<T extends PostActions>(controller: T): PostAction
             createBookmarkFor,
             togglePraiseFor,
             copyPid,
-            openReferencedPid,
+            openHoleDetails,
         }),
         [
             copyHole,
             copyPid,
             createBookmarkFor,
-            openReferencedPid,
+            openHoleDetails,
             setBookmarkMenuPid,
             setCopyMenuPid,
             toggleBookmarkDirect,
@@ -78,7 +78,7 @@ export function PostCard({ actions, ...row }: PostCardProps) {
             onCreateBookmark: (name: string) => void actions.createBookmarkFor(hole, name),
             onTogglePraise: () => void actions.togglePraiseFor(hole),
             onCopyPid: (pid: number) => void actions.copyPid(pid),
-            onOpenReferencedHole: (pid: number) => void actions.openReferencedPid(pid, hole),
+            onOpenReferencedHole: (pid: number) => void actions.openHoleDetails(pid, hole),
         }),
         [actions, hole],
     );

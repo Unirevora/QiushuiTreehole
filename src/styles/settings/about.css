@@ -1,11 +1,3 @@
-/* Companion subset of Source Han Serif SC Medium under source-han-serif-OFL.txt. */
-@font-face {
-  font-family: QiushuiAbout;
-  src: url('/src/assets/fonts/qiushui-about.woff2?inline') format('woff2');
-  font-weight: 500;
-  font-display: swap;
-}
-
 .about-identity {
   --about-seal-ink: light-dark(#c32238, #e87180);
   --about-credit-ink: light-dark(#b72c3e, #f0808d);

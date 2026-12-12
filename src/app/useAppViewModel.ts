@@ -1,12 +1,8 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { isDemo, type ReportTarget } from '../api';
 import { useTreeholeAccount } from '../features/account/useTreeholeAccount';
-import { readBackgroundEffects, type BackgroundEffects } from '../features/settings/BackgroundDialog';
+import { useAppearancePreferences } from '../features/settings/useAppearancePreferences';
 import { useReleaseUpdate } from '../features/settings/useReleaseUpdate';
-import { loadCustomBackgroundUrl } from '../lib/backgroundStore';
-import { readPreference, writePreference } from '../lib/preferences';
-import { normalizeThemeColor, themeColorPalette } from '../lib/themeColor';
-import { readTypography, type Typography } from '../lib/typography';
 import type { BlockingWordMode, BookmarkGroup, Hole } from '../types';
 import type { SideToolsProps } from './SideTools';
 import type { AppController } from './useAppController';
@@ -38,8 +34,6 @@ export function useAppViewModel(controller: AppController) {
         setSelectedHole,
         closeHoleDetails,
         goBackInHoleDetails,
-        openHoleDetails,
-        openReferencedPid,
         switchMode,
         createEmptyBookmark,
         saveBlockingWords,
@@ -48,92 +42,21 @@ export function useAppViewModel(controller: AppController) {
     const accountState = useTreeholeAccount();
     const { refresh: refreshAccount } = accountState;
     const [backgroundOpen, setBackgroundOpen] = useState(false);
-    const [background, setBackground] = useState<string | null>(null);
-    const backgroundUrlRef = useRef<string | null>(null);
     const bookmarkFallbackFocusRef = useRef<HTMLButtonElement>(null);
-    const [backgroundEffects, setBackgroundEffects] = useState<BackgroundEffects>(readBackgroundEffects);
+    const appearance = useAppearancePreferences();
+    const { background, themeColor, savedReadingSize, setTypographyPreview } = appearance;
     const [aboutOpen, setAboutOpen] = useState(false);
     const { updateAvailable } = useReleaseUpdate();
     const [scoresOpen, setScoresOpen] = useState(false);
     const [themeColorOpen, setThemeColorOpen] = useState(false);
-    const [themeColor, setThemeColor] = useState(() => normalizeThemeColor(readPreference('theme-color')));
     const [typographyOpen, setTypographyOpen] = useState(false);
-    const [typography, setTypography] = useState(readTypography);
-    const [typographyPreview, setTypographyPreview] = useState<Typography | null>(null);
-    const activeTypography = typographyPreview ?? typography;
     const [reportTarget, setReportTarget] = useState<ReportTarget | null>(null);
     const [accountMenu, setAccountMenu] = useState<'desktop' | 'mobile' | null>(null);
     const sheetHole = currentDetailHole ?? (commentViewMode === 'modal' ? selectedHole : null);
 
-    const applyBackground = useCallback((nextUrl: string | null) => {
-        const previous = backgroundUrlRef.current;
-        if (previous && previous !== nextUrl && previous.startsWith('blob:')) {
-            URL.revokeObjectURL(previous);
-        }
-        backgroundUrlRef.current = nextUrl;
-        setBackground(nextUrl);
-    }, []);
-
-    useEffect(() => {
-        let active = true;
-        void loadCustomBackgroundUrl().then((url) => {
-            if (!active) {
-                if (url && url.startsWith('blob:')) URL.revokeObjectURL(url);
-                return;
-            }
-            applyBackground(url);
-        });
-        return () => {
-            active = false;
-            const current = backgroundUrlRef.current;
-            if (current && current.startsWith('blob:')) URL.revokeObjectURL(current);
-            backgroundUrlRef.current = null;
-        };
-    }, [applyBackground]);
-
     useEffect(() => {
         if (mode === 'bounty') refreshAccount();
     }, [mode, refreshAccount]);
-
-    useLayoutEffect(() => {
-        if (!themeColor) return;
-        const palette = themeColorPalette(themeColor);
-        const style = document.documentElement.style;
-        style.setProperty('--custom-light-accent', palette.light);
-        style.setProperty('--custom-dark-accent', palette.dark);
-        style.setProperty('--custom-primary-action', palette.action);
-        style.setProperty('--custom-dark-action', palette.darkAction);
-        style.setProperty('--custom-primary-hover', 'color-mix(in srgb, var(--primary-action) 91%, black)');
-        style.setProperty('--custom-primary-pressed', 'color-mix(in srgb, var(--primary-action) 80%, black)');
-        style.setProperty('--custom-emblem-opacity', '0');
-        return () => {
-            style.removeProperty('--custom-light-accent');
-            style.removeProperty('--custom-dark-accent');
-            style.removeProperty('--custom-primary-action');
-            style.removeProperty('--custom-dark-action');
-            style.removeProperty('--custom-primary-hover');
-            style.removeProperty('--custom-primary-pressed');
-            style.removeProperty('--custom-emblem-opacity');
-        };
-    }, [themeColor]);
-
-    useLayoutEffect(() => {
-        const root = document.documentElement;
-        root.dataset.bodyFont = activeTypography.font;
-        root.style.setProperty('--reading-size', `${activeTypography.size}px`);
-        return () => {
-            delete root.dataset.bodyFont;
-            root.style.removeProperty('--reading-size');
-        };
-    }, [activeTypography.font, activeTypography.size]);
-
-    useLayoutEffect(() => {
-        const root = document.documentElement;
-        root.style.setProperty('--control-blur', `${backgroundEffects.controlBlur}px`);
-        return () => {
-            root.style.removeProperty('--control-blur');
-        };
-    }, [backgroundEffects.controlBlur]);
 
     const closeMenus = useCallback(() => {
         setBookmarkMenuPid(null);
@@ -167,11 +90,7 @@ export function useAppViewModel(controller: AppController) {
     const closeTypography = useCallback(() => {
         setTypographyPreview(null);
         setTypographyOpen(false);
-    }, []);
-    const saveTypography = useCallback((next: Typography) => {
-        writePreference('typography', JSON.stringify(next));
-        setTypography(next);
-    }, []);
+    }, [setTypographyPreview]);
     const closeReport = useCallback(() => setReportTarget(null), []);
     const openNotifications = useCallback(() => setNotificationsOpen(true), [setNotificationsOpen]);
     const closeNotifications = useCallback(() => setNotificationsOpen(false), [setNotificationsOpen]);
@@ -206,11 +125,6 @@ export function useAppViewModel(controller: AppController) {
         [saveBlockingWords],
     );
 
-    const changeThemeColor = useCallback((color: string | null) => {
-        setThemeColor(color);
-        writePreference('theme-color', color ?? '');
-    }, []);
-
     const reported = useCallback(() => {
         setReportTarget(null);
         setToast(isDemo ? '演示举报已提交' : '举报已提交');
@@ -234,16 +148,6 @@ export function useAppViewModel(controller: AppController) {
         if (currentDetailHole) closeHoleDetails();
         else setSelectedHole(null);
     }, [closeHoleDetails, currentDetailHole, setSelectedHole]);
-
-    const openHoleFromNotification = useCallback(
-        (pid: number) => void openHoleDetails(pid),
-        [openHoleDetails],
-    );
-
-    const openReferenceInSheet = useCallback(
-        (pid: number, source: Hole) => void openReferencedPid(pid, source),
-        [openReferencedPid],
-    );
 
     const onDesktopAccountMenuOpenChange = useCallback(
         (open: boolean) => setAccountMenu(open ? 'desktop' : null),
@@ -269,7 +173,7 @@ export function useAppViewModel(controller: AppController) {
             blockingWordsCount: blocking.words.length,
             hasBackground: Boolean(background),
             themeColor,
-            readingSize: typography.size,
+            readingSize: savedReadingSize,
             updateAvailable,
             onSwitchBookmarks: switchBookmarks,
             onCreateBookmark: createEmptyBookmark,
@@ -300,7 +204,7 @@ export function useAppViewModel(controller: AppController) {
             switchBookmarks,
             tags,
             themeColor,
-            typography.size,
+            savedReadingSize,
             updateAvailable,
         ],
     );
@@ -308,20 +212,13 @@ export function useAppViewModel(controller: AppController) {
     return {
         accountState,
         accountMenu,
-        background,
-        backgroundEffects,
-        setBackgroundEffects,
-        applyBackground,
+        ...appearance,
         backgroundOpen,
         aboutOpen,
         scoresOpen,
-        themeColor,
         themeColorOpen,
-        typography: activeTypography,
-        setTypographyPreview,
         typographyOpen,
         closeTypography,
-        saveTypography,
         reportTarget,
         setReportTarget,
         bookmarkFallbackFocusRef,
@@ -344,14 +241,11 @@ export function useAppViewModel(controller: AppController) {
         closeBlockingWords,
         closeBookmarkDelete,
         saveBlockingWords: saveBlockingWordsAction,
-        changeThemeColor,
         reported,
         refreshFeed,
         publishHole,
         closeDiscussion,
         goBackInDiscussion: goBackInHoleDetails,
-        openHoleFromNotification,
-        openReferenceInSheet,
         onDesktopAccountMenuOpenChange,
         onMobileAccountMenuOpenChange,
     };

@@ -1,4 +1,4 @@
-import { CloseRegular } from '@mingcute/react/core-regular';
+import { CloseRegular } from './icons';
 import type { ComponentProps } from 'react';
 import { IconButton } from './IconButton';
 import { ICON_SIZE } from './iconSizes';

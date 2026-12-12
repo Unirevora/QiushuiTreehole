@@ -1,4 +1,4 @@
-import { ArrowRightUpRegular, GithubRegular } from '@mingcute/react/core-regular';
+import { ArrowRightUpRegular, GithubRegular } from '../../components/icons';
 import { SettingsDialog } from './SettingsDialog';
 import { ICON_SIZE } from '../../components/iconSizes';
 import { projectUrl } from '../../lib/releaseUpdate';

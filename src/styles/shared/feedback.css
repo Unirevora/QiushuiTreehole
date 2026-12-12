@@ -127,7 +127,7 @@
 
 .error-state button,
 .load-comments {
-  min-height: 34px;
+  min-height: var(--control-size);
   padding: 0 13px;
   border: 1px solid var(--border-strong);
   border-radius: 5px;

@@ -1,4 +1,4 @@
-import { ArrowLeftRegular, CloseRegular, Loading3Regular } from '@mingcute/react/core-regular';
+import { ArrowLeftRegular, CloseRegular, Loading3Regular } from '../../components/icons';
 import type { CSSProperties, ReactNode } from 'react';
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { ReportTarget } from '../../api';
@@ -9,6 +9,7 @@ import { SegmentedControl } from '../../components/SegmentedControl';
 import { ToggleSwitch } from '../../components/ToggleSwitch';
 import { WindowCloseButton } from '../../components/WindowCloseButton';
 import type { DiscussionCache } from '../../lib/discussionCache';
+import { scrollBehavior } from '../../lib/motion';
 import { THREAD_OWNER, commentAuthorKey, commentSender, formatTime } from '../../lib/presentation';
 import { useSheetHeight } from '../../lib/useSheetHeight';
 import type { CommentViewMode, Hole, PostingIdentity, TreeholeComment } from '../../types';
@@ -108,7 +109,7 @@ export function CommentsPanel({
         row.focus({ preventScroll: true });
         row.scrollIntoView?.({
             block: displayMode === 'modal' ? 'start' : 'nearest',
-            behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+            behavior: scrollBehavior(),
         });
         const timer = window.setTimeout(() => setLocated(null), 2400);
         return () => window.clearTimeout(timer);

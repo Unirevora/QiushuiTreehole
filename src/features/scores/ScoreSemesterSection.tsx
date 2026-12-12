@@ -1,4 +1,4 @@
-import { DownRegular } from '@mingcute/react/core-regular';
+import { DownRegular } from '../../components/icons';
 import { memo, useId } from 'react';
 import { scoreTone, scoreToneStyle } from '../../lib/scoreColors';
 import type { ScoreSemester } from '../../lib/scores';

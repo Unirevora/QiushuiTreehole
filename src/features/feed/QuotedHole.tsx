@@ -1,5 +1,5 @@
 import type { BlockingFilter } from '../../lib/blockingWords';
-import { AwardRegular } from '@mingcute/react/core-regular';
+import { AwardRegular } from '../../components/icons';
 import { BlockedContentBanner } from './BlockedContentBanner';
 import { useEffect, useState } from 'react';
 import { holeCache } from '../../api';

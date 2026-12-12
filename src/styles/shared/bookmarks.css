@@ -29,7 +29,7 @@
   align-items: center;
   gap: 9px;
   width: 100%;
-  height: 34px;
+  height: var(--control-size);
   padding: 0 9px;
   border: 0;
   border-radius: 8px;
@@ -86,9 +86,6 @@
   color: var(--on-accent);
   font-size: var(--font-size-11);
   font-weight: 600;
-  transition:
-    border-color 140ms ease,
-    background-color 140ms ease;
 }
 
 .small-primary:hover:not(:disabled) {

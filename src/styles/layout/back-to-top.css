@@ -19,10 +19,10 @@
   pointer-events: none;
   transition:
     opacity 200ms ease,
-    translate 240ms var(--glass-ease),
-    scale 240ms var(--glass-ease),
-    background-color 240ms var(--glass-ease),
-    color 240ms var(--glass-ease);
+    translate var(--motion-control),
+    scale var(--motion-control),
+    background-color var(--motion-control),
+    color var(--motion-control);
 }
 
 .back-to-top[data-visible] {

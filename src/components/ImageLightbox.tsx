@@ -1,4 +1,4 @@
-import { FullscreenRegular, ZoomInRegular, ZoomOutRegular } from '@mingcute/react/core-regular';
+import { FullscreenRegular, ZoomInRegular, ZoomOutRegular } from './icons';
 import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { useBodyClass } from '../lib/useOverlayLayer';

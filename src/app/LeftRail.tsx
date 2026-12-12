@@ -1,4 +1,4 @@
-import { BookmarkRegular, CoinRegular, Home4Regular, User4Regular } from '@mingcute/react/core-regular';
+import { FeedNavigationButtons } from './FeedNavigationButtons';
 import { memo } from 'react';
 import { isDemo } from '../api';
 import { AccountMenu } from '../features/account/AccountMenu';
@@ -56,34 +56,11 @@ export const LeftRail = memo(function LeftRail({
                 onOpenScores={onOpenScores}
             />
             <nav aria-label="主导航">
-                <button type="button" className={mode === 'latest' ? 'active' : ''} onClick={onGoHome}>
-                    <Home4Regular size={ICON_SIZE.navigation} />
-                    <span>最新</span>
-                </button>
-                <button
-                    type="button"
-                    className={mode === 'bookmarks' ? 'active' : ''}
-                    onClick={() => onSwitchMode('bookmarks')}
-                >
-                    <BookmarkRegular size={ICON_SIZE.navigation} />
-                    <span>关注</span>
-                </button>
-                <button
-                    type="button"
-                    className={mode === 'bounty' ? 'active' : ''}
-                    onClick={() => onSwitchMode('bounty')}
-                >
-                    <CoinRegular size={ICON_SIZE.navigation} />
-                    <span>悬赏</span>
-                </button>
-                <button
-                    type="button"
-                    className={mode === 'mine' ? 'active' : ''}
-                    onClick={() => onSwitchMode('mine')}
-                >
-                    <User4Regular size={ICON_SIZE.navigation} />
-                    <span>我的</span>
-                </button>
+                <FeedNavigationButtons
+                    mode={mode}
+                    iconSize={ICON_SIZE.navigation}
+                    onSwitchMode={(next) => (next === 'latest' ? onGoHome() : onSwitchMode(next))}
+                />
             </nav>
             {compactSideTools && (
                 <div className="rail-context-tools" aria-label="内容管理">

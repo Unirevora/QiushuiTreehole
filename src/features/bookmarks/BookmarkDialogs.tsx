@@ -5,7 +5,7 @@ import {
     Delete2Regular,
     FolderRegular,
     Loading3Regular,
-} from '@mingcute/react/core-regular';
+} from '../../components/icons';
 import { type FormEvent, type RefObject, useRef, useState } from 'react';
 import { IconButton } from '../../components/IconButton';
 import type { BookmarkGroup } from '../../types';

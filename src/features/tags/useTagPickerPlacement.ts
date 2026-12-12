@@ -1,5 +1,38 @@
 import { type RefObject, useLayoutEffect, useRef } from 'react';
 
+/** The portal follows the anchor, but its size and mobile clearances come from the layout. */
+export function positionTagSubmenu(anchor: HTMLElement, panel: HTMLElement, placement: 'left' | 'right') {
+    let frame = 0;
+    const place = () => {
+        frame = 0;
+        const rect = anchor.getBoundingClientRect();
+        const style = getComputedStyle(panel);
+        const pixels = (name: string) => Number.parseFloat(style.getPropertyValue(name)) || 0;
+        const gap = pixels('--space-2');
+        const topBar = pixels('--mobile-topbar-height');
+        const nav = pixels('--mobile-nav-height');
+        const width = panel.offsetWidth;
+        const height = panel.offsetHeight;
+        const side = placement === 'right' ? rect.right + gap : rect.left - width - gap;
+        const top = topBar ? rect.bottom + pixels('--space-1') : rect.top;
+        const left = topBar ? pixels('--space-4') : side;
+        panel.style.top = `${Math.max(topBar + gap, Math.min(top, window.innerHeight - height - nav - gap))}px`;
+        panel.style.left = `${Math.max(gap, Math.min(left, window.innerWidth - width - gap))}px`;
+    };
+    const schedule = (event: Event) => {
+        if (frame || (event.target instanceof Element && !event.target.contains(anchor))) return;
+        frame = window.requestAnimationFrame(place);
+    };
+    place();
+    window.addEventListener('resize', schedule);
+    window.addEventListener('scroll', schedule, true);
+    return () => {
+        window.removeEventListener('resize', schedule);
+        window.removeEventListener('scroll', schedule, true);
+        window.cancelAnimationFrame(frame);
+    };
+}
+
 export function useTagPickerPlacement(triggerRef: RefObject<HTMLElement | null>, open: boolean) {
     const popoverRef = useRef<HTMLDivElement>(null);
 

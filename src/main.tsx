@@ -3,16 +3,10 @@ import { createRoot } from 'react-dom/client';
 import App from './App';
 import styles from './styles.css?inline';
 import favicon from './assets/favicon.svg?raw';
-import headingFont from './assets/fonts/qiushui-heading.woff2?inline';
 import headingFontLicense from './assets/fonts/source-han-serif-OFL.txt?raw';
-import bodyFont from './assets/fonts/qiushui-body.woff2?inline';
 import bodyFontLicense from './assets/fonts/source-han-sans-OFL.txt?raw';
 
 const faviconUrl = `data:image/svg+xml,${encodeURIComponent(favicon)}`;
-// Qiushui Heading is a subset of Adobe Source Han Serif SC SemiBold.
-const headingFontStyles = `/*${headingFontLicense}*/\n@font-face{font-family:QiushuiHeading;src:url("${headingFont}") format("woff2");font-weight:600;font-display:swap;}`;
-// Qiushui Body is based on Adobe Source Han Sans SC VF 2.005R, limited to Medium–Bold.
-const bodyFontStyles = `/*${bodyFontLicense}*/\n@font-face{font-family:QiushuiBody;src:url("${bodyFont}") format("woff2");font-weight:500 700;font-display:swap;}`;
 
 const isNewTreeholePage =
     window.location.hostname === 'treehole.pku.edu.cn' && window.location.pathname.startsWith('/ch/');
@@ -70,7 +64,7 @@ function startQiushuiTreehole() {
         if (!document.getElementById('qiushui-treehole-styles')) {
             const style = document.createElement('style');
             style.id = 'qiushui-treehole-styles';
-            style.textContent = [headingFontStyles, bodyFontStyles, styles].join('\n');
+            style.textContent = `/*${headingFontLicense}\n${bodyFontLicense}*/\n${styles}`;
             document.head.appendChild(style);
         }
         let root = document.getElementById('qiushui-treehole-root') ?? document.getElementById('root');

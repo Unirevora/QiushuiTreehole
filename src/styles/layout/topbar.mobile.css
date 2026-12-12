@@ -1,6 +1,6 @@
 @media (max-width: 760px) {
   .main-column {
-    --topbar-height: 56px;
+    --topbar-height: var(--mobile-topbar-height);
   }
 
   .topbar {
@@ -9,8 +9,8 @@
   }
 
   .topbar-actions > .icon-button {
-    width: 34px;
-    min-width: 34px;
+    width: var(--control-size);
+    min-width: var(--control-size);
     height: 36px;
   }
 
@@ -50,7 +50,7 @@
 
   .search-history {
     position: fixed;
-    top: 53px;
+    top: calc(var(--mobile-topbar-height) - 3px);
     right: 10px;
     left: 10px;
   }

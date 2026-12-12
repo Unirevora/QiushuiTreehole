@@ -15,7 +15,7 @@
 .expandable-rich-text.has-overflow .expandable-rich-text-content {
   max-height: calc(var(--collapsed-lines) * 1lh);
   overflow: clip;
-  transition: max-height 260ms var(--glass-ease);
+  transition: max-height var(--text-reveal-size);
 }
 
 .expandable-rich-text.has-overflow.expanded .expandable-rich-text-content {

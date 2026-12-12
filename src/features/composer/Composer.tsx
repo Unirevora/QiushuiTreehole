@@ -5,7 +5,7 @@ import {
     Loading3Regular,
     PicRegular,
     SendRegular,
-} from '@mingcute/react/core-regular';
+} from '../../components/icons';
 import type { FormEvent } from 'react';
 import { useState } from 'react';
 import { publishHole } from '../../api';

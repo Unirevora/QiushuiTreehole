@@ -1,6 +1,6 @@
 @media (max-width: 760px) {
   .back-to-top {
-    bottom: calc(72px - 58px);
+    bottom: var(--mobile-floating-gap);
     right: var(--space-3);
   }
 }

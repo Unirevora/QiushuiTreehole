@@ -4,7 +4,7 @@ import {
     Loading3Regular,
     PicRegular,
     SendRegular,
-} from '@mingcute/react/core-regular';
+} from '../../components/icons';
 import { type FormEvent } from 'react';
 import { publishComment } from '../../api';
 import { IconButton } from '../../components/IconButton';

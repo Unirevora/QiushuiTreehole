@@ -1,4 +1,4 @@
-import { WarningRegular } from '@mingcute/react/core-regular';
+import { WarningRegular } from '../components/icons';
 import { useEffect, useState } from 'react';
 import { AUTH_EXPIRED_EVENT, redirectToTreeholeLogin } from '../api';
 import { Notice } from '../components/Notice';

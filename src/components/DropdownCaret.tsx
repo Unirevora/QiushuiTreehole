@@ -1,4 +1,4 @@
-import { DownRegular } from '@mingcute/react/core-regular';
+import { DownRegular } from './icons';
 import { ICON_SIZE } from './iconSizes';
 
 export function DropdownCaret() {

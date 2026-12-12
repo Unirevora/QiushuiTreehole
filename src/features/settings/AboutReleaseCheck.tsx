@@ -1,4 +1,4 @@
-import { ArrowRightUpRegular, Refresh3Regular } from '@mingcute/react/core-regular';
+import { ArrowRightUpRegular, Refresh3Regular } from '../../components/icons';
 import { ICON_SIZE } from '../../components/iconSizes';
 import { useReleaseUpdate } from './useReleaseUpdate';
 

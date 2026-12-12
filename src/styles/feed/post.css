@@ -11,8 +11,8 @@
   background: var(--surface-raised);
   cursor: pointer;
   transition:
-    border-color 280ms var(--glass-ease),
-    box-shadow 280ms var(--glass-ease);
+    border-color var(--motion-surface),
+    box-shadow var(--motion-surface);
 }
 
 .hole-row:hover,

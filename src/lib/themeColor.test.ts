@@ -14,6 +14,21 @@ test('only accepts complete hexadecimal accent colors', () => {
     }
 });
 
+test('the contrast search preserves the exact rounded colors used for existing preferences', () => {
+    expect(themeColorPalette('#a47c34')).toEqual({
+        light: '#7d5e28',
+        dark: '#c5ab7d',
+        action: '#8b692c',
+        darkAction: '#8b692c',
+    });
+    expect(themeColorPalette('#426489')).toEqual({
+        light: '#426489',
+        dark: '#9fb0c3',
+        action: '#426489',
+        darkAction: '#4f6f91',
+    });
+});
+
 test('extreme accent colors stay readable in both themes and on primary buttons', () => {
     for (const color of ['#000000', '#ffffff', '#ffff00', '#0000ff', '#00ff77', '#b02020']) {
         const palette = themeColorPalette(color);

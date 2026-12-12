@@ -80,9 +80,6 @@
   color: var(--on-accent-warm);
   font-size: var(--type-action);
   font-weight: 600;
-  transition:
-    background-color 180ms ease,
-    scale 180ms ease;
 }
 
 .search-submit:hover {
@@ -170,7 +167,7 @@
   align-items: center;
   gap: 9px;
   min-width: 0;
-  height: 34px;
+  height: var(--control-size);
   padding: 0 9px;
   border: 0;
   border-radius: 8px;
@@ -248,4 +245,5 @@
   font-size: var(--font-size-8);
   font-weight: 700;
   line-height: 1;
+  animation: fade-in var(--motion-fade) backwards;
 }

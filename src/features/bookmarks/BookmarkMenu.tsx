@@ -1,4 +1,4 @@
-import { AddRegular, CheckRegular } from '@mingcute/react/core-regular';
+import { AddRegular, CheckRegular } from '../../components/icons';
 import type { FormEvent } from 'react';
 import { useState } from 'react';
 import type { BookmarkGroup, Hole } from '../../types';

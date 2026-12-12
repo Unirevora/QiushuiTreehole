@@ -173,11 +173,15 @@
 }
 
 .theme-preview-light {
+  --preview-accent: var(--custom-light-accent, var(--default-light-accent));
+  --preview-action: var(--custom-primary-action, var(--default-light-action));
   --preview-ink: var(--preview-light-ink);
   background: var(--preview-light);
 }
 
 .theme-preview-dark {
+  --preview-accent: var(--custom-dark-accent, var(--default-dark-accent));
+  --preview-action: var(--custom-dark-action, var(--default-dark-action));
   --preview-ink: var(--preview-dark-ink);
   background: var(--preview-dark);
 }

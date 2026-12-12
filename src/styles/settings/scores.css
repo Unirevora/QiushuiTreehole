@@ -95,7 +95,7 @@
 }
 
 .score-semester-toggle svg {
-  transition: rotate 260ms var(--glass-ease);
+  transition: rotate var(--text-reveal-size);
 }
 
 .score-semester-toggle[aria-expanded='false'] svg {
@@ -105,7 +105,7 @@
 .score-semester-body {
   display: grid;
   grid-template-rows: 1fr;
-  transition: grid-template-rows 280ms var(--glass-ease);
+  transition: grid-template-rows var(--motion-surface);
 }
 
 .score-semester-body[data-collapsed] {
@@ -115,7 +115,7 @@
 .score-semester-body > .score-course-list {
   min-height: 0;
   overflow: hidden;
-  transition: opacity 220ms ease;
+  transition: opacity var(--motion-fade);
 }
 
 .score-semester-body[data-collapsed] > .score-course-list {

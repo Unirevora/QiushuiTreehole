@@ -1,7 +1,5 @@
 import { useCallback, useLayoutEffect, useRef, type RefObject } from 'react';
-
-const duration = 260;
-const easing = 'cubic-bezier(0.16, 1, 0.3, 1)';
+import { prefersReducedMotion, sheetTiming } from './motion';
 
 export function useSheetHeight(
     ref: RefObject<HTMLElement | null>,
@@ -20,16 +18,11 @@ export function useSheetHeight(
             const from = running ? sheet.offsetHeight : naturalHeight.current;
             animation.current?.cancel();
             naturalHeight.current = height;
-            if (
-                from === undefined ||
-                Math.abs(from - height) < 1 ||
-                window.matchMedia('(prefers-reduced-motion: reduce)').matches
-            )
-                return;
-            animation.current = sheet.animate([{ height: `${from}px` }, { height: `${height}px` }], {
-                duration,
-                easing,
-            });
+            if (from === undefined || Math.abs(from - height) < 1 || prefersReducedMotion()) return;
+            animation.current = sheet.animate(
+                [{ height: `${from}px` }, { height: `${height}px` }],
+                sheetTiming(sheet, 'resize'),
+            );
         },
         [active, ref],
     );

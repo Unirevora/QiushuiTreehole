@@ -1,5 +1,5 @@
 import { memo } from 'react';
-import { AwardRegular, Loading3Regular } from '@mingcute/react/core-regular';
+import { AwardRegular, Loading3Regular } from '../../components/icons';
 import type { CSSProperties } from 'react';
 import type { ReportTarget } from '../../api';
 import { commentColorIndex, commentColorToken } from '../../commentColors';

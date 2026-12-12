@@ -1,4 +1,4 @@
-import { type CSSProperties } from 'react';
+import { backgroundStyle } from '../lib/backgroundEffects';
 import { usePostActions } from '../features/feed/PostCard';
 import { useMediaQuery } from '../lib/useMediaQuery';
 import { AppOverlays } from './AppOverlays';
@@ -77,14 +77,7 @@ export function AppView({ controller }: { controller: AppController }) {
     return (
         <div
             className={`app-shell${background ? ' has-custom-background' : ''}`}
-            style={
-                background
-                    ? ({
-                          '--background-opacity': 1 - backgroundEffects.transparency / 100,
-                          '--background-blur': `${backgroundEffects.backgroundBlur}px`,
-                      } as CSSProperties)
-                    : undefined
-            }
+            style={background ? backgroundStyle(backgroundEffects) : undefined}
             onClick={view.closeMenus}
         >
             {background && (
@@ -230,12 +223,10 @@ export function AppView({ controller }: { controller: AppController }) {
                 onCloseDiscussion={view.closeDiscussion}
                 onBackInDiscussion={view.goBackInDiscussion}
                 onUpdateHole={updateHole}
-                onOpenReferencedPid={view.openReferenceInSheet}
                 onNotice={setToast}
                 onReport={view.setReportTarget}
                 notificationsOpen={notificationsOpen}
                 onCloseNotifications={view.closeNotifications}
-                onOpenHole={view.openHoleFromNotification}
                 onReadChanged={refreshUnreadCount}
                 blockingWordsOpen={blockingWordsOpen}
                 blockingWordsBusy={blockingWordsBusy}

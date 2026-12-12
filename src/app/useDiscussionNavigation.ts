@@ -37,29 +37,31 @@ export function useDiscussionNavigation({
         setDetailStack((current) => (current.some((hole) => blocking.match(hole)) ? [] : current));
     }, [blocking]);
 
-    const closeHoleDetails = useCallback(() => {
+    const cancelDetailRequest = useCallback(() => {
         detailRequestController.current?.abort();
         detailRequestController.current = null;
         setDetailLoadingPid(null);
-        setDetailStack([]);
     }, []);
+
+    useEffect(() => () => detailRequestController.current?.abort(), []);
+
+    const closeHoleDetails = useCallback(() => {
+        cancelDetailRequest();
+        setDetailStack([]);
+    }, [cancelDetailRequest]);
 
     const goBackInHoleDetails = useCallback(() => {
-        detailRequestController.current?.abort();
-        detailRequestController.current = null;
-        setDetailLoadingPid(null);
+        cancelDetailRequest();
         setDetailStack((current) => (current.length > 1 ? current.slice(0, -1) : current));
-    }, []);
+    }, [cancelDetailRequest]);
 
     const toggleCommentView = useCallback(() => {
-        setCommentViewMode((current) => {
-            if (current === 'modal' && selectedHole) {
-                setExpandedCommentPids((pids) => new Set(pids).add(selectedHole.pid));
-                setSelectedHole(null);
-            }
-            return current === 'modal' ? 'inline' : 'modal';
-        });
-    }, [selectedHole]);
+        if (commentViewMode === 'modal' && selectedHole) {
+            setExpandedCommentPids((pids) => new Set(pids).add(selectedHole.pid));
+            setSelectedHole(null);
+        }
+        setCommentViewMode((current) => (current === 'modal' ? 'inline' : 'modal'));
+    }, [commentViewMode, selectedHole]);
 
     const openComments = useCallback(
         (hole: Hole) => {
@@ -85,55 +87,30 @@ export function useDiscussionNavigation({
         });
     }, []);
 
-    const openReferencedPid = useCallback(
-        async (pid: number, source: Hole) => {
-            if (!Number.isSafeInteger(pid) || pid <= 0 || pid === source.pid) return;
+    // A notification starts a new stack. A reference retains the current path for the back button.
+    const openHoleDetails = useCallback(
+        async (pid: number, source?: Hole) => {
+            if (!Number.isSafeInteger(pid) || pid <= 0 || pid === source?.pid) return;
             detailRequestController.current?.abort();
             const controller = new AbortController();
             detailRequestController.current = controller;
             setSelectedHole(null);
-            setDetailStack((current) => (current.length ? current : [source]));
+            setDetailStack((current) => {
+                if (!source) return [];
+                return current.length ? current : [source];
+            });
             setDetailLoadingPid(pid);
             try {
                 const target =
                     holesRef.current.find((hole) => hole.pid === pid) ??
                     (await holeCache.load(pid, controller.signal));
                 if (controller.signal.aborted) return;
-                setDetailStack((current) => {
-                    const base = current.length ? current : [source];
-                    return base.at(-1)?.pid === target.pid ? base : [...base, target];
-                });
-            } catch (nextError) {
-                if ((nextError as Error).name !== 'AbortError') {
-                    setToast(nextError instanceof Error ? nextError.message : `无法打开 #${pid}`);
-                }
-            } finally {
-                if (detailRequestController.current === controller) {
-                    detailRequestController.current = null;
-                    setDetailLoadingPid(null);
-                }
-            }
-        },
-        [setToast],
-    );
-
-    const openHoleDetails = useCallback(
-        async (pid: number) => {
-            if (!Number.isSafeInteger(pid) || pid <= 0) return;
-            detailRequestController.current?.abort();
-            const controller = new AbortController();
-            detailRequestController.current = controller;
-            setSelectedHole(null);
-            setDetailStack([]);
-            setDetailLoadingPid(pid);
-            try {
-                const target =
-                    holesRef.current.find((hole) => hole.pid === pid) ??
-                    (await holeCache.load(pid, controller.signal));
-                if (!controller.signal.aborted) setDetailStack([target]);
-            } catch (nextError) {
-                if ((nextError as Error).name !== 'AbortError') {
-                    setToast(nextError instanceof Error ? nextError.message : `无法打开 #${pid}`);
+                setDetailStack((current) =>
+                    current.at(-1)?.pid === target.pid ? current : [...current, target],
+                );
+            } catch (error) {
+                if (!controller.signal.aborted && (error as Error)?.name !== 'AbortError') {
+                    setToast(error instanceof Error ? error.message : `无法打开 #${pid}`);
                 }
             } finally {
                 if (detailRequestController.current === controller) {
@@ -170,7 +147,6 @@ export function useDiscussionNavigation({
         closeHoleDetails,
         goBackInHoleDetails,
         openHoleDetails,
-        openReferencedPid,
         resetDiscussions,
         mapOpenHoles,
         currentDetailHole: detailStack.at(-1) ?? null,

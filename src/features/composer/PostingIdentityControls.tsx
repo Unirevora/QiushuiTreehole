@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { CheckRegular, User4Regular } from '@mingcute/react/core-regular';
+import { CheckRegular, User4Regular } from '../../components/icons';
 import { authorizeIdentityLabels } from '../../api';
 import { DropdownCaret } from '../../components/DropdownCaret';
 import { ToggleSwitch } from '../../components/ToggleSwitch';

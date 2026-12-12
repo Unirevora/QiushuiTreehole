@@ -9,7 +9,7 @@
     grid-auto-flow: column;
     grid-auto-columns: minmax(0, 1fr);
     grid-template-rows: minmax(0, 1fr);
-    height: calc(58px + env(safe-area-inset-bottom));
+    height: var(--mobile-nav-inset);
     padding-bottom: env(safe-area-inset-bottom);
     border-top: 1px solid var(--border);
   }
@@ -26,7 +26,6 @@
     background: transparent;
     color: var(--text-tertiary);
     font-size: var(--font-size-10);
-    transition: color 140ms ease;
   }
 
   .mobile-nav button[aria-current='page'] {

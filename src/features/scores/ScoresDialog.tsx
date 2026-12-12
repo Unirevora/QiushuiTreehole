@@ -1,4 +1,4 @@
-import { ArrowRightUpRegular, Refresh3Regular, SchoolRegular } from '@mingcute/react/core-regular';
+import { ArrowRightUpRegular, Refresh3Regular, SchoolRegular } from '../../components/icons';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { officialScoreUrl } from '../../api/scores';
 import { ToggleSwitch } from '../../components/ToggleSwitch';

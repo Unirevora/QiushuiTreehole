@@ -8,7 +8,7 @@ import {
     Search2Regular,
     SunRegular,
     WindowsRegular,
-} from '@mingcute/react/core-regular';
+} from '../components/icons';
 import { type FormEvent, memo, type RefObject, useState } from 'react';
 import { TextWithHoleIds } from '../components/HoleId';
 import { IconButton } from '../components/IconButton';

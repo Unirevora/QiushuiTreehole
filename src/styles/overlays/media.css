@@ -34,6 +34,7 @@
   box-shadow: var(--lightbox-shadow);
   cursor: zoom-in;
   opacity: 0;
+  transition: opacity var(--motion-fade);
   user-select: none;
   -webkit-user-drag: none;
 }
@@ -70,8 +71,8 @@
 
 .image-lightbox-toolbar button {
   display: inline-flex;
-  height: 34px;
-  min-width: 34px;
+  height: var(--control-size);
+  min-width: var(--control-size);
   align-items: center;
   justify-content: center;
   gap: 6px;

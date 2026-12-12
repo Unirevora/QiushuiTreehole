@@ -29,16 +29,7 @@
   border: 0;
   background: var(--sheet-scrim);
   cursor: default;
-  animation: fade-in 200ms ease both;
-}
-
-@supports (backdrop-filter: blur(1px)) {
-  @media (prefers-reduced-transparency: no-preference) {
-    .drawer-scrim {
-      -webkit-backdrop-filter: blur(var(--sheet-blur)) saturate(1.08);
-      backdrop-filter: blur(var(--sheet-blur)) saturate(1.08);
-    }
-  }
+  animation: var(--motion-scrim-in);
 }
 
 :is(.comments-drawer, .notification-dialog, .preferences-dialog) {
@@ -47,7 +38,6 @@
   border-radius: var(--sheet-radius);
   background: var(--sheet-bg);
   box-shadow: var(--sheet-shadow);
-  animation: sheet-rise 260ms var(--glass-ease) backwards;
   transition:
     height 300ms var(--glass-ease),
     max-height 300ms var(--glass-ease);
@@ -58,7 +48,6 @@
   display: flex;
   flex-direction: column;
   min-height: 0;
-  animation: none;
 }
 
 .comments-layer,
@@ -74,7 +63,7 @@
   position: relative;
   width: min(810px, calc(100% - 48px));
   min-height: 0;
-  animation: discussion-rise 220ms var(--glass-ease) backwards;
+  animation: var(--motion-rise-in);
 }
 
 .discussion-sheet-content {
@@ -83,13 +72,6 @@
   gap: var(--discussion-gap, 12px);
   min-height: 0;
   max-height: min(760px, calc(100dvh - var(--discussion-vertical-inset, 48px)));
-}
-
-@keyframes discussion-rise {
-  from {
-    opacity: 0;
-    translate: 0 8px;
-  }
 }
 
 .notification-dialog {
@@ -123,10 +105,4 @@
   font-size: var(--font-size-12);
   pointer-events: none;
   animation: fade-in 160ms 140ms backwards;
-}
-
-@keyframes fade-in {
-  from {
-    opacity: 0;
-  }
 }

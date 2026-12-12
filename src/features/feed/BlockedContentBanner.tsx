@@ -1,4 +1,4 @@
-import { ShieldRegular } from '@mingcute/react/core-regular';
+import { ShieldRegular } from '../../components/icons';
 import { ICON_SIZE } from '../../components/iconSizes';
 import { PostBanner } from '../../components/PostBanner';
 

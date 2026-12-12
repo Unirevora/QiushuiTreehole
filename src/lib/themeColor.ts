@@ -39,41 +39,55 @@ export function themeColorFromHsv(hue: number, saturation: number, value: number
     return themeColorHex([channel(5), channel(3), channel(1)]);
 }
 
-function luminance(rgb: Rgb) {
-    return rgb.reduce((sum, value, index) => {
-        const channel = value / 255;
-        const linear = channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
-        return sum + linear * [0.2126, 0.7152, 0.0722][index];
-    }, 0);
+// All inputs are 8-bit sRGB, including the rounded steps of the contrast search.
+const linearChannels = Array.from({ length: 256 }, (_, value) => {
+    const channel = value / 255;
+    return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+});
+
+function luminance(r: number, g: number, b: number) {
+    return 0.2126 * linearChannels[r] + 0.7152 * linearChannels[g] + 0.0722 * linearChannels[b];
 }
 
-export function themeContrast(first: string, second: string) {
-    const a = luminance(themeColorChannels(first));
-    const b = luminance(themeColorChannels(second));
+function contrast(a: number, b: number) {
     return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
 }
 
-function readableColor(seed: string, background: string, endpoint: number, minimum: number) {
-    const rgb = themeColorChannels(seed);
-    if (themeContrast(seed, background) >= minimum) return seed;
-    const colorAt = (percent: number) =>
-        themeColorHex(rgb.map((value) => Math.round(value + ((endpoint - value) * percent) / 100)));
+function hexLuminance(hex: string) {
+    return luminance(...themeColorChannels(hex));
+}
+
+export function themeContrast(first: string, second: string) {
+    return contrast(hexLuminance(first), hexLuminance(second));
+}
+
+const lightSurface = hexLuminance('#e9dfd5');
+const darkSurface = hexLuminance('#4b4038');
+const lightButtonText = hexLuminance('#fffaf5');
+const darkButtonSurface = hexLuminance('#26201d');
+
+function readableColor(seed: string, background: number, endpoint: number, minimum: number) {
+    const [r, g, b] = themeColorChannels(seed);
+    if (contrast(luminance(r, g, b), background) >= minimum) return seed;
+    const mix = (channel: number, percent: number) =>
+        Math.round(channel + ((endpoint - channel) * percent) / 100);
     let low = 1;
     let high = 100;
     while (low < high) {
         const middle = Math.floor((low + high) / 2);
-        if (themeContrast(colorAt(middle), background) >= minimum) high = middle;
+        const level = luminance(mix(r, middle), mix(g, middle), mix(b, middle));
+        if (contrast(level, background) >= minimum) high = middle;
         else low = middle + 1;
     }
-    return colorAt(low);
+    return themeColorHex([mix(r, low), mix(g, low), mix(b, low)]);
 }
 
 export function themeColorPalette(seed: string) {
-    const action = readableColor(seed, '#fffaf5', 0, 4.75);
+    const action = readableColor(seed, lightButtonText, 0, 4.75);
     return {
-        light: readableColor(seed, '#e9dfd5', 0, 4.5),
-        dark: readableColor(seed, '#4b4038', 255, 4.5),
+        light: readableColor(seed, lightSurface, 0, 4.5),
+        dark: readableColor(seed, darkSurface, 255, 4.5),
         action,
-        darkAction: readableColor(action, '#26201d', 255, 3),
+        darkAction: readableColor(action, darkButtonSurface, 255, 3),
     };
 }

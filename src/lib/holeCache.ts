@@ -2,13 +2,18 @@ import type { Hole } from '../types';
 
 const HOLE_CACHE_TTL_MS = 30_000;
 const HOLE_CACHE_LIMIT = 48;
+type PendingHole = {
+    result: Promise<Hole>;
+    controller: AbortController;
+    consumers: number;
+};
 
 export function createHoleCache(
     loader: (pid: number, signal?: AbortSignal) => Promise<Hole>,
     now: () => number = Date.now,
 ) {
     const cached = new Map<number, { hole: Hole; at: number }>();
-    const pending = new Map<number, Promise<Hole>>();
+    const pending = new Map<number, PendingHole>();
 
     function read(pid: number): Hole | undefined {
         const entry = cached.get(pid);
@@ -30,28 +35,38 @@ export function createHoleCache(
     }
 
     function load(pid: number, signal?: AbortSignal): Promise<Hole> {
+        if (signal?.aborted) return Promise.reject(new DOMException('Aborted', 'AbortError'));
         const hit = read(pid);
         if (hit) return Promise.resolve(hit);
 
         let inflight = pending.get(pid);
         if (!inflight) {
-            inflight = loader(pid)
+            const controller = new AbortController();
+            const result = loader(pid, controller.signal)
                 .then((hole) => {
-                    write(hole);
+                    if (!controller.signal.aborted) write(hole);
                     return hole;
                 })
                 .finally(() => {
                     if (pending.get(pid) === inflight) pending.delete(pid);
                 });
+            inflight = { result, controller, consumers: 0 };
             pending.set(pid, inflight);
         }
 
-        if (!signal) return inflight;
-        if (signal.aborted) return Promise.reject(new DOMException('Aborted', 'AbortError'));
+        const entry = inflight;
+        entry.consumers += 1;
+        if (!signal) return entry.result;
         return new Promise<Hole>((resolve, reject) => {
-            const onAbort = () => reject(new DOMException('Aborted', 'AbortError'));
+            const onAbort = () => {
+                if (--entry.consumers === 0 && pending.get(pid) === entry) {
+                    pending.delete(pid);
+                    entry.controller.abort();
+                }
+                reject(new DOMException('Aborted', 'AbortError'));
+            };
             signal.addEventListener('abort', onAbort, { once: true });
-            inflight.then(
+            entry.result.then(
                 (hole) => {
                     signal.removeEventListener('abort', onAbort);
                     resolve(hole);

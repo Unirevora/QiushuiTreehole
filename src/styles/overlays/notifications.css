@@ -1,3 +1,7 @@
+.notification-layer {
+  z-index: 125;
+}
+
 .notification-dialog {
   width: min(680px, calc(100vw - 48px));
 }
@@ -20,7 +24,7 @@
 }
 
 .notification-header-actions .segmented-option {
-  min-height: 34px;
+  min-height: var(--control-size);
   font-size: var(--type-label);
 }
 
@@ -33,11 +37,7 @@
   border-radius: var(--chip-radius);
   background-color: var(--surface-hover);
   color: var(--text-secondary);
-}
-
-.mark-read-button,
-.load-notifications {
-  min-height: 34px;
+  min-height: var(--control-size);
   padding-inline: 12px;
   border: 0;
   font-size: var(--type-label);

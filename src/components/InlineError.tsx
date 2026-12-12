@@ -1,4 +1,4 @@
-import { InformationRegular } from '@mingcute/react/core-regular';
+import { InformationRegular } from './icons';
 import { TextWithHoleIds } from './HoleId';
 import { ICON_SIZE } from './iconSizes';
 

@@ -1,4 +1,4 @@
-import { InformationRegular, Loading3Regular } from '@mingcute/react/core-regular';
+import { InformationRegular, Loading3Regular } from '../components/icons';
 import { memo, type RefObject } from 'react';
 import { redirectToTreeholeLogin } from '../api';
 import { TextWithHoleIds } from '../components/HoleId';

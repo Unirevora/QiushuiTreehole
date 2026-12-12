@@ -1,11 +1,11 @@
-import { CheckRegular } from '@mingcute/react/core-regular';
+import { CheckRegular } from '../../components/icons';
 import type { PointerEvent as ReactPointerEvent, ReactNode } from 'react';
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { DropdownCaret } from '../../components/DropdownCaret';
 import type { TagNode } from '../../types';
 import { ICON_SIZE } from '../../components/iconSizes';
-import { useTagPickerPlacement } from './useTagPickerPlacement';
+import { positionTagSubmenu, useTagPickerPlacement } from './useTagPickerPlacement';
 
 function tagName(tag: TagNode) {
     return tag.tag_name || tag.name || `标签 ${tag.id}`;
@@ -180,7 +180,6 @@ export function SideTagMenu({
 }) {
     const groups = useMemo(() => buildTagGroups(tags), [tags]);
     const [openGroupId, setOpenGroupId] = useState<number>();
-    const [position, setPosition] = useState({ top: -1000, left: -1000 });
     const rootRef = useRef<HTMLDivElement>(null);
     const submenuRef = useRef<HTMLDivElement>(null);
     const closeTimer = useRef<number | undefined>(undefined);
@@ -188,45 +187,16 @@ export function SideTagMenu({
     const openGroup = groups.find((group) => group.id === openGroupId);
     const selectedGroup = groups.find((group) => group.options.some((tag) => tag.id === value));
 
-    const placeSubmenu = useCallback(() => {
+    useLayoutEffect(() => {
         if (openGroupId === undefined) return;
         const anchor = groupRefs.current.get(openGroupId);
-        if (!anchor) return;
-        const anchorRect = anchor.getBoundingClientRect();
-        const panelWidth = submenuRef.current?.offsetWidth ?? 210;
-        const panelHeight = submenuRef.current?.offsetHeight ?? 240;
-        const isMobileDrawer = window.matchMedia('(max-width: 760px)').matches;
-        const preferredLeft = placement === 'right' ? anchorRect.right + 8 : anchorRect.left - panelWidth - 8;
-        const next = {
-            top: Math.max(
-                isMobileDrawer ? 64 : 8,
-                Math.min(
-                    isMobileDrawer ? anchorRect.bottom + 4 : anchorRect.top,
-                    window.innerHeight - panelHeight - (isMobileDrawer ? 66 : 8),
-                ),
-            ),
-            left: Math.max(
-                8,
-                Math.min(isMobileDrawer ? 16 : preferredLeft, window.innerWidth - panelWidth - 8),
-            ),
-        };
-        setPosition((current) => (current.top === next.top && current.left === next.left ? current : next));
-    }, [openGroupId, placement]);
-
-    useLayoutEffect(() => {
-        placeSubmenu();
-    }, [openGroup?.options.length, placeSubmenu]);
+        const panel = submenuRef.current;
+        if (!anchor || !panel) return;
+        return positionTagSubmenu(anchor, panel, placement);
+    }, [openGroupId, openGroup?.options.length, placement]);
 
     useEffect(() => {
         if (openGroupId === undefined) return;
-        let frame: number | undefined;
-        const schedulePlacement = () => {
-            if (frame !== undefined) return;
-            frame = window.requestAnimationFrame(() => {
-                frame = undefined;
-                placeSubmenu();
-            });
-        };
         const closeWhenOutside = (event: PointerEvent) => {
             const target = event.target as Node;
             if (!rootRef.current?.contains(target) && !submenuRef.current?.contains(target))
@@ -237,17 +207,12 @@ export function SideTagMenu({
         };
         document.addEventListener('pointerdown', closeWhenOutside);
         document.addEventListener('keydown', closeWithEscape);
-        window.addEventListener('resize', schedulePlacement);
-        window.addEventListener('scroll', schedulePlacement, true);
         return () => {
             document.removeEventListener('pointerdown', closeWhenOutside);
             document.removeEventListener('keydown', closeWithEscape);
-            window.removeEventListener('resize', schedulePlacement);
-            window.removeEventListener('scroll', schedulePlacement, true);
             window.clearTimeout(closeTimer.current);
-            if (frame !== undefined) window.cancelAnimationFrame(frame);
         };
-    }, [openGroupId, placeSubmenu]);
+    }, [openGroupId]);
 
     const keepOpen = () => window.clearTimeout(closeTimer.current);
     const closeAfterLeaving = (event: ReactPointerEvent<HTMLElement>) => {
@@ -305,7 +270,6 @@ export function SideTagMenu({
                 createPortal(
                     <div
                         className="popover side-tag-submenu"
-                        style={{ top: position.top, left: position.left }}
                         ref={submenuRef}
                         onPointerEnter={keepOpen}
                         onPointerLeave={closeAfterLeaving}

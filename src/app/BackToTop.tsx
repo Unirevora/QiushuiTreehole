@@ -1,6 +1,7 @@
-import { ArrowToUpRegular } from '@mingcute/react/core-regular';
+import { ArrowToUpRegular } from '../components/icons';
 import { useEffect, useState, type RefObject } from 'react';
 import { ICON_SIZE } from '../components/iconSizes';
+import { scrollBehavior } from '../lib/motion';
 
 const VISIBLE_AFTER_PX = 640;
 
@@ -37,9 +38,7 @@ export function BackToTop({ scrollRef }: { scrollRef: RefObject<HTMLDivElement |
             onClick={() =>
                 scrollRef.current?.scrollTo({
                     top: 0,
-                    behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
-                        ? 'auto'
-                        : 'smooth',
+                    behavior: scrollBehavior('auto'),
                 })
             }
         >

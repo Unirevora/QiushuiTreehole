@@ -1,4 +1,4 @@
-import { Loading3Regular } from '@mingcute/react/core-regular';
+import { Loading3Regular } from '../../components/icons';
 import { ICON_SIZE } from '../../components/iconSizes';
 
 export function PreferenceSaveActions({

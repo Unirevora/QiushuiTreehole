@@ -47,7 +47,7 @@
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  min-height: 34px;
+  min-height: var(--control-size);
   padding: 0 10px;
   border: 0;
   border-radius: var(--radius-sm);
@@ -134,7 +134,7 @@
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  min-height: 34px;
+  min-height: var(--control-size);
   padding: 0 10px;
   border: 0;
   border-radius: var(--radius-sm);
@@ -234,7 +234,7 @@
   translate: var(--space-3) 0;
   transition:
     opacity 200ms ease,
-    translate 240ms var(--glass-ease);
+    translate var(--motion-control);
 }
 
 .side-bookmark-row:hover > .side-bookmark-delete,

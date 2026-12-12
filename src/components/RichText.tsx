@@ -1,27 +1,29 @@
 import type { CSSProperties, ReactNode } from 'react';
-import { Fragment, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { observeTextHeight } from '../lib/observeTextHeight';
 import { displayText } from '../normalize';
 
 const NO_HIGHLIGHTS: readonly string[] = [];
-const MAX_HIGHLIGHTERS = 32;
-const highlighters = new Map<string, ReturnType<typeof createHighlighter>>();
+const highlighters = new WeakMap<readonly string[], (text: string) => ReactNode>();
 const identityHighlighter = (text: string) => text;
+const linkOrPid = /(https?:\/\/[^\s]+|#?\d{5,})/;
 
-function escapeRegExp(value: string) {
-    return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
-
-function createHighlighter(terms: readonly string[]) {
+function highlighterFor(terms: readonly string[]) {
+    if (!terms.length) return identityHighlighter;
+    const cached = highlighters.get(terms);
+    if (cached) return cached;
     const usefulTerms = [...new Set(terms.map((term) => term.trim()).filter(Boolean))].sort(
         (left, right) => right.length - left.length,
     );
-    if (!usefulTerms.length) return (text: string) => text;
-    const pattern = new RegExp(`(${usefulTerms.map(escapeRegExp).join('|')})`, 'giu');
-    const foldedTerms = new Set(usefulTerms.map((term) => term.toLocaleLowerCase()));
-    return (text: string) =>
-        text.split(pattern).map((piece, index) =>
-            foldedTerms.has(piece.toLocaleLowerCase()) ? (
+    if (!usefulTerms.length) return identityHighlighter;
+    const alternatives = usefulTerms.map((term) => term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+    const pattern = new RegExp(`(${alternatives.join('|')})`, 'iu');
+    const folded = new Set(usefulTerms.map((term) => term.toLocaleLowerCase()));
+    const highlight = (text: string) => {
+        if (!text) return text;
+        // Locale folding can match a whole segment even when the Unicode regexp did not.
+        return text.split(pattern).map((piece, index) =>
+            piece && folded.has(piece.toLocaleLowerCase()) ? (
                 <mark className="search-highlight" key={index}>
                     {piece}
                 </mark>
@@ -29,27 +31,8 @@ function createHighlighter(terms: readonly string[]) {
                 piece
             ),
         );
-}
-
-function highlighterFor(terms: readonly string[]) {
-    if (!terms.length) return identityHighlighter;
-    const normalized = [...new Set(terms.map((term) => term.trim()).filter(Boolean))].sort(
-        (left, right) => right.length - left.length || left.localeCompare(right),
-    );
-    if (!normalized.length) return identityHighlighter;
-    const cacheKey = normalized.join('\0');
-    let highlight = highlighters.get(cacheKey);
-    if (highlight) {
-        highlighters.delete(cacheKey);
-        highlighters.set(cacheKey, highlight);
-        return highlight;
-    }
-    highlight = createHighlighter(normalized);
-    highlighters.set(cacheKey, highlight);
-    if (highlighters.size > MAX_HIGHLIGHTERS) {
-        const oldest = highlighters.keys().next();
-        if (!oldest.done) highlighters.delete(oldest.value);
-    }
+    };
+    highlighters.set(terms, highlight);
     return highlight;
 }
 
@@ -62,63 +45,51 @@ export function RichText({
     onPid?: (pid: number) => void;
     highlightTerms?: readonly string[];
 }) {
-    const highlight = useMemo(() => highlighterFor(highlightTerms), [highlightTerms]);
     const raw = displayText(text);
-    const pieces = useMemo(
-        () =>
-            raw.split(/(https?:\/\/[^\s]+|#?\d{5,})/g).map((piece, index) => ({
-                piece,
-                content: highlight(piece),
-                isLink: index % 2 === 1 && piece.startsWith('http'),
-                pid:
-                    index % 2 === 1 && !piece.startsWith('http')
-                        ? Number(piece.replace(/^#/, ''))
-                        : undefined,
-            })),
-        [raw, highlight],
-    );
-    return (
-        <>
-            {pieces.map(({ piece, content, isLink, pid }, index) => {
-                if (isLink) {
-                    return (
-                        <a
-                            key={index}
-                            href={piece}
-                            target="_blank"
-                            rel="noreferrer"
-                            onClick={(event) => event.stopPropagation()}
-                        >
-                            {content}
-                        </a>
-                    );
-                }
-                if (pid !== undefined && onPid) {
-                    return (
-                        <button
-                            type="button"
-                            className="inline-pid hole-id"
-                            key={index}
-                            onClick={(event) => {
-                                event.stopPropagation();
-                                onPid(pid);
-                            }}
-                        >
-                            {content}
-                        </button>
-                    );
-                }
-                if (pid !== undefined && piece.startsWith('#')) {
-                    return (
-                        <strong className="hole-id" key={index}>
-                            {content}
-                        </strong>
-                    );
-                }
-                return <Fragment key={index}>{content}</Fragment>;
-            })}
-        </>
-    );
+    return useMemo(() => {
+        const highlight = highlighterFor(highlightTerms);
+        if (!linkOrPid.test(raw)) return highlight(raw);
+        return raw.split(linkOrPid).map((piece, index) => {
+            const content = highlight(piece);
+            if (index % 2 === 0) return content;
+            if (piece.startsWith('http')) {
+                return (
+                    <a
+                        key={index}
+                        href={piece}
+                        target="_blank"
+                        rel="noreferrer"
+                        onClick={(event) => event.stopPropagation()}
+                    >
+                        {content}
+                    </a>
+                );
+            }
+            if (onPid) {
+                const pid = Number(piece.replace(/^#/, ''));
+                return (
+                    <button
+                        type="button"
+                        className="inline-pid hole-id"
+                        key={index}
+                        onClick={(event) => {
+                            event.stopPropagation();
+                            onPid(pid);
+                        }}
+                    >
+                        {content}
+                    </button>
+                );
+            }
+            return piece.startsWith('#') ? (
+                <strong className="hole-id" key={index}>
+                    {content}
+                </strong>
+            ) : (
+                content
+            );
+        });
+    }, [raw, highlightTerms, onPid]);
 }
 
 export function ExpandableRichText({

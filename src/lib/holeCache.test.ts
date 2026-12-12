@@ -46,4 +46,33 @@ describe('createHoleCache', () => {
         await expect(abortedPromise).rejects.toMatchObject({ name: 'AbortError' });
         await expect(activePromise).resolves.toMatchObject({ pid: 456 });
     });
+
+    it('cancels an unused request and isolates its late response from a retry', async () => {
+        let finish!: (hole: Hole) => void;
+        const loader = vi.fn<(pid: number, signal?: AbortSignal) => Promise<Hole>>(async (pid) =>
+            makeHole(pid),
+        );
+        loader.mockImplementationOnce(() => new Promise((resolve) => (finish = resolve)));
+        const cache = createHoleCache(loader);
+        const first = new AbortController();
+        const second = new AbortController();
+        const a = cache.load(1, first.signal);
+        const b = cache.load(1, second.signal);
+        const transport = loader.mock.calls[0][1];
+
+        first.abort();
+        expect(transport?.aborted).toBe(false);
+        second.abort();
+        expect(transport?.aborted).toBe(true);
+        await expect(a).rejects.toMatchObject({ name: 'AbortError' });
+        await expect(b).rejects.toMatchObject({ name: 'AbortError' });
+        await expect(cache.load(1)).resolves.toEqual(makeHole(1));
+
+        finish({ ...makeHole(1), text: 'stale' });
+        await Promise.resolve();
+        expect(cache.read(1)?.text).toBe('hole 1');
+        await expect(cache.load(1, first.signal)).rejects.toMatchObject({ name: 'AbortError' });
+        await expect(cache.load(2, first.signal)).rejects.toMatchObject({ name: 'AbortError' });
+        expect(loader).toHaveBeenCalledTimes(2);
+    });
 });

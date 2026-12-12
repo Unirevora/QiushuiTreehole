@@ -1,5 +1,4 @@
-import { AwardFilled } from '@mingcute/react/core-filled';
-import { AwardRegular } from '@mingcute/react/core-regular';
+import { AwardFilled, AwardRegular } from './icons';
 import { ICON_SIZE } from './iconSizes';
 import { PostBanner } from './PostBanner';
 

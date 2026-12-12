@@ -1,10 +1,18 @@
 import { useState, type CSSProperties } from 'react';
-import { themeColorPalette, themeColorPresets } from '../../lib/themeColor';
+import { themeColorPresets } from '../../lib/themeColor';
 import { PreferenceSaveActions } from './PreferenceSaveActions';
 import { SettingsDialog } from './SettingsDialog';
 import { ThemeColorPicker } from './ThemeColorPicker';
 
 const defaultColor = themeColorPresets[0].color;
+// Older preferences can store the default seed explicitly. The dialog has always
+// shown the built-in swatches for that seed even if a custom palette is active.
+const defaultPreview = {
+    '--custom-light-accent': 'var(--default-light-accent)',
+    '--custom-primary-action': 'var(--default-light-action)',
+    '--custom-dark-accent': 'var(--default-dark-accent)',
+    '--custom-dark-action': 'var(--default-dark-action)',
+} as CSSProperties;
 
 export function ThemeColorDialog({
     color,
@@ -17,24 +25,11 @@ export function ThemeColorDialog({
 }) {
     const current = color ?? defaultColor;
     const [pickerRevision, setPickerRevision] = useState(0);
-    const palette = themeColorPalette(current);
-    const useDefault = current === defaultColor;
     const applyColor = (value: string) => onChange(value === defaultColor ? null : value);
     const selectPreset = (value: string) => {
         applyColor(value);
         setPickerRevision((revision) => revision + 1);
     };
-    // Each swatch carries the palette for one appearance, so the preview shows the
-    // accent on headings, body text, links, the selected chip and the main button.
-    const swatch = (mode: 'light' | 'dark') =>
-        ({
-            '--preview-accent': useDefault ? `var(--default-${mode}-accent)` : palette[mode],
-            '--preview-action': useDefault
-                ? `var(--default-${mode}-action)`
-                : mode === 'light'
-                  ? palette.action
-                  : palette.darkAction,
-        }) as CSSProperties;
     return (
         <SettingsDialog
             title="主题色"
@@ -50,8 +45,11 @@ export function ThemeColorDialog({
                     <h3 className="preference-label" id="theme-preview-title">
                         主题预览
                     </h3>
-                    <div className="theme-color-preview">
-                        <div className="theme-preview-light" style={swatch('light')}>
+                    <div
+                        className="theme-color-preview"
+                        style={color === defaultColor ? defaultPreview : undefined}
+                    >
+                        <div className="theme-preview-light">
                             <strong>浅色外观</strong>
                             <p>晚风穿过未名湖畔。</p>
                             <div className="theme-preview-row">
@@ -60,7 +58,7 @@ export function ThemeColorDialog({
                                 <span className="theme-preview-action">主按钮</span>
                             </div>
                         </div>
-                        <div className="theme-preview-dark" style={swatch('dark')}>
+                        <div className="theme-preview-dark">
                             <strong>深色外观</strong>
                             <p>晚风穿过未名湖畔。</p>
                             <div className="theme-preview-row">

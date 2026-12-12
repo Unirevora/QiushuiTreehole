@@ -1,5 +1,5 @@
 .composer {
-  --composer-control-height: 34px;
+  --composer-control-height: var(--control-size);
   --composer-control-padding: 7px;
   --composer-control-radius: var(--radius-sm);
   padding: var(--space-3) 21px 10px;
@@ -188,10 +188,6 @@
   color: var(--on-accent);
   font-size: var(--type-control);
   font-weight: var(--weight-emphasis);
-  transition:
-    border-color 180ms ease,
-    background-color 180ms ease,
-    scale 180ms ease;
 }
 
 .primary-button:hover:not(:disabled) {
@@ -202,6 +198,7 @@
 .primary-button:active:not(:disabled) {
   border-color: var(--primary-action-pressed);
   background-color: var(--primary-action-pressed);
+  scale: 0.98;
 }
 
 .primary-button:disabled {
@@ -220,10 +217,6 @@
   min-width: 86px;
   border-radius: var(--radius-md);
   font-size: var(--type-action);
-}
-
-.primary-button:active:not(:disabled) {
-  scale: 0.98;
 }
 
 .composer-attachment {

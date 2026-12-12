@@ -1,4 +1,4 @@
-import { PaletteRegular } from '@mingcute/react/core-regular';
+import { PaletteRegular } from '../../components/icons';
 import {
     useCallback,
     useEffect,

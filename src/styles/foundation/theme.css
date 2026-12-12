@@ -85,8 +85,18 @@
   --tint-fill: color-mix(in srgb, var(--accent) 9%, transparent);
   --tint-hover: color-mix(in srgb, var(--accent) 15%, transparent);
   --glass-ease: cubic-bezier(0.16, 1, 0.3, 1);
-  --text-reveal-size: 260ms var(--glass-ease);
-  --text-reveal-fade: opacity 220ms ease, filter 220ms ease;
+  --motion-feedback: 140ms ease;
+  --motion-control: 240ms var(--glass-ease);
+  --motion-surface: 280ms var(--glass-ease);
+  --motion-fade: 220ms ease;
+  --motion-scrim-in: fade-in 200ms ease both;
+  --motion-rise-in: rise-in 220ms var(--glass-ease) backwards;
+  --motion-sheet-resize-duration: 260ms;
+  --motion-sheet-navigate-duration: 210ms;
+  --motion-sheet-in: sheet-rise var(--motion-sheet-resize-duration) var(--glass-ease) backwards;
+  --motion-popover-in: popover-enter 170ms var(--glass-ease) backwards;
+  --text-reveal-size: var(--motion-sheet-resize-duration) var(--glass-ease);
+  --text-reveal-fade: opacity var(--motion-fade), filter var(--motion-fade);
   --text-reveal-motion: var(--text-reveal-fade), translate 220ms var(--glass-ease);
   --text-reveal-blur-size: 6px;
   --text-reveal-offset-size: 2px;
@@ -103,6 +113,7 @@
   --space-6: 24px;
   --space-8: 32px;
   --space-12: 48px;
+  --control-size: 34px;
   --sheet-radius: 24px;
   --sheet-group-radius: 18px;
   --sheet-control-radius: var(--radius-md);

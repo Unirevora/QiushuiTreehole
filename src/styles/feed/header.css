@@ -4,10 +4,17 @@
 }
 
 .feed-masthead {
-  --feed-action-size: 34px;
+  --feed-action-size: var(--control-size);
   position: relative;
   z-index: 19;
   flex: none;
+}
+
+/* Scrolling changes only the viewport's mask. Cards never consume this property. */
+@property --feed-edge-progress {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
 }
 
 .feed-viewport {
@@ -191,9 +198,9 @@
   font-size: var(--type-control);
   font-weight: var(--weight-emphasis);
   transition:
-    translate 280ms var(--glass-ease),
-    scale 240ms var(--glass-ease),
-    background-color 240ms var(--glass-ease);
+    translate var(--motion-surface),
+    scale var(--motion-control),
+    background-color var(--motion-control);
 }
 
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {

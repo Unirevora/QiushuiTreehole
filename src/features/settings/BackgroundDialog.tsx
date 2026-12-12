@@ -1,42 +1,25 @@
-import { Search2Regular } from '@mingcute/react/core-regular';
-import { type CSSProperties, useEffect, useRef, useState } from 'react';
+import { Search2Regular } from '../../components/icons';
+import { useLayoutEffect, useRef, useState } from 'react';
+import {
+    backgroundEffectLimits,
+    backgroundStyle,
+    defaultBackgroundEffects,
+    writeBackgroundEffects,
+    type BackgroundEffects,
+} from '../../lib/backgroundEffects';
 import { saveCustomBackgroundBlob } from '../../lib/backgroundStore';
 import { PreferenceSaveActions } from './PreferenceSaveActions';
 import { PreferenceSlider } from './PreferenceSlider';
 import { SettingsDialog } from './SettingsDialog';
 import { ICON_SIZE } from '../../components/iconSizes';
 
-const backgroundEffectsKey = 'qiushui-background-effects';
 const supportedImages = ['image/jpeg', 'image/png', 'image/webp', 'image/avif'];
 const maxFileSize = 24 * 1024 * 1024;
-const maxBackgroundBlur = 32;
-const maxControlBlur = 40;
-
-export type BackgroundEffects = { transparency: number; backgroundBlur: number; controlBlur: number };
-const defaultEffects: BackgroundEffects = { transparency: 37, backgroundBlur: 10, controlBlur: 22 };
-
-function readEffect(value: unknown, max: number, fallback: number) {
-    return typeof value === 'number' && Number.isFinite(value)
-        ? Math.min(max, Math.max(0, Math.round(value)))
-        : fallback;
-}
-
-export function readBackgroundEffects(): BackgroundEffects {
-    try {
-        const stored = JSON.parse(localStorage.getItem(backgroundEffectsKey) ?? 'null');
-        return {
-            transparency: readEffect(stored?.transparency, 100, defaultEffects.transparency),
-            backgroundBlur: readEffect(
-                stored?.backgroundBlur ?? stored?.blur,
-                maxBackgroundBlur,
-                defaultEffects.backgroundBlur,
-            ),
-            controlBlur: readEffect(stored?.controlBlur, maxControlBlur, defaultEffects.controlBlur),
-        };
-    } catch {
-        return defaultEffects;
-    }
-}
+const effectSliders = [
+    { key: 'controlBlur', label: '控件模糊', unit: ' px' },
+    { key: 'backgroundBlur', label: '背景模糊', unit: ' px' },
+    { key: 'transparency', label: '背景淡化', unit: '%' },
+] as const;
 
 function canvasToBlob(canvas: HTMLCanvasElement, type: string, quality: number) {
     return new Promise<Blob | null>((resolve) => {
@@ -45,10 +28,10 @@ function canvasToBlob(canvas: HTMLCanvasElement, type: string, quality: number) 
 }
 
 async function resizeBackground(file: File): Promise<Blob> {
+    const canvas = document.createElement('canvas');
     const image = await createImageBitmap(file);
     try {
         const scale = Math.min(1, 1600 / Math.max(image.width, image.height));
-        const canvas = document.createElement('canvas');
         canvas.width = Math.max(1, Math.round(image.width * scale));
         canvas.height = Math.max(1, Math.round(image.height * scale));
         const context = canvas.getContext('2d');
@@ -56,14 +39,14 @@ async function resizeBackground(file: File): Promise<Blob> {
         context.fillStyle = '#f7f3ee';
         context.fillRect(0, 0, canvas.width, canvas.height);
         context.drawImage(image, 0, 0, canvas.width, canvas.height);
-        const webp = await canvasToBlob(canvas, 'image/webp', 0.78);
-        if (webp && webp.type === 'image/webp') return webp;
-        const jpeg = await canvasToBlob(canvas, 'image/jpeg', 0.76);
-        if (jpeg) return jpeg;
-        throw new Error('Failed to encode background');
     } finally {
         image.close();
     }
+    const webp = await canvasToBlob(canvas, 'image/webp', 0.78);
+    if (webp?.type === 'image/webp') return webp;
+    const jpeg = await canvasToBlob(canvas, 'image/jpeg', 0.76);
+    if (jpeg) return jpeg;
+    throw new Error('Failed to encode background');
 }
 
 export function BackgroundDialog({
@@ -80,6 +63,7 @@ export function BackgroundDialog({
     onClose: () => void;
 }) {
     const dialog = useRef<HTMLDialogElement>(null);
+    const pendingFile = useRef<File | null>(null);
     const [draftEffects, setDraftEffects] = useState(effects);
     const [draftImage, setDraftImage] = useState<Blob | null>();
     const [previewUrl, setPreviewUrl] = useState<string | null>(null);
@@ -88,7 +72,7 @@ export function BackgroundDialog({
     const [error, setError] = useState('');
     const preview = draftImage === undefined ? background : previewUrl;
 
-    useEffect(() => {
+    useLayoutEffect(() => {
         const url = draftImage ? URL.createObjectURL(draftImage) : null;
         setPreviewUrl(url);
         return () => {
@@ -96,19 +80,26 @@ export function BackgroundDialog({
         };
     }, [draftImage]);
 
-    const saveBackground = async () => {
+    const saveBackground = async (reset: boolean) => {
+        const image = reset ? null : draftImage;
+        const nextEffects = reset ? defaultBackgroundEffects : draftEffects;
+        if (reset) {
+            pendingFile.current = null;
+            setProcessing(false);
+        }
         setSaving(true);
         setError('');
         try {
-            if (draftImage !== undefined) {
-                onChange(await saveCustomBackgroundBlob(draftImage));
+            if (image !== undefined) {
+                onChange(await saveCustomBackgroundBlob(image));
                 setDraftImage(undefined);
             }
-            if (draftEffects !== effects) {
-                localStorage.setItem(backgroundEffectsKey, JSON.stringify(draftEffects));
-                onEffectsChange(draftEffects);
+            if (reset || nextEffects !== effects) {
+                writeBackgroundEffects(nextEffects);
+                onEffectsChange(nextEffects);
             }
-            onClose();
+            if (reset) setDraftEffects(nextEffects);
+            else onClose();
         } catch {
             setError('保存失败，请检查浏览器存储空间或选择较小的图片。');
         } finally {
@@ -120,36 +111,24 @@ export function BackgroundDialog({
         setDraftEffects((current) => ({ ...current, [name]: value }));
     };
 
-    const resetBackground = async () => {
-        setSaving(true);
-        setError('');
-        try {
-            onChange(await saveCustomBackgroundBlob(null));
-            setDraftImage(undefined);
-            setDraftEffects(defaultEffects);
-            localStorage.setItem(backgroundEffectsKey, JSON.stringify(defaultEffects));
-            onEffectsChange(defaultEffects);
-        } catch {
-            setError('保存失败，请检查浏览器存储空间或选择较小的图片。');
-        } finally {
-            setSaving(false);
-        }
-    };
-
     const selectImage = async (file: File) => {
         setError('');
         if (!supportedImages.includes(file.type) || file.size > maxFileSize) {
             setError('请选择 24 MB 以内的 JPG、PNG、WebP 或 AVIF 图片。');
             return;
         }
+        pendingFile.current = file;
         setProcessing(true);
         try {
             const resized = await resizeBackground(file);
-            if (dialog.current?.open) setDraftImage(resized);
+            if (pendingFile.current === file && dialog.current?.open) setDraftImage(resized);
         } catch {
-            setError('无法读取这张图片，请尝试其他文件。');
+            if (pendingFile.current === file) setError('无法读取这张图片，请尝试其他文件。');
         } finally {
-            setProcessing(false);
+            if (pendingFile.current === file) {
+                pendingFile.current = null;
+                setProcessing(false);
+            }
         }
     };
 
@@ -164,8 +143,8 @@ export function BackgroundDialog({
             footer={
                 <PreferenceSaveActions
                     onClose={onClose}
-                    onReset={() => void resetBackground()}
-                    onSave={() => void saveBackground()}
+                    onReset={() => void saveBackground(true)}
+                    onSave={() => void saveBackground(false)}
                     busy={saving}
                     disabled={processing}
                 />
@@ -180,13 +159,7 @@ export function BackgroundDialog({
                         className="background-preview"
                         role="img"
                         aria-label="背景与控件实时预览"
-                        style={
-                            {
-                                '--background-blur': `${draftEffects.backgroundBlur}px`,
-                                '--background-opacity': 1 - draftEffects.transparency / 100,
-                                '--control-blur': `${draftEffects.controlBlur}px`,
-                            } as CSSProperties
-                        }
+                        style={backgroundStyle(draftEffects)}
                     >
                         {preview ? (
                             <img className="background-preview-image" src={preview} alt="" />
@@ -227,27 +200,16 @@ export function BackgroundDialog({
                 </section>
                 <fieldset className="preference-fieldset" disabled={saving}>
                     <legend>背景与控件效果</legend>
-                    <PreferenceSlider
-                        label="控件模糊"
-                        value={draftEffects.controlBlur}
-                        max={maxControlBlur}
-                        unit=" px"
-                        onChange={(value) => updateEffect('controlBlur', value)}
-                    />
-                    <PreferenceSlider
-                        label="背景模糊"
-                        value={draftEffects.backgroundBlur}
-                        max={maxBackgroundBlur}
-                        unit=" px"
-                        onChange={(value) => updateEffect('backgroundBlur', value)}
-                    />
-                    <PreferenceSlider
-                        label="背景淡化"
-                        value={draftEffects.transparency}
-                        max={100}
-                        unit="%"
-                        onChange={(value) => updateEffect('transparency', value)}
-                    />
+                    {effectSliders.map(({ key, label, unit }) => (
+                        <PreferenceSlider
+                            key={key}
+                            label={label}
+                            value={draftEffects[key]}
+                            max={backgroundEffectLimits[key]}
+                            unit={unit}
+                            onChange={(value) => updateEffect(key, value)}
+                        />
+                    ))}
                 </fieldset>
                 {processing && (
                     <p className="preference-help" role="status">

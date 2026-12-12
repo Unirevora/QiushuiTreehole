@@ -1,4 +1,4 @@
-import { Delete2Regular } from '@mingcute/react/core-regular';
+import { Delete2Regular } from '../../components/icons';
 import type { FormEvent } from 'react';
 import { useEffect, useState } from 'react';
 import { IconButton } from '../../components/IconButton';

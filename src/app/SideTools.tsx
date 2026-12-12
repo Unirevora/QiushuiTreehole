@@ -6,7 +6,7 @@ import {
     Settings3Regular,
     TextRegular,
     ShieldRegular,
-} from '@mingcute/react/core-regular';
+} from '../components/icons';
 import { memo } from 'react';
 import { SideBookmarkMenu } from '../features/bookmarks/BookmarkDialogs';
 import { SideTagMenu } from '../features/tags/TagMenus';

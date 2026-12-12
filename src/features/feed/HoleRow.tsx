@@ -5,10 +5,12 @@ import {
     HeartRegular,
     Flag1Regular,
     Message3Regular,
-} from '@mingcute/react/core-regular';
-import { BookmarkFilled, HeartFilled, Message3Filled } from '@mingcute/react/core-filled';
+    BookmarkFilled,
+    HeartFilled,
+    Message3Filled,
+} from '../../components/icons';
 import type { CSSProperties, MouseEvent as ReactMouseEvent } from 'react';
-import { memo, useEffect, useState, useSyncExternalStore } from 'react';
+import { memo, useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import type { ReportTarget } from '../../api';
 import { BountyBanner } from '../../components/BountyBanner';
 import { BlockedContentBanner } from './BlockedContentBanner';
@@ -91,7 +93,11 @@ export const HoleRow = memo(function HoleRow({
     const nickname = displayText(hole.exclusive_id_info?.exclusive_id).trim();
     const anonymous = nickname && (displayText(hole.name_tag || hole.name) || '洞主');
     const [showBlockedContent, setShowBlockedContent] = useState(false);
-    const commented = useSyncExternalStore(subscribeToCommentParticipation, () => hasCommented(hole.pid));
+    const subscribe = useCallback(
+        (notify: () => void) => subscribeToCommentParticipation(hole.pid, notify),
+        [hole.pid],
+    );
+    const commented = useSyncExternalStore(subscribe, () => hasCommented(hole.pid));
     useEffect(() => setShowBlockedContent(false), [blockedWord, hole.pid]);
     const openCopyMenu = (event: ReactMouseEvent) => {
         event.stopPropagation();

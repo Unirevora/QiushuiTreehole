@@ -31,7 +31,7 @@ const FeedRow = memo(function FeedRow({
     const { hole, onReport } = row;
     const openComments = useCallback(() => onOpenComments(hole), [hole, onOpenComments]);
     const openReference = useCallback(
-        (pid: number) => void actions.openReferencedPid(pid, hole),
+        (pid: number) => void actions.openHoleDetails(pid, hole),
         [actions, hole],
     );
     const closeComments = useCallback(

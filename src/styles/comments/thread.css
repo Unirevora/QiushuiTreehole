@@ -70,7 +70,7 @@
   font-weight: var(--weight-emphasis);
   transition:
     var(--text-reveal-motion),
-    background-color 140ms ease;
+    background-color var(--motion-feedback);
 }
 
 :root[data-treehole-theme='dark'] .comment-filter-clear {
@@ -130,10 +130,7 @@
 }
 
 .discussion-back {
-  flex: 0 0 34px;
-  width: 34px;
-  min-width: 34px;
-  height: 34px;
+  flex: 0 0 var(--control-size);
   border-radius: var(--radius-sm);
   color: var(--text-secondary);
 }

@@ -11,5 +11,5 @@ export interface PostActions {
     createBookmarkFor: (hole: Hole, name: string) => Promise<void>;
     togglePraiseFor: (hole: Hole) => Promise<void>;
     copyPid: (pid: number) => Promise<void>;
-    openReferencedPid: (pid: number, source: Hole) => Promise<void>;
+    openHoleDetails: (pid: number, source?: Hole) => Promise<void>;
 }

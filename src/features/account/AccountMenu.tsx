@@ -1,4 +1,4 @@
-import { ExitRegular, SchoolRegular } from '@mingcute/react/core-regular';
+import { ExitRegular, SchoolRegular } from '../../components/icons';
 import { useEffect, useId, useRef, useState } from 'react';
 import { isDemo, logoutTreehole } from '../../api';
 import { PkuEmblem } from '../../components/PkuEmblem';

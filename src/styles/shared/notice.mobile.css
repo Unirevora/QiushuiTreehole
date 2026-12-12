@@ -1,6 +1,6 @@
 @media (max-width: 760px) {
   .notice-stack {
-    bottom: calc(72px + env(safe-area-inset-bottom));
+    bottom: calc(var(--mobile-nav-inset) + var(--mobile-floating-gap));
   }
 
   .notice {

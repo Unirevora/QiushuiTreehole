@@ -66,6 +66,17 @@ html.qiushui-treehole-active
   z-index: 80;
 }
 
+@supports (backdrop-filter: blur(1px)) {
+  @media (prefers-reduced-transparency: no-preference) {
+    .mobile-drawer-scrim,
+    .drawer-scrim,
+    .preferences-dialog::backdrop {
+      -webkit-backdrop-filter: blur(var(--sheet-blur)) saturate(1.08);
+      backdrop-filter: blur(var(--sheet-blur)) saturate(1.08);
+    }
+  }
+}
+
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   @media not (prefers-reduced-transparency: reduce) {
     html.qiushui-treehole-active,

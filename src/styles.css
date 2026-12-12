@@ -1,4 +1,5 @@
 /* Theme tokens and base rules. */
+@import './styles/foundation/fonts.css';
 @import './styles/foundation/theme.css';
 @import './styles/foundation/base.css';
 @import './styles/layout/shell.css';

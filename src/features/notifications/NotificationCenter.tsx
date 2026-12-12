@@ -1,4 +1,4 @@
-import { Loading3Regular } from '@mingcute/react/core-regular';
+import { Loading3Regular } from '../../components/icons';
 import {
     useCallback,
     useEffect,
@@ -39,7 +39,7 @@ export function NotificationCenter({
     const [loading, setLoading] = useState(false);
     const [loadingMore, setLoadingMore] = useState(false);
     const [error, setError] = useState('');
-    const requestVersion = useRef(0);
+    const activeRequest = useRef<AbortController | null>(null);
     const closeRef = useRef<HTMLButtonElement>(null);
     const layerRef = useRef<HTMLDivElement>(null);
     const dialogRef = useRef<HTMLElement>(null);
@@ -52,28 +52,32 @@ export function NotificationCenter({
 
     const loadMessages = useCallback(
         async (nextPage = 1, append = false) => {
-            const version = ++requestVersion.current;
+            activeRequest.current?.abort();
+            const controller = new AbortController();
+            const { signal } = controller;
+            activeRequest.current = controller;
             if (append) setLoadingMore(true);
             else setLoading(true);
             setError('');
             try {
-                const result = await fetchNotifications(tab, nextPage);
-                if (version !== requestVersion.current) return;
+                const result = await fetchNotifications(tab, nextPage, undefined, signal);
+                if (signal.aborted) return;
                 setMessages((current) => (append ? [...current, ...result.items] : result.items));
                 setPage(nextPage);
                 setLastPage(result.lastPage);
                 if (tab === 'sys_msg') {
                     await markNotificationsRead('sys_msg');
-                    if (version !== requestVersion.current) return;
+                    if (signal.aborted) return;
                     setMessages((current) => current.map((message) => ({ ...message, is_read: 1 })));
                     onReadChanged();
                 }
             } catch (nextError) {
-                if (version === requestVersion.current) {
+                if (!signal.aborted) {
                     setError(nextError instanceof Error ? nextError.message : '消息加载失败');
                 }
             } finally {
-                if (version === requestVersion.current) {
+                if (!signal.aborted) {
+                    activeRequest.current = null;
                     setLoading(false);
                     setLoadingMore(false);
                 }
@@ -85,7 +89,8 @@ export function NotificationCenter({
     useEffect(() => {
         if (open) void loadMessages();
         return () => {
-            requestVersion.current += 1;
+            activeRequest.current?.abort();
+            activeRequest.current = null;
         };
     }, [loadMessages, open]);
 

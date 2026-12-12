@@ -16,24 +16,51 @@ describe('comment participation', () => {
 
     afterEach(() => {
         vi.restoreAllMocks();
+        vi.doUnmock('../api/demo');
+        vi.doUnmock('../api/transport');
+    });
+
+    it('refreshes other mounted holes after an account switch, outside the snapshot read', async () => {
+        let uid = 'first';
+        vi.doMock('../api/demo', () => ({ isDemo: false }));
+        vi.doMock('../api/transport', () => ({ readCookie: () => uid }));
+        const { hasCommented, recordCommentParticipation, subscribeToCommentParticipation } =
+            await loadModule();
+        recordCommentParticipation(1);
+        const notify = vi.fn(() => hasCommented(1));
+        const unmounted = vi.fn();
+        subscribeToCommentParticipation(1, notify);
+        const remove = subscribeToCommentParticipation(1, unmounted);
+
+        uid = 'second';
+        expect(hasCommented(2)).toBe(false);
+        expect(notify).not.toHaveBeenCalled();
+        remove();
+        await Promise.resolve();
+        expect(notify).toHaveReturnedWith(false);
+        expect(unmounted).not.toHaveBeenCalled();
     });
 
     it('records a hole once and notifies subscribers only for new holes', async () => {
         const { hasCommented, recordCommentParticipation, subscribeToCommentParticipation } =
             await loadModule();
         const listener = vi.fn();
-        const unsubscribe = subscribeToCommentParticipation(listener);
+        const unsubscribe = subscribeToCommentParticipation(39403877, listener);
+        const other = vi.fn();
+        subscribeToCommentParticipation(39403318, other);
 
         expect(hasCommented(39403877)).toBe(false);
         recordCommentParticipation(39403877);
         expect(hasCommented(39403877)).toBe(true);
         expect(listener).toHaveBeenCalledTimes(1);
+        expect(other).not.toHaveBeenCalled();
 
         recordCommentParticipation(39403877);
         expect(listener).toHaveBeenCalledTimes(1);
 
         unsubscribe();
         recordCommentParticipation(39403318);
+        expect(other).toHaveBeenCalledTimes(1);
         expect(listener).toHaveBeenCalledTimes(1);
     });
 

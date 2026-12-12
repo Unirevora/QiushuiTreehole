@@ -1,5 +1,6 @@
 import type { BlockingFilter } from '../lib/blockingWords';
-import { CheckRegular } from '@mingcute/react/core-regular';
+import { scrollBehavior } from '../lib/motion';
+import { CheckRegular } from '../components/icons';
 import { memo, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import type { ReportTarget } from '../api';
@@ -12,7 +13,8 @@ import { PostCard } from '../features/feed/PostCard';
 import type { PostActions } from '../features/feed/postActions';
 import { NotificationCenter } from '../features/notifications/NotificationCenter';
 import { AboutDialog } from '../features/settings/AboutDialog';
-import { BackgroundDialog, type BackgroundEffects } from '../features/settings/BackgroundDialog';
+import type { BackgroundEffects } from '../lib/backgroundEffects';
+import { BackgroundDialog } from '../features/settings/BackgroundDialog';
 import { BlockingWordsDialog } from '../features/settings/BlockingWordsDialog';
 import { ReportDialog } from '../features/settings/ReportDialog';
 import { ScoresDialog } from '../features/scores/ScoresDialog';
@@ -40,12 +42,10 @@ export interface AppOverlaysProps {
     onCloseDiscussion: () => void;
     onBackInDiscussion: () => void;
     onUpdateHole: (pid: number, updater: (hole: Hole) => Hole) => void;
-    onOpenReferencedPid: (pid: number, source: Hole) => void;
     onNotice: (message: string) => void;
     onReport: (target: ReportTarget) => void;
     notificationsOpen: boolean;
     onCloseNotifications: () => void;
-    onOpenHole: (pid: number) => void;
     onReadChanged: () => void;
     blockingWordsOpen: boolean;
     blockingWordsBusy: boolean;
@@ -96,12 +96,10 @@ export const AppOverlays = memo(function AppOverlays({
     onCloseDiscussion,
     onBackInDiscussion,
     onUpdateHole,
-    onOpenReferencedPid,
     onNotice,
     onReport,
     notificationsOpen,
     onCloseNotifications,
-    onOpenHole,
     onReadChanged,
     blockingWordsOpen,
     blockingWordsBusy,
@@ -163,11 +161,7 @@ export const AppOverlays = memo(function AppOverlays({
                                         document
                                             .getElementById(`comments-anchor-${sheetHole.pid}`)
                                             ?.scrollIntoView({
-                                                behavior: window.matchMedia(
-                                                    '(prefers-reduced-motion: reduce)',
-                                                ).matches
-                                                    ? 'instant'
-                                                    : 'smooth',
+                                                behavior: scrollBehavior(),
                                             })
                                     }
                                     onReport={onReport}
@@ -184,14 +178,14 @@ export const AppOverlays = memo(function AppOverlays({
                         }
                         onNotice={onNotice}
                         onReport={onReport}
-                        onPid={(pid) => onOpenReferencedPid(pid, sheetHole)}
+                        onPid={(pid) => void actions.openHoleDetails(pid, sheetHole)}
                     />
                 </DiscussionSheet>
             )}
             <NotificationCenter
                 open={notificationsOpen}
                 onClose={onCloseNotifications}
-                onOpenHole={onOpenHole}
+                onOpenHole={actions.openHoleDetails}
                 onReadChanged={onReadChanged}
             />
             {blockingWordsOpen && (
