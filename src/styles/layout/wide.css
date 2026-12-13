@@ -14,7 +14,7 @@
     transform-origin: 50% calc(50dvh - var(--desktop-rail-inset));
   }
 
-  html.qiushui-treehole-active .app-shell::after {
+  html.qiushui-treehole-active :is(.app-shell, .feed-edge)::after {
     position: fixed;
     z-index: -1;
     inset: 0;

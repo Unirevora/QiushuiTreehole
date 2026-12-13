@@ -12,6 +12,14 @@ import { TopBar } from './TopBar';
 import type { AppController } from './useAppController';
 import { useAppViewModel } from './useAppViewModel';
 
+function Wallpaper({ src }: { src: string }) {
+    return (
+        <div className="custom-background" aria-hidden="true">
+            <img src={src} alt="" />
+        </div>
+    );
+}
+
 export function AppView({ controller }: { controller: AppController }) {
     const {
         mode,
@@ -80,11 +88,7 @@ export function AppView({ controller }: { controller: AppController }) {
             style={background ? backgroundStyle(backgroundEffects) : undefined}
             onClick={view.closeMenus}
         >
-            {background && (
-                <div className="custom-background" aria-hidden="true">
-                    <img src={background} alt="" />
-                </div>
-            )}
+            {background && <Wallpaper src={background} />}
             {mobileMenuOpen && (
                 <button
                     type="button"
@@ -161,6 +165,9 @@ export function AppView({ controller }: { controller: AppController }) {
                     role="region"
                     aria-label="树洞列表"
                 >
+                    <div className="feed-edge" aria-hidden="true">
+                        {background && <Wallpaper src={background} />}
+                    </div>
                     <FeedSection
                         mode={mode}
                         mineIdentity={mineIdentity}
