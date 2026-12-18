@@ -56,6 +56,7 @@ export function RichText({
                 return (
                     <a
                         key={index}
+                        className="inline-url"
                         href={piece}
                         target="_blank"
                         rel="noreferrer"

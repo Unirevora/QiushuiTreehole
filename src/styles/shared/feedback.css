@@ -125,8 +125,7 @@
   gap: 10px;
 }
 
-.error-state button,
-.load-comments {
+.error-state button {
   min-height: var(--control-size);
   padding: 0 13px;
   border: 1px solid var(--border-strong);
@@ -137,11 +136,36 @@
   font-weight: 500;
 }
 
-.error-state button:hover,
-.load-comments:hover {
+.error-state button:hover {
   border-color: var(--text-tertiary);
   background: var(--surface-hover);
   color: var(--text);
+}
+
+.mark-read-button,
+.load-more {
+  border-radius: var(--chip-radius);
+  background-color: var(--surface-hover);
+  color: var(--text-secondary);
+  min-height: var(--control-size);
+  padding-inline: 12px;
+  border: 0;
+  font-size: var(--type-label);
+}
+
+.mark-read-button:hover,
+.load-more:hover {
+  background-color: var(--surface-pressed);
+  color: var(--text);
+}
+
+.load-more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  margin: var(--space-3) auto;
+  padding-inline: var(--space-4);
 }
 
 .inline-error {

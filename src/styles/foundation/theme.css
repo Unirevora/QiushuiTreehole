@@ -1,3 +1,9 @@
+html.qiushui-treehole-active::view-transition-old(root),
+html.qiushui-treehole-active::view-transition-new(root) {
+  animation-duration: 220ms;
+  animation-timing-function: ease;
+}
+
 :root {
   color-scheme: light;
   --page: #f7f3ee;

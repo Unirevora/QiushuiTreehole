@@ -32,23 +32,6 @@
   min-width: 5.65em;
 }
 
-.mark-read-button,
-.load-notifications {
-  border-radius: var(--chip-radius);
-  background-color: var(--surface-hover);
-  color: var(--text-secondary);
-  min-height: var(--control-size);
-  padding-inline: 12px;
-  border: 0;
-  font-size: var(--type-label);
-}
-
-.mark-read-button:hover,
-.load-notifications:hover {
-  background-color: var(--surface-pressed);
-  color: var(--text);
-}
-
 @media (max-width: 420px) {
   .notification-dialog > header {
     display: grid;
@@ -125,13 +108,4 @@
   font-size: var(--reading-size);
   line-height: 1.65;
   white-space: pre-wrap;
-}
-
-.load-notifications {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  width: calc(100% - 40px);
-  margin: 14px 20px;
 }

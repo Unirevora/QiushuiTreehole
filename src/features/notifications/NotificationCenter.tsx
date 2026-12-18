@@ -8,7 +8,7 @@ import {
     type KeyboardEvent as ReactKeyboardEvent,
 } from 'react';
 import { fetchNotifications, markNotificationRead, markNotificationsRead } from '../../api';
-import { HoleId, TextWithHoleIds } from '../../components/HoleId';
+import { HoleId } from '../../components/HoleId';
 import { InlineError } from '../../components/InlineError';
 import { SegmentedControl } from '../../components/SegmentedControl';
 import { RichText } from '../../components/RichText';
@@ -16,7 +16,6 @@ import { WindowCloseButton } from '../../components/WindowCloseButton';
 import { formatTime, fullTime, messageTimestamp, notificationHole } from '../../lib/presentation';
 import { useOverlayLayer } from '../../lib/useOverlayLayer';
 import { useSheetHeight } from '../../lib/useSheetHeight';
-import { displayText } from '../../normalize';
 import type { NotificationMessage, NotificationType } from '../../types';
 import { EmptyState, LoadingRows } from '../feed/FeedStates';
 import { ICON_SIZE } from '../../components/iconSizes';
@@ -129,8 +128,10 @@ export function NotificationCenter({
         }
     };
 
-    const openMessage = async (message: NotificationMessage) => {
-        const pid = notificationHole(message)?.pid ?? message.pid;
+    const openMessage = async (
+        message: NotificationMessage,
+        pid = notificationHole(message)?.pid ?? message.pid,
+    ) => {
         if (!pid) return;
         if (tab === 'int_msg' && !message.is_read) {
             try {
@@ -292,7 +293,12 @@ export function NotificationCenter({
                                                 </div>
                                                 {hole?.text && (
                                                     <p className="quoted-hole-text">
-                                                        <TextWithHoleIds text={displayText(hole.text)} />
+                                                        <RichText
+                                                            text={hole.text}
+                                                            onPid={(target) =>
+                                                                void openMessage(message, target)
+                                                            }
+                                                        />
                                                     </p>
                                                 )}
                                             </div>
@@ -303,7 +309,7 @@ export function NotificationCenter({
                             {page < lastPage && (
                                 <button
                                     type="button"
-                                    className="load-notifications"
+                                    className="load-more"
                                     disabled={loadingMore}
                                     onClick={() => void loadMessages(page + 1, true)}
                                 >

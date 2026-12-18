@@ -280,7 +280,7 @@ export function CommentsPanel({
                         {hasMore && (
                             <button
                                 type="button"
-                                className="load-comments"
+                                className="load-more"
                                 onClick={() => void loadMore()}
                                 disabled={loadingMore}
                             >

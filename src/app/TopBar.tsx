@@ -122,7 +122,6 @@ export const TopBar = memo(function TopBar({
                     }
                 }}
             >
-                <Search2Regular size={ICON_SIZE.chrome} />
                 <input
                     ref={searchRef}
                     onClick={() => setSearchHistoryOpen(true)}
@@ -135,8 +134,8 @@ export const TopBar = memo(function TopBar({
                 <IconButton label="清空搜索" className="search-clear" onClick={onClearSearch}>
                     <CloseRegular size={ICON_SIZE.menu} />
                 </IconButton>
-                <button type="submit" className="search-submit">
-                    搜索
+                <button type="submit" className="search-submit" aria-label="搜索" title="搜索">
+                    <Search2Regular size={ICON_SIZE.chrome} />
                 </button>
                 {searchHistoryOpen && recentSearches.length > 0 && (
                     <div
@@ -195,16 +194,6 @@ export const TopBar = memo(function TopBar({
                 )}
             </form>
             <div className="topbar-actions glass-surface">
-                <IconButton
-                    label={unreadNotifications ? `${unreadNotifications} 条未读消息` : '消息通知'}
-                    className={`notification-button ${unreadNotifications ? 'has-unread' : ''}`}
-                    onClick={onOpenNotifications}
-                >
-                    <NotificationRegular size={ICON_SIZE.chrome} />
-                    {unreadNotifications > 0 && (
-                        <span className="notification-badge">{Math.min(unreadNotifications, 99)}</span>
-                    )}
-                </IconButton>
                 <IconButton label={`评论展示：${commentViewLabel}，点击切换`} onClick={onToggleCommentView}>
                     {commentViewMode === 'modal' ? (
                         <WindowsRegular size={ICON_SIZE.chrome} />
@@ -214,6 +203,18 @@ export const TopBar = memo(function TopBar({
                 </IconButton>
                 <IconButton label={`外观：${themeLabel}，点击切换`} onClick={onCycleTheme}>
                     {themeIcon}
+                </IconButton>
+            </div>
+            <div className="topbar-actions glass-surface">
+                <IconButton
+                    label={unreadNotifications ? `${unreadNotifications} 条未读消息` : '消息通知'}
+                    className={`notification-button ${unreadNotifications ? 'has-unread' : ''}`}
+                    onClick={onOpenNotifications}
+                >
+                    <NotificationRegular size={ICON_SIZE.chrome} />
+                    {unreadNotifications > 0 && (
+                        <span className="notification-badge">{Math.min(unreadNotifications, 99)}</span>
+                    )}
                 </IconButton>
             </div>
         </header>

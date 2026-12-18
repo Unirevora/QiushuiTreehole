@@ -222,20 +222,6 @@
   max-height: var(--full-text-height);
 }
 
-:is(.comment-main p, .quote-text) a {
-  color: var(--accent);
-  text-underline-offset: 3px;
-}
-
-.load-comments {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-2);
-  width: calc(100% - 2 * var(--discussion-gutter));
-  margin: var(--space-2) auto 0;
-}
-
 .composer.comment-composer {
   flex: 0 0 auto;
   padding: var(--space-3) var(--discussion-gutter) var(--space-3);

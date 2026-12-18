@@ -12,7 +12,21 @@ export function useTheme() {
         const dark =
             preference === 'dark' ||
             (preference === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
-        document.documentElement.dataset.treeholeTheme = dark ? 'dark' : 'light';
+        const next = dark ? 'dark' : 'light';
+        const root = document.documentElement;
+        const apply = () => {
+            root.dataset.treeholeTheme = next;
+        };
+        if (
+            root.dataset.treeholeTheme &&
+            root.dataset.treeholeTheme !== next &&
+            document.startViewTransition &&
+            !matchMedia('(prefers-reduced-motion: reduce)').matches
+        ) {
+            document.startViewTransition(apply);
+        } else {
+            apply();
+        }
     }, []);
 
     useEffect(() => {

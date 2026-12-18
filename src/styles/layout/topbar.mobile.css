@@ -11,7 +11,7 @@
   .topbar-actions > .icon-button {
     width: var(--control-size);
     min-width: var(--control-size);
-    height: 36px;
+    height: var(--control-size);
   }
 
   .mobile-menu-button {
@@ -40,11 +40,8 @@
     object-fit: contain;
   }
 
-  .search-submit {
-    display: none;
-  }
-
   .search-box {
+    --search-inset: var(--space-1);
     height: 36px;
   }
 

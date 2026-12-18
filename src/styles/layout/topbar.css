@@ -28,18 +28,13 @@
   align-items: center;
   min-width: 0;
   height: 43px;
-  padding-left: 0;
+  --search-inset: 5px;
   border: 1px solid transparent;
   border-radius: 999px;
   color: var(--text-tertiary);
   transition:
     border-color 150ms ease,
     box-shadow 150ms ease;
-}
-
-.search-box > svg {
-  flex: 0 0 auto;
-  margin-left: 11px;
 }
 
 .search-box:focus-within {
@@ -50,9 +45,9 @@
 
 .search-box input {
   flex: 1;
-  min-width: 70px;
+  min-width: 0;
   height: 100%;
-  padding: 0 9px;
+  padding: 0 var(--space-2) 0 var(--space-4);
   border: 0;
   outline: 0;
   background: transparent;
@@ -69,17 +64,17 @@
 }
 
 .search-submit {
-  align-self: center;
-  height: calc(100% - 6px);
-  min-width: 78px;
-  margin: 3px;
-  padding: 0 14px;
+  display: grid;
+  flex: none;
+  place-items: center;
+  height: calc(100% - 2 * var(--search-inset));
+  aspect-ratio: 1;
+  margin: var(--search-inset);
+  padding: 0;
   border: 0;
   border-radius: 999px;
   background-color: color-mix(in srgb, var(--pku-red) 95%, transparent);
   color: var(--on-accent-warm);
-  font-size: var(--type-action);
-  font-weight: 600;
 }
 
 .search-submit:hover {
@@ -214,13 +209,13 @@
 }
 
 /* The trailing action sits against the viewport edge, so its tooltip grows inwards. */
-.topbar-actions > .icon-button:last-child::after {
+.topbar-actions:last-child > .icon-button::after {
   right: 0;
   left: auto;
   transform: translateY(-2px);
 }
 
-.topbar-actions > .icon-button:last-child:hover::after {
+.topbar-actions:last-child > .icon-button:hover::after {
   transform: translateY(0);
 }
 

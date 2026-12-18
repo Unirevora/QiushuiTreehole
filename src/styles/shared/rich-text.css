@@ -44,32 +44,26 @@
   color: var(--search-highlight-ink);
 }
 
-.hole-text a {
-  color: var(--accent);
-  text-decoration: underline;
-  text-decoration-color: color-mix(in srgb, var(--accent) 35%, transparent);
-  text-underline-offset: 3px;
-}
-
 .inline-pid {
   display: inline;
   margin: 0;
   padding: 0;
   border: 0;
   background: transparent;
-  color: var(--accent);
   font: inherit;
+}
+
+.inline-url,
+.inline-pid {
+  color: var(--accent);
+  font-weight: var(--weight-bold);
   text-decoration: underline;
   text-decoration-color: color-mix(in srgb, currentColor 55%, transparent);
   text-underline-offset: 3px;
 }
 
-.inline-pid:hover {
+:is(.inline-url, .inline-pid):hover {
   text-decoration-color: currentColor;
-}
-
-:is(.quoted-hole, .comment-quote) .inline-pid {
-  text-decoration: none;
 }
 
 .hole-id {
