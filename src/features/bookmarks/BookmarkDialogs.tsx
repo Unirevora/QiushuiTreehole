@@ -1,3 +1,4 @@
+import { railSelection } from '../../components/SegmentedControl';
 import {
     AddRegular,
     CheckRegular,
@@ -61,7 +62,16 @@ export function SideBookmarkMenu({
                     新建收藏夹
                 </button>
             </div>
-            <div className="side-options side-bookmarks" role="listbox" aria-label="收藏夹">
+            <div
+                className="side-options side-bookmarks rail-selection"
+                style={railSelection(
+                    active && selectedId
+                        ? groups.findIndex((group) => group.id === selectedId) + 1 + Number(creating)
+                        : 0,
+                )}
+                role="listbox"
+                aria-label="收藏夹"
+            >
                 <button
                     type="button"
                     ref={allBookmarksButton}

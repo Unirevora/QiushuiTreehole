@@ -49,7 +49,7 @@ export function FeedMasthead({
                     {mode === 'bounty' && (
                         <span className="leaf-balance" role="status" title={leafStatus}>
                             <LeafRegular size={ICON_SIZE.action} aria-hidden="true" />
-                            {leafBalance} 树叶
+                            <strong>{leafBalance}</strong> 树叶
                         </span>
                     )}
                     {mode === 'mine' && composer.identities.length > 1 && (

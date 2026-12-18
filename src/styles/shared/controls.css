@@ -231,3 +231,43 @@
 .toggle-switch[aria-checked='true'] .toggle-switch-track::after {
   translate: 12px 0;
 }
+
+.rail-selection {
+  --rail-height: var(--control-size);
+  --rail-gap: 2px;
+  --rail-fill: var(--tint-fill);
+  --rail-radius: var(--radius-sm);
+  position: relative;
+  isolation: isolate;
+  gap: var(--rail-gap);
+  grid-auto-rows: var(--rail-height);
+}
+
+.rail-selection::before,
+.side-options.rail-selection::after {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto;
+  height: var(--rail-height);
+  border-radius: var(--rail-radius);
+  background-color: var(--rail-fill);
+  translate: 0 calc(var(--rail-index) * (var(--rail-height) + var(--rail-gap)));
+  transition:
+    translate var(--motion-control),
+    background-color var(--motion-feedback);
+  pointer-events: none;
+  content: '';
+}
+
+.side-options.rail-selection::after {
+  inset-inline: var(--space-2) auto;
+  top: calc((var(--rail-height) - 12px) / 2);
+  width: 2px;
+  height: 12px;
+  background: var(--accent);
+}
+
+.side-options.rail-selection:not(:has(button.active))::before,
+.side-options.rail-selection:not(:has(button.active))::after {
+  content: none;
+}

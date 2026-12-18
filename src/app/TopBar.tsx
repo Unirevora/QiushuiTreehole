@@ -10,6 +10,7 @@ import {
     WindowsRegular,
 } from '../components/icons';
 import { type FormEvent, memo, type RefObject, useState } from 'react';
+import { useSearchHints } from './useSearchHints';
 import { TextWithHoleIds } from '../components/HoleId';
 import { IconButton } from '../components/IconButton';
 import { AccountMenu } from '../features/account/AccountMenu';
@@ -70,6 +71,8 @@ export const TopBar = memo(function TopBar({
 }: TopBarProps) {
     const [searchHistoryOpen, setSearchHistoryOpen] = useState(false);
 
+    useSearchHints(searchRef);
+
     const themeIcon =
         themeMode === 'light' ? (
             <SunRegular size={ICON_SIZE.chrome} />
@@ -125,7 +128,6 @@ export const TopBar = memo(function TopBar({
                 <input
                     ref={searchRef}
                     onClick={() => setSearchHistoryOpen(true)}
-                    placeholder="搜索内容或 #洞号"
                     aria-label="搜索树洞"
                     aria-expanded={searchHistoryOpen && recentSearches.length > 0}
                     aria-controls="recent-searches"

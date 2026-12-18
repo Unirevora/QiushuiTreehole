@@ -1,7 +1,7 @@
 import { BookmarkRegular, CoinRegular, Home4Regular, User4Regular } from '../components/icons';
 import type { FeedMode } from '../types';
 
-const destinations = [
+export const destinations = [
     { mode: 'latest', label: '最新', Icon: Home4Regular },
     { mode: 'bookmarks', label: '关注', Icon: BookmarkRegular },
     { mode: 'bounty', label: '悬赏', Icon: CoinRegular },

@@ -1,4 +1,5 @@
-import { FeedNavigationButtons } from './FeedNavigationButtons';
+import { railSelection } from '../components/SegmentedControl';
+import { destinations, FeedNavigationButtons } from './FeedNavigationButtons';
 import { memo } from 'react';
 import { isDemo } from '../api';
 import { AccountMenu } from '../features/account/AccountMenu';
@@ -55,7 +56,11 @@ export const LeftRail = memo(function LeftRail({
                 onOpenChange={onAccountMenuOpenChange}
                 onOpenScores={onOpenScores}
             />
-            <nav aria-label="主导航">
+            <nav
+                className="rail-selection"
+                style={railSelection(destinations.findIndex((item) => item.mode === mode))}
+                aria-label="主导航"
+            >
                 <FeedNavigationButtons
                     mode={mode}
                     iconSize={ICON_SIZE.navigation}

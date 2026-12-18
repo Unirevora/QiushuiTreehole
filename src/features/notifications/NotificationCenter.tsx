@@ -8,7 +8,7 @@ import {
     type KeyboardEvent as ReactKeyboardEvent,
 } from 'react';
 import { fetchNotifications, markNotificationRead, markNotificationsRead } from '../../api';
-import { HoleId } from '../../components/HoleId';
+import { QuoteHeader, QuoteText } from '../feed/QuoteContent';
 import { InlineError } from '../../components/InlineError';
 import { SegmentedControl } from '../../components/SegmentedControl';
 import { RichText } from '../../components/RichText';
@@ -24,10 +24,12 @@ export function NotificationCenter({
     open,
     onClose,
     onOpenHole,
+    onCopyPid,
     onReadChanged,
 }: {
     open: boolean;
     onClose: () => void;
+    onCopyPid: (pid: number) => void;
     onOpenHole: (pid: number) => void;
     onReadChanged: () => void;
 }) {
@@ -286,20 +288,15 @@ export function NotificationCenter({
                                             </p>
                                         )}
                                         {pid && (
-                                            <div className="quoted-hole">
-                                                <div className="quoted-hole-meta">
-                                                    <span>原帖</span>
-                                                    <HoleId pid={pid} />
-                                                </div>
+                                            <div
+                                                className={`quoted-hole ${Number(hole?.kind) === 1 ? 'is-bounty' : ''}`}
+                                            >
+                                                <QuoteHeader pid={pid} hole={hole} onCopyPid={onCopyPid} />
                                                 {hole?.text && (
-                                                    <p className="quoted-hole-text">
-                                                        <RichText
-                                                            text={hole.text}
-                                                            onPid={(target) =>
-                                                                void openMessage(message, target)
-                                                            }
-                                                        />
-                                                    </p>
+                                                    <QuoteText
+                                                        text={hole.text}
+                                                        onPid={(target) => void openMessage(message, target)}
+                                                    />
                                                 )}
                                             </div>
                                         )}

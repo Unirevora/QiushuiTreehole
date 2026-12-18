@@ -1,3 +1,4 @@
+import { railSelection } from '../../components/SegmentedControl';
 import { CheckRegular } from '../../components/icons';
 import type { PointerEvent as ReactPointerEvent, ReactNode } from 'react';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -234,7 +235,12 @@ export function SideTagMenu({
 
     return (
         <div className="side-tag-menu" ref={rootRef}>
-            <div className="side-options side-tag-groups" role="listbox" aria-label="标签分类">
+            <div
+                className="side-options side-tag-groups rail-selection"
+                style={railSelection(selectedGroup ? groups.indexOf(selectedGroup) + 1 : 0)}
+                role="listbox"
+                aria-label="标签分类"
+            >
                 <button type="button" className={!value ? 'active' : ''} onClick={() => choose(undefined)}>
                     <span>全部内容</span>
                     {!value && <CheckRegular size={ICON_SIZE.menu} />}

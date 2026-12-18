@@ -1,4 +1,15 @@
-import { useCallback, useLayoutEffect, useRef, type ComponentPropsWithoutRef } from 'react';
+import {
+    useCallback,
+    useLayoutEffect,
+    useRef,
+    type ComponentPropsWithoutRef,
+    type CSSProperties,
+} from 'react';
+
+// Side rails use fixed-height grid rows, so a selection change needs no DOM measurement.
+export function railSelection(index: number) {
+    return { '--rail-index': index } as CSSProperties;
+}
 
 export function useSlidingSelection<T extends HTMLElement>() {
     const ref = useRef<T>(null);

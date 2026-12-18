@@ -1,13 +1,10 @@
 import type { BlockingFilter } from '../../lib/blockingWords';
-import { AwardRegular } from '../../components/icons';
+import { QuoteHeader, QuoteText } from './QuoteContent';
 import { BlockedContentBanner } from './BlockedContentBanner';
 import { useEffect, useState } from 'react';
 import { holeCache } from '../../api';
-import { ExpandableRichText } from '../../components/RichText';
 import { PostImage } from '../../components/MediaImages';
-import { formatTime, fullTime } from '../../lib/presentation';
 import type { Hole } from '../../types';
-import { ICON_SIZE } from '../../components/iconSizes';
 
 export function QuotedHole({
     pid,
@@ -56,9 +53,6 @@ export function QuotedHole({
 
     if (!hole || (blockedWord && blocking.mode === 'hide')) return null;
     const isBounty = Number(hole.kind) === 1;
-    const rewardCost = Number(hole.reward_cost);
-    const bountyLabel =
-        Number.isFinite(rewardCost) && rewardCost > 0 ? `悬赏 ${rewardCost} 树叶` : '悬赏树洞';
     return (
         <aside
             className={`quoted-hole ${isBounty ? 'is-bounty' : ''}`}
@@ -77,26 +71,7 @@ export function QuotedHole({
                 onOpen(hole.pid);
             }}
         >
-            <div className="quoted-hole-meta">
-                <button
-                    type="button"
-                    className="hole-id"
-                    onClick={(event) => {
-                        event.stopPropagation();
-                        onCopyPid(hole.pid);
-                    }}
-                    title="复制洞号"
-                >
-                    #{hole.pid}
-                </button>
-                <time title={fullTime(hole.timestamp)}>{formatTime(hole.timestamp)}</time>
-                {isBounty && (
-                    <span className="quoted-bounty-badge">
-                        <AwardRegular size={ICON_SIZE.caret} />
-                        {bountyLabel}
-                    </span>
-                )}
-            </div>
+            <QuoteHeader hole={hole} pid={hole.pid} onCopyPid={onCopyPid} />
             {blockedWord && !showBlockedContent ? (
                 <BlockedContentBanner
                     word={blockedWord}
@@ -105,13 +80,7 @@ export function QuotedHole({
                 />
             ) : (
                 <>
-                    <ExpandableRichText
-                        text={hole.text}
-                        onPid={onPid}
-                        highlightTerms={highlightTerms}
-                        className="quoted-hole-text"
-                        collapsedLines={5}
-                    />
+                    <QuoteText text={hole.text} onPid={onPid} highlightTerms={highlightTerms} />
                     {hole.type === 'image' && <PostImage pid={hole.pid} />}
                 </>
             )}

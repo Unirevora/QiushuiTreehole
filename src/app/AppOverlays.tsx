@@ -186,6 +186,7 @@ export const AppOverlays = memo(function AppOverlays({
                 open={notificationsOpen}
                 onClose={onCloseNotifications}
                 onOpenHole={actions.openHoleDetails}
+                onCopyPid={actions.copyPid}
                 onReadChanged={onReadChanged}
             />
             {blockingWordsOpen && (
