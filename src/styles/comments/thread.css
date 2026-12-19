@@ -1,13 +1,6 @@
 .drawer-header {
   position: relative;
   z-index: 1;
-  display: var(--discussion-header-layout, flex);
-  flex: 0 0 auto;
-  align-items: center;
-  gap: var(--space-2);
-  min-height: 62px;
-  padding: var(--space-2) var(--discussion-gutter);
-  border-bottom: 1px solid var(--sheet-divider);
 }
 
 .discussion-title {
@@ -44,7 +37,7 @@
   transition:
     inline-size var(--text-reveal-size),
     margin-inline var(--text-reveal-size),
-    visibility 0s linear 260ms;
+    visibility 0s linear var(--motion-sheet-resize-duration);
 }
 
 .comment-filter:not([inert]) {
@@ -142,11 +135,7 @@
 
 .comments-scroll {
   --comment-edge-gap: clamp(6px, calc((var(--discussion-gutter) - var(--space-3)) / 2), 8px);
-  flex: 1;
-  min-height: 0;
   padding-block-end: var(--comment-edge-gap);
-  overflow-y: auto;
-  overscroll-behavior: contain;
   scroll-padding-block: var(--comment-edge-gap);
 }
 
@@ -190,18 +179,13 @@ html.qiushui-treehole-active .comments-drawer .comments-scroll {
   font-weight: var(--weight-regular);
 }
 
-.comments-scroll .empty-state-copy {
-  min-height: 160px;
-  padding: var(--space-6) var(--discussion-gutter);
-}
-
 .comments-anchor {
   height: var(--comment-edge-gap);
 }
 
 .comments-inline .comments-scroll {
-  flex: none;
-  overflow: visible;
+  flex: auto;
+  overflow: visible clip;
 }
 
 @media (max-width: 760px) {
@@ -216,7 +200,7 @@ html.qiushui-treehole-active .comments-drawer .comments-scroll {
 
 @media (max-width: 420px) {
   .drawer-header {
-    --discussion-header-layout: grid;
+    display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
     gap: var(--space-1);
   }

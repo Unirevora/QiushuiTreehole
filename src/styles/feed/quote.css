@@ -28,7 +28,7 @@
   gap: 4px;
   margin-left: auto;
   color: var(--warning);
-  font-weight: 650;
+  font-weight: var(--weight-strong);
 }
 
 .quoted-hole-meta button {

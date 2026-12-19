@@ -7,13 +7,13 @@ import { useFocusTrap } from './focusTrap';
 function Layer({ active, children }: { active: boolean; children: ReactNode }) {
     const ref = useRef<HTMLDivElement>(null);
     useFocusTrap(ref, active);
-    return <div ref={ref}>{children}</div>;
+    return active ? <div ref={ref}>{children}</div> : null;
 }
 
 function setup(active = true) {
     const host = document.createElement('div');
     document.body.append(host);
-    const view = render(
+    const content = (active: boolean) => (
         <>
             <button type="button" id="outside">
                 outside
@@ -29,11 +29,12 @@ function setup(active = true) {
                     last
                 </button>
             </Layer>
-        </>,
-        { container: host },
+        </>
     );
+    const view = render(content(active), { container: host });
     return {
         ...view,
+        setActive: (value: boolean) => view.rerender(content(value)),
         outside: host.querySelector<HTMLButtonElement>('#outside')!,
         first: host.querySelector<HTMLButtonElement>('#first')!,
         middle: host.querySelector<HTMLButtonElement>('#middle')!,
@@ -71,6 +72,18 @@ describe('useFocusTrap', () => {
     it('leaves the page alone while inactive', () => {
         const { outside } = setup(false);
         expect(outside.inert).toBeFalsy();
+    });
+
+    it('restores keyboard focus once the background is interactive again', () => {
+        const { outside, getByText, setActive } = setup(false);
+        outside.focus();
+        setActive(true);
+        const first = getByText('first');
+        first.focus();
+        expect(document.activeElement).toBe(first);
+        setActive(false);
+        expect(outside.inert).toBeFalsy();
+        expect(document.activeElement).toBe(outside);
     });
 
     it('wraps Tab from the last control back to the first', () => {

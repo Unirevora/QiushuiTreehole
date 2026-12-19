@@ -9,7 +9,7 @@
   margin-inline: auto;
   padding-block: 4px;
   font-family: QiushuiAbout, var(--heading-font);
-  font-weight: 500;
+  font-weight: var(--weight-regular);
 }
 
 .about-identity .pku-emblem {

@@ -64,44 +64,16 @@
   background-color: var(--chrome-hover);
 }
 
-.tag-cascade-column button {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  min-height: var(--control-size);
-  gap: 8px;
-  padding: 0 9px;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  color: var(--text-secondary);
-  font-size: var(--font-size-12);
-  text-align: left;
-}
-
-.tag-cascade-column button > span {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.tag-cascade-column button:hover {
-  background: var(--surface-hover);
-  color: var(--text);
-}
-
 .tag-cascade-column button.active {
   background-color: var(--tint-fill);
   color: var(--accent);
-  font-weight: 600;
+  font-weight: var(--weight-emphasis);
 }
 
 .tag-cascade-groups button.open {
   background-color: var(--surface-pressed);
   color: var(--text);
-  font-weight: 600;
+  font-weight: var(--weight-emphasis);
 }
 
 .tag-cascade-groups button.open.active {

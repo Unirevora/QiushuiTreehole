@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, type ReactNode } from 'react';
 import { prefersReducedMotion, sheetTiming } from '../../lib/motion';
 import { useOverlayLayer } from '../../lib/useOverlayLayer';
-import { useSheetHeight } from '../../lib/useSheetHeight';
+import { SheetHeightContext } from '../../lib/useSheetHeight';
 
 export function DiscussionSheet({
     pid,
@@ -14,10 +14,9 @@ export function DiscussionSheet({
 }) {
     const layerRef = useRef<HTMLDivElement>(null);
     const sheetRef = useRef<HTMLDivElement>(null);
-    const contentRef = useRef<HTMLDivElement>(null);
+    const height = useRef<number>(undefined);
     const lastPid = useRef<number>(undefined);
     useOverlayLayer(layerRef, { open: true, onClose, bodyClass: 'drawer-open' });
-    useSheetHeight(sheetRef, true, contentRef);
 
     useLayoutEffect(() => {
         const active = document.activeElement;
@@ -54,9 +53,7 @@ export function DiscussionSheet({
                 onClick={onClose}
             />
             <div className="discussion-sheet" ref={sheetRef}>
-                <div className="discussion-sheet-content" ref={contentRef}>
-                    {children}
-                </div>
+                <SheetHeightContext value={height}>{children}</SheetHeightContext>
             </div>
         </div>
     );

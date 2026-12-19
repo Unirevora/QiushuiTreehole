@@ -12,6 +12,6 @@ export function sheetTiming(sheet: HTMLElement, kind: 'resize' | 'navigate') {
     const time = style.getPropertyValue(`--motion-sheet-${kind}-duration`).trim();
     return {
         duration: (Number.parseFloat(time) || 0) * (time.endsWith('ms') ? 1 : 1000),
-        easing: style.getPropertyValue('--glass-ease').trim() || 'ease',
+        easing: style.getPropertyValue('--motion-sheet-ease').trim() || 'ease',
     };
 }

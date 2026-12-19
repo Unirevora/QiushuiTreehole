@@ -1,66 +1,60 @@
-import { useCallback, useLayoutEffect, useRef, type RefObject } from 'react';
+import { createContext, useContext, useLayoutEffect, useRef, type RefObject } from 'react';
 import { prefersReducedMotion, sheetTiming } from './motion';
+
+// A discussion keeps its height when a quoted post replaces the keyed panel.
+export const SheetHeightContext = createContext<RefObject<number | undefined> | null>(null);
 
 export function useSheetHeight(
     ref: RefObject<HTMLElement | null>,
     active: boolean,
-    contentRef?: RefObject<HTMLElement | null>,
-    measureKey?: unknown,
+    measureKey: string,
+    pending = false,
 ) {
-    const naturalHeight = useRef<number | undefined>(undefined);
+    const localHeight = useRef<number>(undefined);
+    const previousHeight = useContext(SheetHeightContext) ?? localHeight;
     const animation = useRef<Animation | undefined>(undefined);
-
-    const resize = useCallback(
-        (height: number) => {
-            const sheet = ref.current;
-            if (!active || !sheet || naturalHeight.current === height) return;
-            const running = animation.current?.playState === 'running';
-            const from = running ? sheet.offsetHeight : naturalHeight.current;
-            animation.current?.cancel();
-            naturalHeight.current = height;
-            if (from === undefined || Math.abs(from - height) < 1 || prefersReducedMotion()) return;
-            animation.current = sheet.animate(
-                [{ height: `${from}px` }, { height: `${height}px` }],
-                sheetTiming(sheet, 'resize'),
-            );
-        },
-        [active, ref],
-    );
-
-    useLayoutEffect(
-        () => () => {
-            animation.current?.cancel();
-            animation.current = undefined;
-            naturalHeight.current = undefined;
-        },
-        [active],
-    );
-
-    useLayoutEffect(() => {
-        const content = contentRef?.current;
-        if (!active || !content) return;
-        resize(content.offsetHeight);
-        const observer = new ResizeObserver(([entry]) => {
-            if (entry) resize(Math.round(entry.borderBoxSize?.[0]?.blockSize ?? content.offsetHeight));
-        });
-        observer.observe(content);
-        return () => observer.disconnect();
-    }, [active, contentRef, resize]);
 
     useLayoutEffect(() => {
         const sheet = ref.current;
-        if (!active || !sheet || contentRef || measureKey === undefined) return;
-        if (animation.current?.playState === 'running') {
-            // Measure the intrinsic height without losing the current point in the transition.
-            const current = animation.current;
-            const progress = current.currentTime;
-            current.cancel();
-            const height = sheet.offsetHeight;
-            current.currentTime = progress;
-            current.play();
-            resize(height);
-        } else {
-            resize(sheet.offsetHeight);
+        if (!active || !sheet) {
+            previousHeight.current = undefined;
+            return;
         }
-    }, [active, contentRef, measureKey, ref, resize]);
+        // Keep the starting height current after text wraps, images load or the composer grows.
+        const observer = new ResizeObserver(([entry]) => {
+            if (entry && animation.current?.playState !== 'running') {
+                previousHeight.current = entry.borderBoxSize?.[0]?.blockSize ?? sheet.offsetHeight;
+            }
+        });
+        observer.observe(sheet, { box: 'border-box' });
+        return () => {
+            observer.disconnect();
+            if (animation.current?.playState === 'running' && sheet.isConnected)
+                previousHeight.current = sheet.offsetHeight;
+            animation.current?.cancel();
+            animation.current = undefined;
+        };
+    }, [active, previousHeight, ref]);
+
+    useLayoutEffect(() => {
+        const sheet = ref.current;
+        if (!active || !sheet) return;
+        // Retarget before paint. The flex container and its scrolling area resize together.
+        const from = animation.current?.playState === 'running' ? sheet.offsetHeight : previousHeight.current;
+        animation.current?.cancel();
+        // While navigating or switching tabs, don't shrink to a placeholder and grow back.
+        if (pending && from !== undefined) {
+            sheet.style.height = `${from}px`;
+            return () => {
+                sheet.style.removeProperty('height');
+            };
+        }
+        const height = sheet.offsetHeight;
+        previousHeight.current = height;
+        if (from === undefined || Math.abs(from - height) < 1 || prefersReducedMotion()) return;
+        animation.current = sheet.animate(
+            [{ height: `${from}px` }, { height: `${height}px` }],
+            sheetTiming(sheet, 'resize'),
+        );
+    }, [active, measureKey, pending, previousHeight, ref]);
 }

@@ -18,7 +18,7 @@
   translate: 0 8px;
   pointer-events: none;
   transition:
-    opacity 200ms ease,
+    opacity var(--motion-fade),
     translate var(--motion-control),
     scale var(--motion-control),
     background-color var(--motion-control),

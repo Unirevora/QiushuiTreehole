@@ -1,23 +1,21 @@
 @media (max-width: 760px) {
   .notification-dialog {
     --sheet-gutter: var(--sheet-gutter-mobile);
+    border-radius: var(--sheet-radius) var(--sheet-radius) 0 0;
   }
 
   .discussion-sheet,
   .notification-dialog {
     width: calc(100% - 16px);
+    transform-origin: center bottom;
   }
 
   .discussion-sheet {
     --discussion-gutter: var(--discussion-gutter-mobile);
-    --discussion-gap: 8px;
+    --discussion-gap: var(--space-2);
     --discussion-vertical-inset: calc(
       max(8px, env(safe-area-inset-top)) + max(8px, env(safe-area-inset-bottom))
     );
-  }
-
-  .notification-dialog {
-    border-radius: var(--sheet-radius) var(--sheet-radius) 0 0;
   }
 
   .comments-layer,

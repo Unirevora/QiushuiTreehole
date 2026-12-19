@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import type { FeedMode } from '../../types';
 
-export function LoadingRows() {
+export function LoadingRows({ count = 3 }: { count?: number }) {
     return (
         <div className="skeleton-list" aria-label="正在加载">
-            {[0, 1, 2].map((item) => (
+            {Array.from({ length: count }, (_, item) => (
                 <div className="skeleton-row" key={item}>
                     <span className="skeleton-line short" />
                     <span className="skeleton-line" />

@@ -24,7 +24,7 @@
   position: absolute;
   inset: calc(50% - 16px) 10% auto;
   height: 32px;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   background: repeating-linear-gradient(
     105deg,
     var(--accent) 0 2px,
@@ -51,7 +51,7 @@
   backdrop-filter: var(--frosted-filter, none);
   color: var(--text);
   font-size: var(--font-size-13);
-  font-weight: 650;
+  font-weight: var(--weight-strong);
 }
 
 .background-image-actions {

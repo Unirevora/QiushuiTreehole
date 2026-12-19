@@ -14,11 +14,11 @@
   height: var(--rail-height);
   padding: 0 14px;
   border: 0;
-  border-radius: 12px;
+  border-radius: var(--rail-radius);
   background: transparent;
   color: var(--text-secondary);
   font-size: var(--font-size-16);
-  font-weight: 500;
+  font-weight: var(--weight-regular);
   text-align: left;
 }
 
@@ -30,7 +30,7 @@
 .left-rail nav button[aria-current='page'] {
   background: transparent;
   color: var(--on-accent-warm);
-  font-weight: 600;
+  font-weight: var(--weight-emphasis);
 }
 
 .left-rail nav:has(button[aria-current='page']:hover) {

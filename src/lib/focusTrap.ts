@@ -1,4 +1,4 @@
-import { useEffect, type RefObject } from 'react';
+import { useLayoutEffect, type RefObject } from 'react';
 
 const FOCUSABLE =
     'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -8,11 +8,12 @@ const FOCUSABLE =
  * so Tab cannot reach controls hidden behind the scrim.
  */
 export function useFocusTrap(containerRef: RefObject<HTMLElement | null>, active: boolean) {
-    useEffect(() => {
+    useLayoutEffect(() => {
         if (!active) return;
         const container = containerRef.current;
         if (!container) return;
 
+        const opener = document.activeElement;
         const siblings = [...(container.parentElement?.children ?? [])].filter(
             (node): node is HTMLElement => node instanceof HTMLElement && node !== container,
         );
@@ -45,6 +46,7 @@ export function useFocusTrap(containerRef: RefObject<HTMLElement | null>, active
             siblings.forEach((node, index) => {
                 node.inert = previousInert[index];
             });
+            if (opener instanceof HTMLElement && opener.isConnected) opener.focus({ preventScroll: true });
         };
     }, [active, containerRef]);
 }

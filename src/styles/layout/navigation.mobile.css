@@ -1,5 +1,6 @@
 @media (max-width: 760px) {
   .mobile-nav {
+    --mobile-indicator-radius: 15px;
     position: fixed;
     right: 0;
     bottom: 0;
@@ -34,7 +35,7 @@
 
   .mobile-nav:not([data-indicator]) button[aria-current='page'] {
     padding: 5px 8px;
-    border-radius: 15px;
+    border-radius: var(--mobile-indicator-radius);
     background: var(--pku-red) content-box;
   }
 
@@ -42,7 +43,7 @@
     inset-block: 5px calc(5px + env(safe-area-inset-bottom));
     left: var(--space-2);
     width: calc(var(--segment-width) - 2 * var(--space-2));
-    border-radius: 15px;
+    border-radius: var(--mobile-indicator-radius);
     background: var(--pku-red);
     box-shadow: none;
   }

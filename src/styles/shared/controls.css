@@ -13,6 +13,57 @@
     border-color var(--motion-feedback);
 }
 
+/* List actions share a control height, hit area and hover treatment. */
+.search-history-query,
+.bookmark-options button,
+.create-bookmark,
+.tag-cascade-column button,
+.side-tag-submenu button,
+.side-options button,
+.side-settings-button {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: var(--control-size);
+  gap: 9px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: var(--type-control);
+  text-align: left;
+}
+
+.search-history-query:is(:hover, :focus-visible),
+.bookmark-options button:hover,
+.create-bookmark:hover,
+.tag-cascade-column button:hover,
+.side-tag-submenu button:hover,
+.side-options button:hover,
+.side-settings-button:hover {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+.tag-cascade-column button,
+.side-tag-submenu button,
+.side-options button,
+.side-settings-button {
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.search-history-query > span,
+.bookmark-options button span,
+.tag-cascade-column button > span,
+.side-tag-groups button > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .icon-button {
   position: relative;
   display: inline-flex;
@@ -147,7 +198,7 @@
   left: 50%;
   z-index: 80;
   padding: 5px 7px;
-  border-radius: 4px;
+  border-radius: var(--radius-xs);
   background: var(--text);
   color: var(--surface);
   content: attr(data-tooltip);
@@ -157,8 +208,8 @@
   pointer-events: none;
   transform: translate(-50%, -2px);
   transition:
-    opacity 120ms ease,
-    transform 120ms ease;
+    opacity var(--motion-feedback),
+    transform var(--motion-feedback);
   white-space: nowrap;
 }
 
@@ -167,14 +218,18 @@
   transform: translate(-50%, 0);
 }
 
-.popover {
+.popover,
+.search-history {
   position: absolute;
-  z-index: 70;
   padding: 6px;
   border: 0;
   border-radius: var(--sheet-control-radius);
   background: var(--surface-raised);
   box-shadow: var(--sheet-shadow);
+}
+
+.popover {
+  z-index: 70;
 }
 
 .visually-hidden {

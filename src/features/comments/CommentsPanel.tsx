@@ -75,7 +75,7 @@ export function CommentsPanel({
     const [publishedCid, setPublishedCid] = useState<number | null>(null);
     const composerId = useId();
     const sortGroup = useId();
-    const inlineRef = useRef<HTMLElement>(null);
+    const panelRef = useRef<HTMLElement>(null);
     const scrollRef = useRef<HTMLDivElement>(null);
     const closeButtonRef = useRef<HTMLButtonElement>(null);
 
@@ -115,8 +115,8 @@ export function CommentsPanel({
         return () => window.clearTimeout(timer);
     }, [displayMode, located]);
 
-    const inlineMeasureKey = `${hole.pid}:${loading ? 1 : 0}:${error}:${sort}:${authorFilter ?? ''}:${visibleComments.length}:${replyTarget?.cid ?? ''}`;
-    useSheetHeight(inlineRef, displayMode === 'inline', undefined, inlineMeasureKey);
+    const measureKey = `${hole.pid}:${error}:${authorFilter ?? ''}:${visibleComments.length}:${replyTarget?.cid ?? ''}`;
+    useSheetHeight(panelRef, true, measureKey, loading);
 
     const handleAuthorClick = useCallback(
         (comment: TreeholeComment, label: string, color: string) => {
@@ -250,7 +250,7 @@ export function CommentsPanel({
                 <div className="comments-anchor" id={`comments-anchor-${hole.pid}`} />
                 <EmptyState message={emptyMessage} />
                 {loading ? (
-                    <LoadingRows />
+                    <LoadingRows count={1} />
                 ) : error ? (
                     <InlineError message={error} />
                 ) : comments.length ? (
@@ -324,7 +324,7 @@ export function CommentsPanel({
         return (
             <>
                 <section
-                    ref={inlineRef}
+                    ref={panelRef}
                     className="comments-inline glass-surface"
                     aria-labelledby={`comments-title-${hole.pid}`}
                 >
@@ -338,8 +338,10 @@ export function CommentsPanel({
 
     return (
         <>
-            <aside className="comments-drawer">{discussion}</aside>
-            {composer}
+            <section className="discussion-sheet-content" ref={panelRef}>
+                <aside className="comments-drawer">{discussion}</aside>
+                {composer}
+            </section>
             {bestAnswerDialog}
         </>
     );

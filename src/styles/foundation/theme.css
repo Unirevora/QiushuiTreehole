@@ -1,6 +1,6 @@
 html.qiushui-treehole-active::view-transition-old(root),
 html.qiushui-treehole-active::view-transition-new(root) {
-  animation-duration: 220ms;
+  animation-duration: var(--motion-fade-duration);
   animation-timing-function: ease;
 }
 
@@ -48,6 +48,7 @@ html.qiushui-treehole-active::view-transition-new(root) {
   font-family: var(--body-font);
   --weight-regular: 500;
   --weight-emphasis: 600;
+  --weight-strong: 650;
   --weight-bold: 700;
 
   /* Font size scale. Every font size in the interface resolves through one of these steps. */
@@ -94,16 +95,19 @@ html.qiushui-treehole-active::view-transition-new(root) {
   --motion-feedback: 140ms ease;
   --motion-control: 240ms var(--glass-ease);
   --motion-surface: 280ms var(--glass-ease);
-  --motion-fade: 220ms ease;
+  --motion-fade-duration: 220ms;
+  --motion-fade: var(--motion-fade-duration) ease;
   --motion-scrim-in: fade-in 200ms ease both;
-  --motion-rise-in: rise-in 220ms var(--glass-ease) backwards;
+  --motion-rise-in: rise-in var(--motion-fade-duration) var(--glass-ease) backwards;
   --motion-sheet-resize-duration: 260ms;
+  --motion-sheet-ease: cubic-bezier(0.32, 0, 0.2, 1);
+  --motion-dialog-in: dialog-open 340ms cubic-bezier(0.22, 0.72, 0.22, 1) backwards;
   --motion-sheet-navigate-duration: 210ms;
   --motion-sheet-in: sheet-rise var(--motion-sheet-resize-duration) var(--glass-ease) backwards;
   --motion-popover-in: popover-enter 170ms var(--glass-ease) backwards;
   --text-reveal-size: var(--motion-sheet-resize-duration) var(--glass-ease);
   --text-reveal-fade: opacity var(--motion-fade), filter var(--motion-fade);
-  --text-reveal-motion: var(--text-reveal-fade), translate 220ms var(--glass-ease);
+  --text-reveal-motion: var(--text-reveal-fade), translate var(--motion-fade-duration) var(--glass-ease);
   --text-reveal-blur-size: 6px;
   --text-reveal-offset-size: 2px;
   --text-reveal-blur: blur(var(--text-reveal-blur-size));
@@ -121,6 +125,7 @@ html.qiushui-treehole-active::view-transition-new(root) {
   --space-12: 48px;
   --control-size: 34px;
   --sheet-radius: 24px;
+  --sheet-max-height: 760px;
   --sheet-group-radius: 18px;
   --sheet-control-radius: var(--radius-md);
   --chip-radius: 999px;
@@ -135,7 +140,7 @@ html.qiushui-treehole-active::view-transition-new(root) {
   --sheet-gutter-mobile: 16px;
   --discussion-gutter-inline: 20px;
   --discussion-gutter-modal: clamp(18px, 3vw, 28px);
-  --discussion-gutter-mobile: 16px;
+  --discussion-gutter-mobile: var(--sheet-gutter-mobile);
 
   /* Ink for content sitting on an accent or primary fill. */
   --on-accent: #ffffff;

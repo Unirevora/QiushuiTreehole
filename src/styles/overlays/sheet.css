@@ -38,16 +38,19 @@
   border-radius: var(--sheet-radius);
   background: var(--sheet-bg);
   box-shadow: var(--sheet-shadow);
-  transition:
-    height 300ms var(--glass-ease),
-    max-height 300ms var(--glass-ease);
+}
+
+.comments-drawer,
+.discussion-sheet-content,
+.notification-dialog {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
 }
 
 .comments-drawer {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
+  flex: 1 1 auto;
 }
 
 .comments-layer,
@@ -58,36 +61,54 @@
   padding-block: 24px;
 }
 
+.discussion-sheet,
+.notification-dialog {
+  position: relative;
+}
+
 .discussion-sheet {
   --discussion-gutter: var(--discussion-gutter-modal);
-  position: relative;
   width: min(810px, calc(100% - 48px));
   min-height: 0;
-  animation: var(--motion-rise-in);
 }
 
 .discussion-sheet-content {
-  display: flex;
-  flex-direction: column;
-  gap: var(--discussion-gap, 12px);
-  min-height: 0;
-  max-height: min(760px, calc(100dvh - var(--discussion-vertical-inset, 48px)));
+  gap: var(--discussion-gap, var(--space-3));
+  max-height: min(var(--sheet-max-height), calc(100dvh - var(--discussion-vertical-inset, 48px)));
 }
 
 .notification-dialog {
   --sheet-gutter: var(--sheet-gutter-desktop);
-  animation: notification-enter 340ms var(--glass-ease) backwards;
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  max-height: min(760px, 100%);
+  max-height: min(var(--sheet-max-height), 100%);
 }
 
-@keyframes notification-enter {
-  from {
-    opacity: 0;
-    translate: 0 18px;
-  }
+.drawer-header,
+.notification-dialog > header {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 62px;
+  padding: var(--space-2) var(--discussion-gutter, var(--sheet-gutter));
+  border-bottom: 1px solid var(--sheet-divider);
+}
+
+.comments-scroll,
+.notification-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* The panel already animates its height. Only fade the copy inside it. */
+:is(.comments-scroll, .notification-list) .empty-state {
+  transition: none;
+}
+
+:is(.comments-scroll, .notification-list) .empty-state-copy {
+  min-height: 160px;
+  padding: var(--space-6) var(--discussion-gutter, var(--sheet-gutter));
 }
 
 .reference-loading {

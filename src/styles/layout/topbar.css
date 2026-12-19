@@ -30,11 +30,11 @@
   height: 43px;
   --search-inset: 5px;
   border: 1px solid transparent;
-  border-radius: 999px;
+  border-radius: var(--chip-radius);
   color: var(--text-tertiary);
   transition:
-    border-color 150ms ease,
-    box-shadow 150ms ease;
+    border-color var(--motion-feedback),
+    box-shadow var(--motion-feedback);
 }
 
 .search-box:focus-within {
@@ -72,7 +72,7 @@
   margin: var(--search-inset);
   padding: 0;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--chip-radius);
   background-color: color-mix(in srgb, var(--pku-red) 95%, transparent);
   color: var(--on-accent-warm);
 }
@@ -96,24 +96,16 @@
   display: none;
 }
 
-.search-clear {
-  width: 28px !important;
-  height: 28px !important;
-  min-width: 28px !important;
+.search-box .search-clear {
+  --control-size: 28px;
 }
 
 .search-history {
-  position: absolute;
   top: calc(100% + 7px);
   right: 0;
   left: 0;
   z-index: 90;
   overflow: hidden;
-  padding: 6px;
-  border: 0;
-  border-radius: var(--sheet-control-radius);
-  background: var(--surface-raised);
-  box-shadow: var(--sheet-shadow);
   color: var(--text-secondary);
 }
 
@@ -130,7 +122,7 @@
 .search-history-heading button {
   padding: 4px 6px;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--text-tertiary);
   font-size: var(--font-size-11);
@@ -153,29 +145,12 @@
 }
 
 .search-history-row > .icon-button {
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
 }
 
 .search-history-query {
-  display: flex;
   flex: 1;
-  align-items: center;
-  gap: 9px;
   min-width: 0;
-  height: var(--control-size);
-  padding: 0 9px;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  color: var(--text-secondary);
-  font-size: var(--font-size-12);
-  text-align: left;
-}
-
-.search-history-query:hover,
-.search-history-query:focus-visible {
-  background: var(--surface-hover);
-  color: var(--text);
 }
 
 .search-history-query > svg {
@@ -183,18 +158,12 @@
   color: var(--text-tertiary);
 }
 
-.search-history-query > span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 .topbar-actions {
   position: relative;
   display: flex;
   align-items: center;
   gap: 4px;
-  border-radius: 999px;
+  border-radius: var(--chip-radius);
 }
 
 .topbar-actions > .icon-button {
@@ -234,11 +203,11 @@
   height: 15px;
   padding: 0 4px;
   border: 2px solid var(--surface);
-  border-radius: 999px;
+  border-radius: var(--chip-radius);
   background: var(--accent);
   color: var(--on-accent);
   font-size: var(--font-size-8);
-  font-weight: 700;
+  font-weight: var(--weight-bold);
   line-height: 1;
   animation: fade-in var(--motion-fade) backwards;
 }

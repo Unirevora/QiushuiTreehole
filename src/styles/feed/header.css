@@ -111,6 +111,7 @@
 
 .feed-compose-slot {
   display: flex;
+  justify-content: flex-end;
   width: 0;
   min-width: 0;
   opacity: 0;
@@ -280,7 +281,7 @@
   background: color-mix(in srgb, var(--text) 6%, transparent);
   color: var(--text-secondary);
   font-size: var(--font-size-10);
-  font-weight: 600;
+  font-weight: var(--weight-emphasis);
   line-height: 15px;
 }
 

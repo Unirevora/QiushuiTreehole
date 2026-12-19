@@ -33,8 +33,7 @@
 
 :is(
   .search-history,
-  .popover:not(:is(.tag-picker-popover, .side-tag-submenu, .account-popover, .theme-picker-popover)),
-  .comments-inline
+  .popover:not(:is(.tag-picker-popover, .side-tag-submenu, .account-popover, .theme-picker-popover))
 ) {
   animation: var(--motion-sheet-in);
 }
@@ -64,6 +63,13 @@
   }
 }
 
+@keyframes dialog-open {
+  from {
+    opacity: 0;
+    scale: 0.965;
+  }
+}
+
 @keyframes sheet-rise {
   from {
     opacity: 0;
@@ -79,9 +85,17 @@
   }
 }
 
-.preferences-dialog[open] {
-  animation: sheet-rise var(--motion-surface) backwards;
+.comments-inline {
+  transform-origin: center top;
 }
+
+.comments-inline,
+.discussion-sheet,
+.notification-dialog,
+.preferences-dialog[open] {
+  animation: var(--motion-dialog-in);
+}
+
 .preferences-dialog[open]::backdrop {
-  animation: fade-in 240ms ease-out both;
+  animation: var(--motion-scrim-in);
 }

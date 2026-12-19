@@ -42,7 +42,7 @@
   margin-block: var(--desktop-rail-inset) 28px;
   padding: var(--space-6) 13px;
   border: 1px solid transparent;
-  border-radius: 24px;
+  border-radius: var(--sheet-radius);
   background: var(--surface);
   box-shadow: var(--panel-shadow);
 }

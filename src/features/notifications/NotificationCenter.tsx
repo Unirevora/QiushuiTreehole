@@ -37,15 +37,14 @@ export function NotificationCenter({
     const [messages, setMessages] = useState<NotificationMessage[]>([]);
     const [page, setPage] = useState(1);
     const [lastPage, setLastPage] = useState(1);
-    const [loading, setLoading] = useState(false);
+    const [loading, setLoading] = useState(true);
     const [loadingMore, setLoadingMore] = useState(false);
     const [error, setError] = useState('');
     const activeRequest = useRef<AbortController | null>(null);
     const closeRef = useRef<HTMLButtonElement>(null);
     const layerRef = useRef<HTMLDivElement>(null);
     const dialogRef = useRef<HTMLElement>(null);
-    const measureKey = `${tab}:${loading ? 1 : 0}:${error}:${messages.length}`;
-    useSheetHeight(dialogRef, open, undefined, measureKey);
+    useSheetHeight(dialogRef, open, `${error}:${messages.length}`, loading);
     const tabRefs = useRef<Record<NotificationType, HTMLButtonElement | null>>({
         int_msg: null,
         sys_msg: null,
@@ -89,27 +88,26 @@ export function NotificationCenter({
 
     useEffect(() => {
         if (open) void loadMessages();
+        else setLoading(true);
         return () => {
             activeRequest.current?.abort();
             activeRequest.current = null;
         };
     }, [loadMessages, open]);
 
-    useLayoutEffect(() => {
-        if (!open) return;
-        const previous = document.activeElement;
-        closeRef.current?.focus({ preventScroll: true });
-        return () => {
-            if (previous instanceof HTMLElement && previous.isConnected)
-                previous.focus({ preventScroll: true });
-        };
-    }, [open]);
-
     useOverlayLayer(layerRef, { open, onClose, bodyClass: 'notification-layer-open' });
+
+    useLayoutEffect(() => {
+        if (open) closeRef.current?.focus({ preventScroll: true });
+    }, [open]);
 
     if (!open) return null;
 
     const switchTab = (next: NotificationType) => {
+        if (next === tab) return;
+        // Never render the previous list using the new tab's message format.
+        setLoading(true);
+        setMessages([]);
         setTab(next);
         tabRefs.current[next]?.focus();
     };
@@ -185,7 +183,7 @@ export function NotificationCenter({
                                 aria-controls="notification-panel"
                                 tabIndex={tab === 'int_msg' ? 0 : -1}
                                 className="segmented-option"
-                                onClick={() => setTab('int_msg')}
+                                onClick={() => switchTab('int_msg')}
                                 onKeyDown={cycleTab}
                                 ref={(node) => {
                                     tabRefs.current.int_msg = node;
@@ -201,7 +199,7 @@ export function NotificationCenter({
                                 aria-controls="notification-panel"
                                 tabIndex={tab === 'sys_msg' ? 0 : -1}
                                 className="segmented-option"
-                                onClick={() => setTab('sys_msg')}
+                                onClick={() => switchTab('sys_msg')}
                                 onKeyDown={cycleTab}
                                 ref={(node) => {
                                     tabRefs.current.sys_msg = node;
@@ -233,7 +231,7 @@ export function NotificationCenter({
                         }
                     />
                     {loading ? (
-                        <LoadingRows />
+                        <LoadingRows count={1} />
                     ) : error && !messages.length ? (
                         <InlineError message={error} />
                     ) : messages.length ? (

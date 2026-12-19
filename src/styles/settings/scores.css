@@ -43,7 +43,7 @@
   margin: 0;
   color: var(--text);
   font-size: var(--font-size-18);
-  font-weight: 600;
+  font-weight: var(--weight-emphasis);
   line-height: 1.4;
 }
 
@@ -60,7 +60,7 @@
 .score-semester-gpa {
   max-width: 120px;
   overflow: hidden;
-  font-weight: 600;
+  font-weight: var(--weight-emphasis);
   white-space: nowrap;
   transition:
     max-width var(--text-reveal-size),
@@ -181,7 +181,7 @@
 .score-course-result strong {
   color: var(--text);
   font-size: var(--font-size-18);
-  font-weight: 600;
+  font-weight: var(--weight-emphasis);
   line-height: 1.15;
 }
 
@@ -257,7 +257,7 @@
 .scores-notice strong {
   color: var(--text);
   font-size: var(--font-size-14);
-  font-weight: 600;
+  font-weight: var(--weight-emphasis);
 }
 
 .scores-notice .preference-help {

@@ -22,21 +22,21 @@
     display: block;
   }
 
-  .mobile-home-button {
+  .mobile-home-button,
+  .mobile-pku-logo {
     display: block;
     flex: 0 0 28px;
     width: 28px;
     height: 28px;
+  }
+
+  .mobile-home-button {
     padding: 0;
     border: 0;
     background: transparent;
   }
 
   .mobile-pku-logo {
-    display: block;
-    flex: 0 0 28px;
-    width: 28px;
-    height: 28px;
     object-fit: contain;
   }
 

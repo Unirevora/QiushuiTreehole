@@ -129,7 +129,7 @@
 
 .composer-bounty-options label {
   flex: 0 0 auto;
-  font-weight: 650;
+  font-weight: var(--weight-strong);
   white-space: nowrap;
 }
 
@@ -139,7 +139,7 @@
   height: 28px;
   padding: 0 7px;
   border: 1px solid color-mix(in srgb, var(--warning) 32%, var(--border));
-  border-radius: 4px;
+  border-radius: var(--radius-xs);
   outline: 0;
   background: var(--surface);
   color: var(--text);
@@ -237,7 +237,7 @@
   width: 40px;
   height: 40px;
   flex: 0 0 40px;
-  border-radius: 4px;
+  border-radius: var(--radius-xs);
   object-fit: cover;
   outline: 1px solid var(--reading-edge);
   outline-offset: -1px;

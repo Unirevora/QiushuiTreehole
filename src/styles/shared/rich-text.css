@@ -30,7 +30,7 @@
   background: transparent;
   color: var(--accent);
   font-size: var(--font-size-11);
-  font-weight: 600;
+  font-weight: var(--weight-emphasis);
 }
 
 .quoted-hole .expand-text-button {

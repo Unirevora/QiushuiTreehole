@@ -1,7 +1,6 @@
 @media (max-width: 420px) {
   .topbar {
     gap: 5px;
-    padding: 0;
   }
 
   .search-box input {

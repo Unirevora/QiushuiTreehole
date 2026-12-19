@@ -23,7 +23,7 @@ export function ScoresDialog({ onClose }: { onClose: () => void }) {
     const pending = status === 'idle' || status === 'loading';
     // 内容异步到达（骨架屏 → 成绩列表），高度过渡与通知中心共用同一套实现。
     const measureKey = `${status}:${error}:${sheet?.semesters.length ?? 0}`;
-    useSheetHeight(dialogRef, true, undefined, measureKey);
+    useSheetHeight(dialogRef, true, measureKey);
 
     useEffect(() => {
         load();
