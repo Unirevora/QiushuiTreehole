@@ -1,5 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { Snowfall } from '../../components/Snowfall';
+import { Search2Regular } from '../../components/icons';
+import { ICON_SIZE } from '../../components/iconSizes';
 import { ToggleSwitch } from '../../components/ToggleSwitch';
 import {
     backgroundEffectLimits,
@@ -18,6 +20,7 @@ const supportedImages = ['image/jpeg', 'image/png', 'image/webp', 'image/avif'];
 const maxFileSize = 24 * 1024 * 1024;
 const effectSliders = [
     { key: 'controlBlur', label: '控件模糊', unit: ' px' },
+    { key: 'controlFade', label: '控件淡化', unit: '%' },
     { key: 'backgroundBlur', label: '背景模糊', unit: ' px' },
     { key: 'transparency', label: '背景淡化', unit: '%' },
 ] as const;
@@ -73,7 +76,7 @@ export function BackgroundDialog({
     const [error, setError] = useState('');
     const preview = draftImage === undefined ? background : previewUrl;
     const { systemReducedMotion, reducedMotion, snowing } = useMotionSettings(draftEffects);
-    useSheetHeight(dialog, true, preview || snowing ? 'preview' : 'plain');
+    useSheetHeight(dialog, true, preview ? 'image' : 'plain');
 
     useLayoutEffect(() => {
         const url = draftImage ? URL.createObjectURL(draftImage) : null;
@@ -150,7 +153,7 @@ export function BackgroundDialog({
         >
             <div className="preference-stack">
                 <div
-                    className="background-preview"
+                    className={preview ? 'background-preview has-custom-background' : 'background-preview'}
                     role="img"
                     aria-label="背景与动画实时预览"
                     data-snow={snowing || undefined}
@@ -158,6 +161,18 @@ export function BackgroundDialog({
                 >
                     {preview && <img className="background-preview-image" src={preview} alt="" />}
                     {snowing && <Snowfall />}
+                    <div className="background-sample" aria-hidden="true">
+                        <div className="sample-search glass-surface">
+                            搜索树洞
+                            <span className="search-submit">
+                                <Search2Regular size={ICON_SIZE.caret} />
+                            </span>
+                        </div>
+                        <div className="sample-post glass-surface">
+                            <small>#39403877 · 8 分钟前</small>
+                            在未名湖边看到了今年第一片变黄的叶子。
+                        </div>
+                    </div>
                 </div>
                 <div className="background-image-actions">
                     <h3 className="preference-label">自定义背景</h3>

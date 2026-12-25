@@ -5,6 +5,7 @@ export type ReleaseUpdateState = {
     status: 'checking' | 'failed' | 'ready';
     version?: string;
     installUrl?: string;
+    error?: string;
 };
 
 let shared: Promise<ReleaseUpdateState> | null = null;
@@ -14,16 +15,18 @@ let shared: Promise<ReleaseUpdateState> | null = null;
  * one request between them. A manual check always asks again.
  */
 function request(fresh: boolean): Promise<ReleaseUpdateState> {
-    if (fresh || !shared) {
-        shared = checkReleaseUpdate(__APP_VERSION__).then(
-            ({ version, installUrl }) => ({ status: 'ready', version, installUrl }),
-            (error: unknown) => {
-                shared = null;
-                throw error;
-            },
-        );
-    }
-    return shared;
+    if (!fresh && shared) return shared;
+    const pending: Promise<ReleaseUpdateState> = checkReleaseUpdate(__APP_VERSION__, fresh).then(
+        ({ version, installUrl }) => ({ status: 'ready', version, installUrl }),
+        (error: unknown) => ({
+            status: 'failed',
+            error: error instanceof Error ? error.message : '检查更新失败',
+        }),
+    );
+    shared = pending;
+    return pending.finally(() => {
+        if (shared === pending) shared = null;
+    });
 }
 
 /** Checks GitHub for a newer release on entry and whenever the About window asks. */
@@ -32,23 +35,14 @@ export function useReleaseUpdate() {
 
     const check = useCallback(async () => {
         setState({ status: 'checking' });
-        try {
-            setState(await request(true));
-        } catch {
-            setState({ status: 'failed' });
-        }
+        setState(await request(true));
     }, []);
 
     useEffect(() => {
         let active = true;
-        request(false).then(
-            (next) => {
-                if (active) setState(next);
-            },
-            () => {
-                if (active) setState({ status: 'failed' });
-            },
-        );
+        request(false).then((next) => {
+            if (active) setState(next);
+        });
         return () => {
             active = false;
         };

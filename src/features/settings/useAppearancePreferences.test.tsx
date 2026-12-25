@@ -152,11 +152,19 @@ test('the preview shows the current image and keeps file controls outside it', (
     const preview = view.getByRole('img', { name: '背景与动画实时预览' });
     expect(preview.querySelector('img')?.getAttribute('src')).toBe('blob:current');
     expect(preview.querySelector('input, button')).toBeNull();
+    expect(preview.querySelectorAll('.glass-surface')).toHaveLength(2);
     expect(view.getByText('更换图片')).toBeTruthy();
     expect(view.queryByText('背景预览')).toBeNull();
     fireEvent.change(view.getByLabelText('背景淡化'), { target: { value: '48' } });
+    const fade = view.getByLabelText('控件淡化');
+    fireEvent.change(fade, { target: { value: '0' } });
+    expect(preview.style.getPropertyValue('--control-blend')).toBe('transparent 100%');
+    fireEvent.change(fade, { target: { value: '100' } });
+    expect(preview.style.getPropertyValue('--control-blend')).toBe('var(--surface-raised) 100%');
+    expect(readBackgroundEffects().controlFade).toBe(86);
     fireEvent.click(view.getByRole('dialog'));
     expect(readBackgroundEffects().transparency).toBe(48);
+    expect(readBackgroundEffects().controlFade).toBe(100);
     expect(saveCustomBackgroundBlob).not.toHaveBeenCalled();
 });
 
@@ -165,6 +173,7 @@ test('legacy blur is clamped and editing a slider changes only the preview until
     const original = {
         backgroundBlur: 32,
         controlBlur: 0,
+        controlFade: 86,
         transparency: 13,
         animations: true,
         snowfall: false,

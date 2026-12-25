@@ -6,13 +6,43 @@
   overflow: hidden;
   width: 100%;
   aspect-ratio: 5 / 2;
+  min-height: 142px;
   border-radius: var(--radius-md);
   background: var(--page);
   box-shadow: var(--reading-shadow);
 }
 
-.background-preview:empty {
-  display: none;
+.background-sample {
+  display: grid;
+  width: min(84%, 280px);
+  gap: var(--space-2);
+  font-size: var(--type-control);
+  pointer-events: none;
+}
+
+.sample-search {
+  --search-inset: 4px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 30px;
+  padding-inline-start: var(--space-3);
+  border-radius: var(--chip-radius);
+  color: var(--text-tertiary);
+}
+
+.sample-post {
+  position: relative;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+}
+
+.sample-post small {
+  display: block;
+  margin-bottom: var(--space-1);
+  font-size: var(--type-caption);
+  color: var(--text-tertiary);
 }
 
 .background-image-actions {
@@ -36,6 +66,7 @@
   grid-template-columns: auto minmax(0, 1fr) 5ch;
   column-gap: var(--space-3);
   min-height: var(--control-size);
+  padding-block: 0;
 }
 
 .background-adjustments .slider-track {

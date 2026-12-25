@@ -1,6 +1,6 @@
 import { ArrowRightUpRegular, GithubRegular, Message3Regular, Refresh3Regular } from '../../components/icons';
 import { ICON_SIZE } from '../../components/iconSizes';
-import { projectUrl } from '../../lib/releaseUpdate';
+import { latestDownload, projectUrl } from '../../lib/releaseUpdate';
 import { useReleaseUpdate } from './useReleaseUpdate';
 
 export function AboutActions() {
@@ -24,7 +24,14 @@ export function AboutActions() {
             </div>
             <div className="about-update" role="status">
                 {checking && '正在检查更新…'}
-                {state.status === 'failed' && '暂时无法检查更新，请稍后重试。'}
+                {state.status === 'failed' && (
+                    <>
+                        {state.error}
+                        <a href={latestDownload} target="_blank" rel="noreferrer">
+                            下载最新版
+                        </a>
+                    </>
+                )}
                 {state.status === 'ready' &&
                     (state.installUrl ? (
                         <>

@@ -85,7 +85,7 @@ export function AppView({ controller }: { controller: AppController }) {
         <div
             className={`app-shell${background ? ' has-custom-background' : ''}`}
             data-snow={snowing || undefined}
-            style={background ? backgroundStyle(backgroundEffects) : undefined}
+            style={backgroundStyle(backgroundEffects)}
             onClick={view.closeMenus}
         >
             {background && <Wallpaper src={background} />}

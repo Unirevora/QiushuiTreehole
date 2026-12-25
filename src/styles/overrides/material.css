@@ -25,11 +25,13 @@ html.qiushui-treehole-active .glass-surface::before {
   content: '';
 }
 
-.app-shell:not(.has-custom-background) .feed > :is(.hole-row, .comments-inline) {
+.app-shell:not(.has-custom-background) .feed > :is(.hole-row, .comments-inline),
+.background-preview:not(.has-custom-background) .sample-post {
   --frosted-filter: none;
 }
 
-.feed > :is(.hole-row, .comments-inline) {
+.feed > :is(.hole-row, .comments-inline),
+.sample-post {
   --frosted-shadow: var(--reading-shadow);
 }
 
@@ -74,23 +76,30 @@ html.qiushui-treehole-active :is(.dropdown-panel:not(.glass-surface), .feed-acti
 
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   @media not (prefers-reduced-transparency: reduce) {
+    /* A draft without a wallpaper must not inherit the saved wallpaper treatment. */
+    .background-preview:not(.has-custom-background) {
+      --wallpaper-chrome: initial;
+      --wallpaper-panel: initial;
+    }
+
     .has-custom-background {
-      --chrome-fill: color-mix(in srgb, var(--surface-raised) 86%, transparent);
+      --wallpaper-chrome: color-mix(in srgb, var(--surface-raised) 86%, transparent);
       --sidebar-fill: color-mix(in srgb, var(--surface) 86%, transparent);
-      --glass-panel-fill: color-mix(in srgb, var(--surface-raised) 90%, transparent);
+      --wallpaper-panel: color-mix(in srgb, var(--surface-raised) 90%, transparent);
     }
 
     :where(.glass-surface) {
-      --frosted-fill: var(--chrome-fill);
+      --glass-fill: var(--wallpaper-chrome, var(--chrome-fill));
+      --frosted-fill: color-mix(in srgb, var(--glass-fill), var(--control-blend, transparent 0%));
       --frosted-filter: blur(var(--control-blur)) saturate(var(--glass-saturation));
     }
 
     :is(.left-rail, .right-rail) {
-      --frosted-fill: var(--sidebar-fill);
+      --glass-fill: var(--sidebar-fill);
     }
 
-    :is(.feed > .hole-row, .feed > .comments-inline) {
-      --frosted-fill: var(--glass-panel-fill);
+    :is(.feed > .hole-row, .feed > .comments-inline, .sample-post) {
+      --glass-fill: var(--wallpaper-panel, var(--glass-panel-fill));
     }
 
     :is(.popover, .search-history, .notice) {
