@@ -2,21 +2,20 @@ import { memo } from 'react';
 import { AwardRegular, Loading3Regular } from '../../components/icons';
 import type { CSSProperties } from 'react';
 import type { ReportTarget } from '../../api';
-import { commentColorIndex, commentColorToken } from '../../commentColors';
 import { BountyBanner } from '../../components/BountyBanner';
 import { IdentityBadges, NamedIdentity } from '../../components/IdentityBadges';
 import { MediaImages } from '../../components/MediaImages';
 import { ExpandableRichText, RichText } from '../../components/RichText';
-import { THREAD_OWNER, commentAuthorKey, commentIdentity, fullTime } from '../../lib/presentation';
+import {
+    THREAD_OWNER,
+    authorColor,
+    commentAuthorKey,
+    commentIdentity,
+    fullTime,
+} from '../../lib/presentation';
 import type { ThreadPreferences } from '../settings/useBrowsingPreferences';
-import { displayText } from '../../normalize';
 import type { TreeholeComment } from '../../types';
 import { ICON_SIZE } from '../../components/iconSizes';
-
-function commentColor(name = '洞友') {
-    const normalizedName = displayText(name) || '洞友';
-    return commentColorToken(commentColorIndex(normalizedName));
-}
 
 export const CommentRow = memo(function CommentRow({
     comment,
@@ -62,12 +61,8 @@ export const CommentRow = memo(function CommentRow({
     const { nickname, anonymous, label } = commentIdentity(comment, thread.showNicknames);
     const isThreadOwner = commentAuthorKey(comment) === THREAD_OWNER;
     const highlight = isThreadOwner && thread.highlightOwner;
-    const color = highlight
-        ? 'var(--comment-name-5)'
-        : anonymous === THREAD_OWNER
-          ? 'var(--text)'
-          : commentColor(anonymous);
-    const quoteColor = quoteAuthor ? commentColor(quoteAuthor) : color;
+    const color = authorColor(anonymous);
+    const quoteColor = quoteAuthor ? authorColor(quoteAuthor) : color;
     const isBestAnswer = Number(comment.reward_good) === 1;
     return (
         <article

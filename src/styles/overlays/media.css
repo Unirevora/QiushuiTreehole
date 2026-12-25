@@ -56,9 +56,15 @@
 }
 
 .image-lightbox-close {
+  --frosted-shadow: var(--control-shadow);
+  --window-close-ink: var(--text-secondary);
   position: absolute;
   top: 16px;
   right: 16px;
+}
+
+.image-lightbox-close:hover {
+  --glass-light: linear-gradient(var(--chrome-hover), var(--chrome-hover));
 }
 
 .image-lightbox-toolbar {
@@ -79,6 +85,8 @@
   cursor: default;
   transform: translateX(-50%);
   animation: var(--motion-scrim-in);
+  /* Retaining the opacity animation would isolate the glass from the zoomed image. */
+  animation-fill-mode: backwards;
 }
 
 .image-lightbox-toolbar .icon-button {

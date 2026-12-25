@@ -39,11 +39,18 @@ describe('MediaImages', () => {
     it('opens the full gallery from a single album cover in upload order', async () => {
         vi.stubGlobal('IntersectionObserver', undefined);
         vi.stubGlobal('URL', { revokeObjectURL: vi.fn() });
-        render(<MediaImages variant="post" mediaIds="54,51,53,52" album />);
+        render(
+            <div className="app-shell">
+                <MediaImages variant="post" mediaIds="54,51,53,52" album />
+            </div>,
+        );
         const cover = await screen.findByRole('button', { name: '查看相册，共 4 张图片' });
         expect(screen.getAllByRole('button')).toHaveLength(1);
         fireEvent.click(cover);
         const dialog = screen.getByRole('dialog');
+        expect(dialog.closest('.app-shell')).toBe(cover.closest('.app-shell'));
+        expect(screen.getByLabelText('关闭图片预览').classList.contains('glass-surface')).toBe(true);
+        expect(screen.getByLabelText('图片工具').classList.contains('glass-surface')).toBe(true);
         for (const id of [54, 51, 53, 52]) {
             expect(fetchCommentImage).toHaveBeenLastCalledWith(id, expect.any(AbortSignal), true);
             fireEvent.keyDown(dialog, { key: 'ArrowRight' });

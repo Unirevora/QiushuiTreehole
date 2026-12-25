@@ -146,22 +146,8 @@
   line-height: 15px;
 }
 
-.author-name {
-  min-width: 0;
-  color: var(--comment-color);
-  font-size: var(--font-size-15);
-  font-weight: var(--weight-bold);
-  overflow-wrap: anywhere;
-}
-
 .hole-author {
   margin-top: var(--space-1);
-}
-
-.anonymous-name {
-  color: var(--text-tertiary);
-  font-size: var(--font-size-12);
-  font-weight: var(--weight-regular);
 }
 
 .post-banner {

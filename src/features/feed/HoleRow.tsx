@@ -16,12 +16,11 @@ import { BountyBanner } from '../../components/BountyBanner';
 import { BlockedContentBanner } from './BlockedContentBanner';
 import { DropdownCaret } from '../../components/DropdownCaret';
 import { IdentityBadges, NamedIdentity } from '../../components/IdentityBadges';
-import { commentColorIndex, commentColorToken } from '../../commentColors';
 import { ExpandableRichText } from '../../components/RichText';
 import { MediaImages, PostImage } from '../../components/MediaImages';
 import { hasCommented, subscribeToCommentParticipation } from '../../lib/commentParticipation';
 import { displayText } from '../../normalize';
-import { formatTime, fullTime } from '../../lib/presentation';
+import { THREAD_OWNER, anonymousName, authorColor, formatTime, fullTime } from '../../lib/presentation';
 import type { BookmarkGroup, Hole } from '../../types';
 import { BookmarkMenu } from '../bookmarks/BookmarkMenu';
 import { bookmarkCount } from '../../lib/bookmarks';
@@ -97,7 +96,7 @@ export const HoleRow = memo(function HoleRow({
 }) {
     const blockedWord = blocking.match(hole);
     const nickname = displayText(hole.exclusive_id_info?.exclusive_id).trim();
-    const anonymous = nickname && (displayText(hole.name_tag || hole.name) || '洞主');
+    const anonymous = nickname && anonymousName(hole, nickname, THREAD_OWNER);
     const [showBlockedContent, setShowBlockedContent] = useState(false);
     const subscribe = useCallback(
         (notify: () => void) => subscribeToCommentParticipation(hole.pid, notify),
@@ -148,11 +147,7 @@ export const HoleRow = memo(function HoleRow({
             {showNickname && nickname && (
                 <div
                     className="hole-author author-name"
-                    style={
-                        {
-                            '--comment-color': commentColorToken(commentColorIndex(anonymous)),
-                        } as CSSProperties
-                    }
+                    style={{ '--comment-color': authorColor(anonymous) } as CSSProperties}
                 >
                     <NamedIdentity nickname={nickname} anonymous={anonymous} />
                 </div>

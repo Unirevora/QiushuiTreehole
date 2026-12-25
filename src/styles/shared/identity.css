@@ -1,0 +1,14 @@
+.author-name {
+  min-width: 0;
+  color: color-mix(in srgb, var(--comment-color) 76%, var(--text));
+  font-size: var(--type-body);
+  font-weight: var(--weight-bold);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.anonymous-name {
+  color: var(--text-tertiary);
+  font-size: var(--type-control);
+  font-weight: var(--weight-regular);
+}

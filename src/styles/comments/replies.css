@@ -26,11 +26,7 @@
 }
 
 .comment-row.is-thread-owner {
-  background-color: color-mix(in srgb, var(--comment-color) 6%, transparent);
-}
-
-.comment-row.is-thread-owner .comment-main > p {
-  color: color-mix(in srgb, var(--comment-color) 78%, var(--text));
+  background-color: color-mix(in srgb, var(--comment-name-5) 6%, transparent);
 }
 
 @media (hover: hover) {
@@ -77,10 +73,6 @@
   padding: 0;
   border: 0;
   background: transparent;
-  color: color-mix(in srgb, var(--comment-color) 76%, var(--text));
-  font-size: var(--type-body);
-  font-weight: var(--weight-bold);
-  line-height: 1.45;
   text-align: start;
 }
 

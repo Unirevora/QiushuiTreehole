@@ -1,5 +1,15 @@
-#report-title .hole-id {
-  font-family: var(--body-font);
+.report-fields :is(.dropdown-select-trigger, textarea) {
+  background: var(--surface-hover);
+  box-shadow: none;
+}
+
+.report-fields .dropdown-select-trigger:is(:hover, [aria-expanded='true']):enabled {
+  background: var(--surface-pressed);
+}
+
+.report-fields :is(.dropdown-select-trigger, textarea):focus-visible {
+  outline: none;
+  box-shadow: var(--focus);
 }
 
 .report-fields label {
@@ -8,14 +18,15 @@
 }
 
 .report-fields textarea {
-  box-sizing: border-box;
   width: 100%;
-  padding: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: 0;
   border-radius: var(--radius-sm);
   color: var(--text);
   font: inherit;
   resize: vertical;
 }
+
 .report-fields > p {
   margin: 0;
   color: var(--text-secondary);

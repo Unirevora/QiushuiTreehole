@@ -27,7 +27,7 @@
   box-shadow: var(--primary-shadow);
 }
 
-:where(.preference-input, .report-fields textarea, .side-bookmark-form input, .new-bookmark-form input) {
+:where(.preference-input, .side-bookmark-form input, .new-bookmark-form input) {
   border: 1px solid transparent;
   background: var(--surface);
   box-shadow: var(--control-shadow);

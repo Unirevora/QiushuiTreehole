@@ -2,6 +2,7 @@ import type { CSSProperties, ReactNode } from 'react';
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { observeTextHeight } from '../lib/observeTextHeight';
 import { displayText } from '../normalize';
+import { DropdownCaret } from './DropdownCaret';
 
 const NO_HIGHLIGHTS: readonly string[] = [];
 const highlighters = new WeakMap<readonly string[], (text: string) => ReactNode>();
@@ -149,6 +150,7 @@ export function ExpandableRichText({
                     }}
                 >
                     {expanded ? '收起' : expandLabel}
+                    <DropdownCaret />
                 </button>
             )}
         </div>

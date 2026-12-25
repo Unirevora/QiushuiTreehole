@@ -1,7 +1,19 @@
+import { commentColorIndex, commentColorToken } from '../commentColors';
 import { displayText } from '../normalize';
-import type { NotificationMessage, TreeholeComment } from '../types';
+import type { Hole, NotificationMessage, TreeholeComment } from '../types';
 
 export const THREAD_OWNER = '洞主';
+
+export function authorColor(name: string) {
+    if (name === THREAD_OWNER) return 'var(--comment-name-5)';
+    return commentColorToken(commentColorIndex(displayText(name) || '洞友'));
+}
+
+export function anonymousName(item: Hole | TreeholeComment, nickname: string, fallback: string) {
+    const tag = displayText(item.name_tag).trim();
+    const name = displayText(item.name).trim();
+    return [tag, name].find((value) => value && value !== nickname) ?? fallback;
+}
 
 export function commentSender(comment: TreeholeComment) {
     return displayText(comment.name || comment.name_tag) || '洞友';
@@ -14,13 +26,16 @@ export function commentAuthorKey(comment: TreeholeComment) {
 
 /** Display preferences must not change the author key used for filtering or locating quotes. */
 export function commentIdentity(comment: TreeholeComment, showNicknames: boolean) {
-    const sender = commentSender(comment);
     const custom = displayText(comment.exclusive_id_info?.exclusive_id).trim();
-    if (!custom) return { nickname: '', anonymous: sender, label: sender };
-    const tag = displayText(comment.name_tag).trim();
-    const anonymous =
-        [tag, sender].find((name) => name && name !== custom) ??
-        (commentAuthorKey(comment) === THREAD_OWNER ? THREAD_OWNER : '洞友');
+    if (!custom) {
+        const sender = commentSender(comment);
+        return { nickname: '', anonymous: sender, label: sender };
+    }
+    const anonymous = anonymousName(
+        comment,
+        custom,
+        commentAuthorKey(comment) === THREAD_OWNER ? THREAD_OWNER : '洞友',
+    );
     const nickname = showNicknames ? custom : '';
     return { nickname, anonymous, label: nickname || anonymous };
 }

@@ -193,7 +193,6 @@ html.qiushui-treehole-active::view-transition-new(root) {
   --accent: var(--custom-dark-accent, var(--default-dark-accent));
   --blocked-content-ink: var(--default-dark-accent);
   --custom-emblem: var(--custom-dark-accent, transparent);
-  --active-icon: var(--custom-dark-accent, #e44c47);
   --primary-action: var(--custom-dark-action, var(--default-dark-action));
   --primary-action-hover: var(--custom-primary-hover, #bd4739);
   --primary-action-pressed: var(--custom-primary-pressed, #a1161f);

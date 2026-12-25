@@ -159,7 +159,7 @@ export function ImageLightbox({
                 />
             </div>
             <WindowCloseButton
-                className="image-lightbox-close"
+                className="image-lightbox-close glass-surface"
                 label="关闭图片预览"
                 data-tooltip={undefined}
                 onClick={onClose}
@@ -195,6 +195,7 @@ export function ImageLightbox({
                 </IconButton>
             </div>
         </dialog>,
-        document.body,
+        // Keep the shell's glass settings while showModal puts the viewer in the top layer.
+        initial.opener.closest('.app-shell') ?? document.body,
     );
 }

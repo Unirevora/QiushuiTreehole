@@ -3,7 +3,6 @@ import { scrollBehavior } from '../lib/motion';
 import { CheckRegular } from '../components/icons';
 import { PreferenceNavigation, type PreferencePage } from '../features/settings/preferencePages';
 import { memo, useRef, type RefObject } from 'react';
-import { createPortal } from 'react-dom';
 import type { ReportTarget } from '../api';
 import { TextWithHoleIds } from '../components/HoleId';
 import { Notice } from '../components/Notice';
@@ -232,11 +231,9 @@ export const AppOverlays = memo(function AppOverlays({
                     {preference === 'about' && <AboutDialog onClose={onClosePreference} />}
                 </PreferenceNavigation.Provider>
             )}
-            {reportTarget &&
-                createPortal(
-                    <ReportDialog target={reportTarget} onClose={onCloseReport} onReported={onReported} />,
-                    document.body,
-                )}
+            {reportTarget && (
+                <ReportDialog target={reportTarget} onClose={onCloseReport} onReported={onReported} />
+            )}
             {scoresOpen && <ScoresDialog onClose={onCloseScores} />}
             <BookmarkDeleteDialog
                 target={bookmarkDeleteTarget}
