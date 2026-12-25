@@ -1,123 +1,96 @@
-import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { fetchCommentImage, fetchHoleImage } from '../api';
 import { acquireMedia } from '../lib/mediaResource';
 import { useNearViewport } from '../lib/useNearViewport';
 import { ImageLightbox } from './ImageLightbox';
 
-function ZoomableImage({
-    src,
-    className,
-    alt,
-    loadOriginal,
-}: {
-    src: string;
-    className: string;
-    alt: string;
-    loadOriginal?: (signal: AbortSignal) => Promise<string>;
-}) {
-    const [open, setOpen] = useState(false);
-    const imageRef = useRef<HTMLImageElement>(null);
-    const close = useCallback(() => {
-        setOpen(false);
-        window.requestAnimationFrame(() => imageRef.current?.focus());
-    }, []);
+type Variant = 'post' | 'comment';
 
-    return (
-        <>
-            <img
-                ref={imageRef}
-                className={className}
-                src={src}
-                alt={alt}
-                role="button"
-                tabIndex={0}
-                title="点击放大图片"
-                onClick={(event) => {
-                    event.stopPropagation();
-                    setOpen(true);
-                }}
-                onKeyDown={(event) => {
-                    if (event.key !== 'Enter' && event.key !== ' ') return;
-                    event.preventDefault();
-                    event.stopPropagation();
-                    setOpen(true);
-                }}
-            />
-            {open && <ImageLightbox src={src} alt={alt} loadOriginal={loadOriginal} onClose={close} />}
-        </>
+function Gallery({ ids, variant, legacy = false }: { ids: string; variant: Variant; legacy?: boolean }) {
+    const anchor = useRef<HTMLDivElement>(null);
+    const near = useNearViewport(anchor);
+    const [sources, setSources] = useState<Record<number, string>>({});
+    const [selection, setSelection] = useState<{ id: number; opener: HTMLImageElement }>();
+    const items = useMemo(
+        () =>
+            ids
+                .split(',')
+                .map(Number)
+                .filter((id) => Number.isSafeInteger(id) && id > 0)
+                .map((id, index) => ({
+                    id,
+                    alt: legacy
+                        ? `洞 ${id} 的配图`
+                        : `${variant === 'post' ? '树洞' : '评论'}配图 ${index + 1}`,
+                })),
+        [ids, variant, legacy],
     );
-}
 
-function useMediaSource(type: 'post' | 'thumbnail', id: number, anchorRef: RefObject<Element | null>) {
-    const key = `${type}:${id}`;
-    const near = useNearViewport(anchorRef);
-    const [source, setSource] = useState<{ key: string; url: string }>();
     useEffect(() => {
         if (!near) return;
-        const load = type === 'post' ? fetchHoleImage : fetchCommentImage;
-        const lease = acquireMedia(key, (signal) => load(id, signal));
         let active = true;
-        void lease.url.then((url) => {
-            if (active) setSource({ key, url });
+        const load = legacy ? fetchHoleImage : fetchCommentImage;
+        const leases = items.map(({ id }) => {
+            const lease = acquireMedia(`${legacy ? 'post' : 'thumbnail'}:${id}`, (signal) =>
+                load(id, signal),
+            );
+            void lease.url.then((url) => {
+                if (active && url) setSources((current) => ({ ...current, [id]: url }));
+            });
+            return lease;
         });
         return () => {
             active = false;
-            lease.release();
+            leases.forEach((lease) => lease.release());
         };
-    }, [type, id, key, near]);
-    return source?.key === key ? source.url : '';
+    }, [items, legacy, near]);
+
+    if (!items.length) return null;
+    const images = items
+        .filter((item) => sources[item.id])
+        .map((item) => ({ ...item, src: sources[item.id] }));
+    return (
+        <div className={legacy ? undefined : `${variant}-media-list`} ref={anchor}>
+            {images.map(({ id, src, alt }) => (
+                <img
+                    key={id}
+                    className={`${variant}-image`}
+                    src={src}
+                    alt={alt}
+                    role="button"
+                    tabIndex={0}
+                    title="点击放大图片"
+                    onClick={(event) => {
+                        event.stopPropagation();
+                        event.currentTarget.focus({ preventScroll: true });
+                        setSelection({ id, opener: event.currentTarget });
+                    }}
+                    onKeyDown={(event) => {
+                        if (event.key !== 'Enter' && event.key !== ' ') return;
+                        event.preventDefault();
+                        event.stopPropagation();
+                        event.currentTarget.click();
+                    }}
+                />
+            ))}
+            {selection && (
+                <ImageLightbox
+                    images={images}
+                    initial={selection}
+                    legacy={legacy}
+                    onClose={() => {
+                        setSelection(undefined);
+                    }}
+                />
+            )}
+        </div>
+    );
 }
 
 export function PostImage({ pid }: { pid: number }) {
-    const anchorRef = useRef<HTMLSpanElement>(null);
-    const url = useMediaSource('post', pid, anchorRef);
-    return (
-        <>
-            <span className="media-anchor" ref={anchorRef} aria-hidden="true" />
-            {url && <ZoomableImage className="post-image" src={url} alt={`洞 ${pid} 的配图`} />}
-        </>
-    );
+    return <Gallery key={pid} ids={String(pid)} variant="post" legacy />;
 }
 
-function MediaImage({
-    mediaId,
-    className,
-    alt,
-    anchorRef,
-}: {
-    mediaId: number;
-    className: string;
-    alt: string;
-    anchorRef: RefObject<Element | null>;
-}) {
-    const url = useMediaSource('thumbnail', mediaId, anchorRef);
-    const loadOriginal = useCallback(
-        (signal: AbortSignal) => fetchCommentImage(mediaId, signal, true),
-        [mediaId],
-    );
-    return url ? (
-        <ZoomableImage className={className} src={url} alt={alt} loadOriginal={loadOriginal} />
-    ) : null;
-}
-
-export function MediaImages({ mediaIds, variant }: { mediaIds?: string; variant: 'post' | 'comment' }) {
-    const anchorRef = useRef<HTMLDivElement>(null);
-    const ids = String(mediaIds ?? '')
-        .split(',')
-        .map(Number)
-        .filter((id) => Number.isSafeInteger(id) && id > 0);
-    if (!ids.length) return null;
-    return (
-        <div className={`${variant}-media-list`} ref={anchorRef}>
-            {ids.map((id, index) => (
-                <MediaImage
-                    mediaId={id}
-                    className={variant === 'post' ? 'post-image' : 'comment-image'}
-                    alt={variant === 'post' ? `树洞配图 ${index + 1}` : `评论配图 ${index + 1}`}
-                    key={id}
-                    anchorRef={anchorRef}
-                />
-            ))}
-        </div>
-    );
+export function MediaImages({ mediaIds, variant }: { mediaIds?: string; variant: Variant }) {
+    return mediaIds ? <Gallery key={mediaIds} ids={mediaIds} variant={variant} /> : null;
 }

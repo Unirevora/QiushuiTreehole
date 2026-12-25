@@ -30,10 +30,7 @@ html.qiushui-treehole-active body {
 }
 
 /* Lock the viewport while keeping sticky elements attached to it. */
-html.qiushui-treehole-active:has(
-    dialog:modal,
-    > body:is(.drawer-open, .notification-layer-open, .image-lightbox-open)
-  ) {
+html.qiushui-treehole-active:has(dialog:modal, > body:is(.drawer-open, .notification-layer-open)) {
   overflow: hidden;
 }
 

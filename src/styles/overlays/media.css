@@ -1,97 +1,129 @@
 .image-lightbox {
   position: fixed;
   inset: 0;
-  z-index: 200;
-  box-sizing: border-box;
-  background: var(--lightbox-scrim);
-  backdrop-filter: blur(5px);
-  animation: fade-in 150ms ease both;
-}
-
-.image-lightbox-scroll {
-  position: absolute;
-  inset: 0;
-  overflow: auto;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: clip;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  cursor: zoom-out;
   overscroll-behavior: contain;
 }
 
+.image-lightbox::backdrop {
+  background: var(--sheet-scrim);
+  animation: var(--motion-scrim-in);
+}
+
 .image-lightbox-stage {
+  position: absolute;
+  inset: 56px 48px 88px;
   display: grid;
-  box-sizing: border-box;
-  width: max-content;
-  min-width: 100%;
-  min-height: 100%;
   place-items: center;
-  padding: 56px;
-  cursor: zoom-out;
+  container-type: size;
+  touch-action: none;
 }
 
 .image-lightbox-image {
   display: block;
+  width: min(100cqw, calc(100cqh * var(--ratio)));
   max-width: none;
-  max-height: none;
-  border-radius: 6px;
-  box-shadow: var(--lightbox-shadow);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--sheet-shadow);
   cursor: zoom-in;
-  opacity: 0;
-  transition: opacity var(--motion-fade);
+  visibility: hidden;
   user-select: none;
   -webkit-user-drag: none;
+  transition: transform var(--motion-control);
 }
 
-.image-lightbox-image.is-ready {
-  opacity: 1;
+.image-lightbox-image[data-ready] {
+  visibility: visible;
+}
+
+.image-lightbox-image.is-zoomed {
+  cursor: grab;
+}
+
+.image-lightbox-image.is-zoomed:active {
+  cursor: grabbing;
+  transition: none;
 }
 
 .image-lightbox-close {
-  --window-close-ink: var(--lightbox-close-ink);
-  --window-close-hover: var(--lightbox-close-hover);
-  --window-close-hover-ink: var(--lightbox-close-hover-ink);
   position: absolute;
-  top: 18px;
-  right: 18px;
-  z-index: 2;
+  top: 16px;
+  right: 16px;
 }
 
 .image-lightbox-toolbar {
+  --frosted-shadow: var(--sheet-shadow);
   position: absolute;
-  bottom: 18px;
+  bottom: max(20px, env(safe-area-inset-bottom));
   left: 50%;
-  z-index: 2;
   display: flex;
   align-items: center;
-  padding: 4px;
-  border: 1px solid var(--lightbox-toolbar-edge);
-  border-radius: var(--chip-radius);
-  background: var(--lightbox-toolbar-fill);
-  box-shadow: var(--lightbox-toolbar-shadow);
-  color: var(--on-accent);
+  gap: 4px;
+  padding: 6px;
+  border-radius: var(--sheet-radius);
+  background: var(--surface-raised);
+  color: var(--text-secondary);
+  font-size: var(--type-label);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  cursor: default;
   transform: translateX(-50%);
+  animation: var(--motion-scrim-in);
 }
 
-.image-lightbox-toolbar button {
-  display: inline-flex;
-  height: var(--control-size);
-  min-width: var(--control-size);
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: 0 7px;
-  border: 0;
-  border-radius: 5px;
+.image-lightbox-toolbar .icon-button {
+  border-radius: var(--radius-lg);
+  transition:
+    background var(--motion-feedback),
+    color var(--motion-feedback);
+}
+
+.image-lightbox-toolbar .icon-button[data-tooltip]::after {
+  top: auto;
+  bottom: calc(100% + 12px);
+}
+
+.image-lightbox-toolbar .icon-button[aria-disabled='true'] {
+  opacity: 0.45;
+  cursor: default;
   background: transparent;
-  color: inherit;
 }
 
-.image-lightbox-toolbar button:hover:not(:disabled) {
-  background: var(--lightbox-toolbar-hover);
+.image-lightbox-toolbar .icon-button:hover:not([aria-disabled='true']) {
+  background: var(--tint-hover);
+  color: var(--accent);
+}
+
+.image-lightbox-count {
+  min-width: 40px;
+  text-align: center;
+}
+
+.image-lightbox-count strong {
+  color: var(--accent);
+  font-weight: var(--weight-strong);
+}
+
+.image-lightbox-divider {
+  height: 16px;
+  width: 1px;
+  margin-inline: 4px;
+  background: var(--border-strong);
 }
 
 .image-lightbox-toolbar .image-lightbox-fit {
-  min-width: 78px;
-  border-right: 1px solid var(--lightbox-toolbar-divider);
-  border-left: 1px solid var(--lightbox-toolbar-divider);
-  border-radius: 0;
-  font-size: var(--font-size-12);
-  font-variant-numeric: tabular-nums;
+  width: 76px;
+  gap: 6px;
+  background: var(--surface-hover);
+  color: var(--text);
 }

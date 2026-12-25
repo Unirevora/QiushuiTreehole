@@ -1,14 +1,15 @@
 @media (max-width: 760px) {
   .image-lightbox-stage {
-    padding: 64px 14px 76px;
+    inset: max(56px, env(safe-area-inset-top)) 12px calc(72px + env(safe-area-inset-bottom));
   }
 
   .image-lightbox-close {
-    top: 12px;
+    top: max(12px, env(safe-area-inset-top));
     right: 12px;
   }
 
   .image-lightbox-toolbar {
-    bottom: 12px;
+    bottom: max(12px, env(safe-area-inset-bottom));
+    gap: 0;
   }
 }

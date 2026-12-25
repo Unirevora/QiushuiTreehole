@@ -174,18 +174,6 @@ html.qiushui-treehole-active::view-transition-new(root) {
   --tag-tone-4: #7150a8;
   --tag-tone-4-fill: color-mix(in srgb, var(--tag-tone-4) 12%, transparent);
 
-  /* Image lightbox. */
-  --lightbox-scrim: rgba(0, 0, 0, 0.86);
-  --lightbox-shadow: 0 24px 80px rgba(0, 0, 0, 0.55);
-  --lightbox-close-ink: #ffffff;
-  --lightbox-close-hover: rgba(255, 255, 255, 0.16);
-  --lightbox-close-hover-ink: #ffffff;
-  --lightbox-toolbar-edge: rgba(255, 255, 255, 0.2);
-  --lightbox-toolbar-fill: rgba(0, 0, 0, 0.62);
-  --lightbox-toolbar-shadow: 0 8px 30px rgba(0, 0, 0, 0.28);
-  --lightbox-toolbar-hover: rgba(255, 255, 255, 0.16);
-  --lightbox-toolbar-divider: rgba(255, 255, 255, 0.14);
-
   /* Layout accents. */
   --wide-vignette: rgb(29 21 16 / 0.16);
   --snow-cap-opacity: 0.94;

@@ -70,6 +70,7 @@ html.qiushui-treehole-active
   @media (prefers-reduced-transparency: no-preference) {
     .mobile-drawer-scrim,
     .drawer-scrim,
+    .image-lightbox::backdrop,
     .preferences-dialog::backdrop {
       -webkit-backdrop-filter: blur(var(--sheet-blur)) saturate(1.08);
       backdrop-filter: blur(var(--sheet-blur)) saturate(1.08);

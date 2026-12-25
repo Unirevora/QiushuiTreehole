@@ -1,9 +1,3 @@
-.media-anchor {
-  display: block;
-  width: 100%;
-  height: 0;
-}
-
 .post-image,
 .comment-image {
   --image-limit: 520px;
@@ -12,7 +6,7 @@
   max-height: var(--image-limit);
   margin: 0 auto;
   border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   object-fit: contain;
   cursor: zoom-in;
 }
