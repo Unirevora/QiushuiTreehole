@@ -1,7 +1,6 @@
 import { useId, type CSSProperties } from 'react';
 import { SegmentedControl } from '../../components/SegmentedControl';
 import { defaultTypography, readingSize, type Typography } from '../../lib/typography';
-import { PreferenceSaveActions } from './PreferenceSaveActions';
 import { PreferenceSlider } from './PreferenceSlider';
 import { SettingsDialog } from './SettingsDialog';
 
@@ -28,35 +27,28 @@ export function TypographyDialog({
             titleId="typography-title"
             closeLabel="关闭字体与字号"
             onClose={onClose}
-            footer={
-                <PreferenceSaveActions
-                    onClose={onClose}
-                    onReset={() => {
-                        onPreview(defaultTypography);
-                        onSave(defaultTypography);
-                    }}
-                    onSave={() => {
-                        onSave(typography);
-                        onClose();
-                    }}
-                />
-            }
+            saveActions={{
+                onReset: () => {
+                    onPreview(defaultTypography);
+                    onSave(defaultTypography);
+                },
+                onSave: () => {
+                    onSave(typography);
+                },
+            }}
         >
             <div className="preference-stack">
-                <section className="preference-section" aria-labelledby="typography-preview-title">
-                    <h3 className="preference-label" id="typography-preview-title">
-                        正文预览
-                    </h3>
-                    <div
-                        className="typography-preview"
-                        data-body-font={typography.font}
-                        style={{ '--reading-size': `${typography.size}px` } as CSSProperties}
-                    >
-                        万卷诗书堪用世，一塔湖图总故乡。
-                        <br />
-                        Where my heart finds peace, there is my home.
-                    </div>
-                </section>
+                <div
+                    role="group"
+                    aria-label="正文预览"
+                    className="typography-preview"
+                    data-body-font={typography.font}
+                    style={{ '--reading-size': `${typography.size}px` } as CSSProperties}
+                >
+                    万卷诗书堪用世，一塔湖图总故乡。
+                    <br />
+                    Where my heart finds peace, there is my home.
+                </div>
                 <fieldset className="preference-fieldset">
                     <legend>正文字体</legend>
                     <SegmentedControl className="segmented-equal">

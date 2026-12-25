@@ -6,7 +6,6 @@ import { SegmentedControl } from '../../components/SegmentedControl';
 import type { BlockingWordMode } from '../../types';
 import { SettingsDialog } from './SettingsDialog';
 import { ICON_SIZE } from '../../components/iconSizes';
-import { PreferenceSaveActions } from './PreferenceSaveActions';
 
 const modes = [
     { value: 'collapse', label: '折叠显示', help: '保留提示，可以手动查看原文。' },
@@ -24,7 +23,7 @@ export function BlockingWordsDialog({
     mode: BlockingWordMode;
     busy: boolean;
     onClose: () => void;
-    onSave: (words: string[], mode: BlockingWordMode) => void;
+    onSave: (words: string[], mode: BlockingWordMode) => Promise<boolean> | void;
 }) {
     const [draft, setDraft] = useState(words);
     const [draftMode, setDraftMode] = useState(mode);
@@ -53,15 +52,15 @@ export function BlockingWordsDialog({
             titleId="blocking-words-title"
             closeLabel="关闭屏蔽词设置"
             onClose={onClose}
-            dismissible={!busy}
-            footer={
-                <PreferenceSaveActions
-                    onClose={onClose}
-                    onReset={() => onSave([], 'collapse')}
-                    onSave={() => onSave(nextWords, draftMode)}
-                    busy={busy}
-                />
-            }
+            saveActions={{
+                onReset: async () => {
+                    if ((await onSave([], 'collapse')) === false) return false;
+                    onClose();
+                },
+                failureMessage: '未能保存屏蔽词，请稍后重试。',
+                onSave: () => onSave(nextWords, draftMode),
+                busy,
+            }}
         >
             <div className="preference-stack">
                 <section className="preference-section" aria-labelledby="blocking-list-title">

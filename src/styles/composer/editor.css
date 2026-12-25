@@ -68,7 +68,7 @@
   :is(
     .composer-tool,
     .tag-picker-trigger,
-    .identity-select-trigger,
+    .dropdown-select-trigger,
     .identity-toggle,
     .identity-type-options label
   ) {
@@ -93,7 +93,7 @@
   color: var(--text-secondary);
 }
 
-.composer-tools :is(.composer-tool, .tag-picker-trigger, .identity-select-trigger) > svg,
+.composer-tools :is(.composer-tool, .tag-picker-trigger, .dropdown-select-trigger) > svg,
 .composer .primary-button > svg {
   display: block;
   flex: none;

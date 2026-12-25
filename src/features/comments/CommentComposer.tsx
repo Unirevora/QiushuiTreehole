@@ -9,7 +9,7 @@ import { type FormEvent } from 'react';
 import { publishComment } from '../../api';
 import { IconButton } from '../../components/IconButton';
 import { recordCommentParticipation } from '../../lib/commentParticipation';
-import { commentSender } from '../../lib/presentation';
+import { commentIdentity } from '../../lib/presentation';
 import type { PostingIdentity, TreeholeComment } from '../../types';
 import { ComposerInput } from '../composer/ComposerInput';
 import { PostingIdentityControls } from '../composer/PostingIdentityControls';
@@ -22,6 +22,7 @@ export function CommentComposer({
     id,
     pid,
     replyTo,
+    showNicknames = true,
     identities,
     onPublished,
     onClearReply,
@@ -30,6 +31,7 @@ export function CommentComposer({
     id: string;
     pid: number;
     replyTo?: TreeholeComment;
+    showNicknames?: boolean;
     identities: PostingIdentity[];
     onPublished: (comment: TreeholeComment, replyCid?: number) => void;
     onClearReply: () => void;
@@ -52,7 +54,7 @@ export function CommentComposer({
         prepareImage,
         resetDraft,
     } = useComposerDraft(identities);
-    const replyLabel = replyTo ? `回复 ${commentSender(replyTo)}` : undefined;
+    const replyLabel = replyTo ? `回复 ${commentIdentity(replyTo, showNicknames).label}` : undefined;
 
     const submit = async (event: FormEvent) => {
         event.preventDefault();

@@ -1,13 +1,11 @@
 import {
     CloseRegular,
     ComputerRegular,
-    LayoutBottomOpenRegular,
     MenuRegular,
     MoonRegular,
     NotificationRegular,
     Search2Regular,
     SunRegular,
-    WindowsRegular,
 } from '../components/icons';
 import { type FormEvent, memo, type RefObject, useState } from 'react';
 import { useSearchHints } from './useSearchHints';
@@ -15,7 +13,7 @@ import { TextWithHoleIds } from '../components/HoleId';
 import { IconButton } from '../components/IconButton';
 import { AccountMenu } from '../features/account/AccountMenu';
 import type { useTreeholeAccount } from '../features/account/useTreeholeAccount';
-import type { CommentViewMode, PostingIdentity, ThemeMode } from '../types';
+import type { PostingIdentity, ThemeMode } from '../types';
 import { ICON_SIZE } from '../components/iconSizes';
 
 export interface TopBarProps {
@@ -38,8 +36,6 @@ export interface TopBarProps {
     onClearSearch: () => void;
     unreadNotifications: number;
     onOpenNotifications: () => void;
-    commentViewMode: CommentViewMode;
-    onToggleCommentView: () => void;
     themeMode: ThemeMode;
     onCycleTheme: () => void;
 }
@@ -64,8 +60,6 @@ export const TopBar = memo(function TopBar({
     onClearSearch,
     unreadNotifications,
     onOpenNotifications,
-    commentViewMode,
-    onToggleCommentView,
     themeMode,
     onCycleTheme,
 }: TopBarProps) {
@@ -82,7 +76,6 @@ export const TopBar = memo(function TopBar({
             <ComputerRegular size={ICON_SIZE.chrome} />
         );
     const themeLabel = themeMode === 'light' ? '浅色' : themeMode === 'dark' ? '深色' : '跟随系统';
-    const commentViewLabel = commentViewMode === 'modal' ? '悬浮' : '展开';
 
     return (
         <header className="topbar">
@@ -196,13 +189,6 @@ export const TopBar = memo(function TopBar({
                 )}
             </form>
             <div className="topbar-actions glass-surface">
-                <IconButton label={`评论展示：${commentViewLabel}，点击切换`} onClick={onToggleCommentView}>
-                    {commentViewMode === 'modal' ? (
-                        <WindowsRegular size={ICON_SIZE.chrome} />
-                    ) : (
-                        <LayoutBottomOpenRegular size={ICON_SIZE.chrome} />
-                    )}
-                </IconButton>
                 <IconButton label={`外观：${themeLabel}，点击切换`} onClick={onCycleTheme}>
                     {themeIcon}
                 </IconButton>

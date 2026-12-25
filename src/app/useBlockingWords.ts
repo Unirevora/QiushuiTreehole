@@ -9,7 +9,6 @@ export function useBlockingWords(setToast: (message: string) => void) {
     const [blockingWordMode, setBlockingWordMode] = useState<BlockingWordMode>(() =>
         readPreference('blocking-word-mode') === 'hide' ? 'hide' : 'collapse',
     );
-    const [blockingWordsOpen, setBlockingWordsOpen] = useState(false);
     const [blockingWordsBusy, setBlockingWordsBusy] = useState(false);
     const blocking = useMemo(
         () => createBlockingFilter(blockingWords, blockingWordMode),
@@ -29,24 +28,27 @@ export function useBlockingWords(setToast: (message: string) => void) {
         };
     }, []);
 
-    useEffect(() => {
-        writePreference('blocking-word-mode', blockingWordMode);
-    }, [blockingWordMode]);
-
     const saveBlockingWords = async (words: string[], nextMode: BlockingWordMode) => {
+        const normalizedWords = [...new Set(words.map((word) => word.trim()).filter(Boolean))];
+        const changed =
+            normalizedWords.length !== blockingWords.length ||
+            normalizedWords.some((word, index) => word !== blockingWords[index]);
+        if (!changed && blockingWordMode === nextMode) return true;
         setBlockingWordsBusy(true);
         try {
-            const normalizedWords = [...new Set(words.map((word) => word.trim()).filter(Boolean))];
-            await updateBlockingWords(normalizedWords);
-            saved.current = true;
-            setBlockingWords(normalizedWords);
-            setBlockingWordMode(nextMode);
-            setBlockingWordsOpen(false);
+            if (changed) {
+                await updateBlockingWords(normalizedWords);
+                saved.current = true;
+                setBlockingWords(normalizedWords);
+            }
+            if (blockingWordMode !== nextMode) {
+                writePreference('blocking-word-mode', nextMode);
+                setBlockingWordMode(nextMode);
+            }
             setToast(
                 nextMode === 'hide' ? '屏蔽词已更新，将彻底隐藏匹配内容' : '屏蔽词已更新，将折叠匹配内容',
             );
-        } catch (nextError) {
-            setToast(nextError instanceof Error ? nextError.message : '屏蔽词更新失败');
+            return true;
         } finally {
             setBlockingWordsBusy(false);
         }
@@ -54,8 +56,6 @@ export function useBlockingWords(setToast: (message: string) => void) {
 
     return {
         blocking,
-        blockingWordsOpen,
-        setBlockingWordsOpen,
         blockingWordsBusy,
         saveBlockingWords,
     };

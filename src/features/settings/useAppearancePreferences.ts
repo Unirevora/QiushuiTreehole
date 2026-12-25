@@ -97,8 +97,8 @@ export function useAppearancePreferences() {
     }, []);
 
     const changeThemeColor = useCallback((color: string | null) => {
-        setThemeColor(color);
         writePreference('theme-color', color ?? '');
+        setThemeColor(color);
     }, []);
 
     return {

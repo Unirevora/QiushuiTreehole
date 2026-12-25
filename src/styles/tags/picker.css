@@ -64,12 +64,6 @@
   background-color: var(--chrome-hover);
 }
 
-.tag-cascade-column button.active {
-  background-color: var(--tint-fill);
-  color: var(--accent);
-  font-weight: var(--weight-emphasis);
-}
-
 .tag-cascade-groups button.open {
   background-color: var(--surface-pressed);
   color: var(--text);

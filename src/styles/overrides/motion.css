@@ -31,18 +31,12 @@
     border-color var(--motion-control);
 }
 
-:is(.search-history, .popover:not(:is(.tag-picker-popover, .side-tag-submenu, .account-popover))) {
-  animation: var(--motion-sheet-in);
+.search-history,
+.popover.dropdown-panel {
+  animation: dropdown-enter var(--motion-control);
 }
 
-:is(
-  .tag-picker-popover,
-  .side-tag-submenu,
-  .comment-reply-context,
-  .new-bookmark-form,
-  .side-bookmark-form,
-  .inline-error
-) {
+:is(.comment-reply-context, .new-bookmark-form, .side-bookmark-form, .inline-error) {
   animation: var(--motion-popover-in);
 }
 
@@ -63,14 +57,6 @@
   from {
     opacity: 0;
     scale: 0.965;
-  }
-}
-
-@keyframes sheet-rise {
-  from {
-    opacity: 0;
-    translate: 0 14px;
-    scale: 0.985;
   }
 }
 

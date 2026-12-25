@@ -45,6 +45,10 @@
   letter-spacing: 0.01em;
 }
 
+.preferences-dialog > header .dropdown-select-trigger {
+  font: inherit;
+}
+
 .preference-stack,
 .report-fields {
   display: grid;
@@ -156,6 +160,10 @@
   color: var(--accent);
 }
 
+.preference-save-error {
+  padding: var(--space-2) 22px;
+}
+
 .preference-input {
   min-width: 0;
   height: 40px;
@@ -175,4 +183,14 @@
   padding-inline: 14px;
   font-size: var(--font-size-13);
   text-decoration: none;
+}
+
+.preferences-dialog[data-switching][open],
+.preferences-dialog[data-switching][open]::backdrop {
+  animation: none;
+}
+
+.preferences-dialog[data-switching] > :is(.settings-content, footer),
+.preferences-dialog[data-switching] > header h2 {
+  animation: var(--motion-rise-in);
 }

@@ -65,117 +65,138 @@
   text-underline-offset: 0.16em;
 }
 
+.about-actions {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.about-actions [role='group'] {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding-block: var(--space-1);
+  border-block: 1px solid var(--sheet-divider);
+}
+
+.about-actions [role='group'] > * {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--control-size);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  font-size: var(--type-label);
+  text-decoration: none;
+  color: var(--text);
+  transition:
+    background-color var(--motion-feedback),
+    color var(--motion-feedback);
+}
+
+.about-actions [role='group'] > * + *::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  height: var(--space-4);
+  width: 1px;
+  background: var(--sheet-divider);
+}
+
+.about-actions [role='group'] svg {
+  color: var(--text-tertiary);
+}
+
+.about-actions [role='group'] > :hover:not(:disabled) {
+  background: var(--surface-hover);
+}
+
+.about-actions [role='group'] > :active:not(:disabled) {
+  background: var(--surface-pressed);
+}
+
+.about-update,
+.about-credit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  color: var(--text-tertiary);
+  font-size: var(--type-control);
+}
+
 .about-update a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
   color: var(--accent);
   text-underline-offset: 0.2em;
 }
 
-.about-update {
+.about-details {
+  animation: var(--motion-rise-in);
+}
+
+.about-details dl {
+  margin: var(--space-1) 0 0;
+}
+
+.about-details dl > div {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.about-update a {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-}
-
-.about-overview :is(p, dl, dd) {
-  margin: 0;
-}
-
-.about-overview {
+  align-items: baseline;
+  gap: var(--space-4);
+  padding-block: var(--space-3);
   font-size: var(--type-label);
   line-height: 1.65;
 }
 
-.about-intro {
-  color: var(--text);
-}
-
-.about-facts > div {
-  display: grid;
-  grid-template-columns: 2em minmax(0, 1fr);
-  align-items: baseline;
-  gap: var(--space-3);
-  padding-block: var(--space-1);
-}
-
-.about-facts dt {
-  color: var(--text);
-  font-weight: var(--weight-emphasis);
-}
-
-.about-facts dd {
-  color: var(--text-secondary);
-}
-
-.about-syntax-list {
-  display: grid;
-  gap: 2px;
-}
-
-.about-syntax-list > div {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 30px;
-  padding: 0 10px;
-  border-radius: var(--radius-sm);
-  background: var(--surface-hover);
-}
-
-.about-syntax-list code {
-  color: var(--accent);
-  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
-  font-size: var(--font-size-12);
-}
-
-.about-syntax-list span {
-  color: var(--text-secondary);
-  font-size: var(--font-size-12);
-}
-
-.about-syntax p {
-  display: flex;
-  align-items: flex-start;
-  gap: 6px;
-}
-
-.about-syntax p svg {
-  flex: 0 0 auto;
-  margin-top: 2px;
-}
-
-.about-syntax kbd {
-  padding: 0 4px;
-  border: 1px solid var(--border);
-  border-radius: 5px;
-  background: var(--surface);
-  color: var(--text-secondary);
-  font-family: inherit;
-  font-size: var(--font-size-10);
-}
-
-.about-links {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 16px;
-  padding-top: 13px;
+.about-details dl > div + div {
   border-top: 1px solid var(--sheet-divider);
 }
 
-.about-links a {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
+.about-details dt {
+  flex: none;
+  color: var(--text);
 }
 
-.about-links p {
-  flex-basis: 100%;
+.about-details dd {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.about-facts dt {
+  font-weight: var(--weight-emphasis);
+}
+
+.about-details .about-syntax > div {
+  justify-content: space-between;
+  padding-block: var(--space-2);
+}
+
+.about-syntax code,
+.about-details kbd {
+  font-family: 'Cascadia Mono', Consolas, 'SFMono-Regular', Menlo, monospace;
+  font-size: var(--type-control);
+  color: var(--accent);
+}
+
+.about-details kbd {
+  padding: 0 var(--space-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xs);
+  background: var(--surface);
+}
+
+.about-credit {
+  margin: 0;
+  font-size: var(--type-caption);
+}
+
+@media (max-width: 420px) {
+  .about-actions [role='group'] > * {
+    gap: var(--space-1);
+    font-size: var(--type-control);
+  }
 }

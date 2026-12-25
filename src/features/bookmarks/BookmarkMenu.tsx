@@ -32,12 +32,12 @@ export function BookmarkMenu({
 
     return (
         <div
-            className="popover bookmark-popover glass-surface"
+            className="popover bookmark-popover dropdown-panel"
             role="menu"
             onClick={(event) => event.stopPropagation()}
         >
             <div className="popover-title">保存到</div>
-            <div className="bookmark-options">
+            <div className="bookmark-options dropdown-options">
                 {groups.map((group) => (
                     <button
                         type="button"
@@ -48,7 +48,7 @@ export function BookmarkMenu({
                         onClick={() => onSelect(group)}
                     >
                         <span>{group.bookmark_name}</span>
-                        {currentId === group.id && <CheckRegular size={ICON_SIZE.action} />}
+                        {currentId === group.id && <CheckRegular size={ICON_SIZE.menu} />}
                     </button>
                 ))}
             </div>

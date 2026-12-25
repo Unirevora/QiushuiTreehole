@@ -141,17 +141,6 @@
   min-width: 0;
 }
 
-.mine-identity-picker {
-  max-inline-size: min(160px, 42vw);
-  padding: var(--space-1) var(--space-2);
-  border: 1px solid var(--sheet-divider);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-  color: var(--text-secondary);
-  font: inherit;
-  font-size: var(--font-size-12);
-}
-
 .leaf-balance {
   display: inline-flex;
   align-items: center;

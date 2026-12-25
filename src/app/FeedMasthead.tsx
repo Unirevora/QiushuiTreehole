@@ -1,3 +1,4 @@
+import { DropdownSelect } from '../components/DropdownSelect';
 import { AddRegular, LeafRegular, Refresh3Regular } from '../components/icons';
 import type { ComponentProps, RefObject } from 'react';
 import { useFeedComposerFold } from './useFeedComposerFold';
@@ -25,6 +26,12 @@ export function FeedMasthead({
     scrollRef: RefObject<HTMLDivElement | null>;
 }) {
     const { collapsed, frame, editor, openComposer } = useFeedComposerFold(scrollRef);
+    const headings: Record<FeedMode, string> = {
+        mine: identity ? `${identity.exclusive_id}发布的` : '我的',
+        latest: '最新树洞',
+        bounty: '悬赏树洞',
+        bookmarks: '我的关注',
+    };
 
     return (
         <section className="feed-masthead" data-collapsed={collapsed || undefined}>
@@ -35,36 +42,27 @@ export function FeedMasthead({
             </div>
             <div className="feed-heading">
                 <div className="feed-heading-title">
-                    <h1>
-                        {mode === 'mine'
-                            ? identity
-                                ? `${identity.exclusive_id}发布的`
-                                : '我的'
-                            : mode === 'latest'
-                              ? '最新树洞'
-                              : mode === 'bounty'
-                                ? '悬赏树洞'
-                                : '我的关注'}
-                    </h1>
+                    {mode === 'mine' && composer.identities.length > 1 ? (
+                        <DropdownSelect
+                            headingId="mine-identity-title"
+                            headingLevel="h1"
+                            label="切换发布昵称"
+                            triggerText={headings[mode]}
+                            value={identity?.id ?? ''}
+                            options={composer.identities.map((item) => ({
+                                value: item.id,
+                                label: item.exclusive_id,
+                            }))}
+                            onChange={onSelectIdentity}
+                        />
+                    ) : (
+                        <h1>{headings[mode]}</h1>
+                    )}
                     {mode === 'bounty' && (
                         <span className="leaf-balance" role="status" title={leafStatus}>
                             <LeafRegular size={ICON_SIZE.action} aria-hidden="true" />
                             <strong>{leafBalance}</strong> 树叶
                         </span>
-                    )}
-                    {mode === 'mine' && composer.identities.length > 1 && (
-                        <select
-                            className="mine-identity-picker"
-                            aria-label="切换发布昵称"
-                            value={identity?.id}
-                            onChange={(event) => onSelectIdentity(Number(event.currentTarget.value))}
-                        >
-                            {composer.identities.map((option) => (
-                                <option key={option.id} value={option.id}>
-                                    {option.exclusive_id}
-                                </option>
-                            ))}
-                        </select>
                     )}
                 </div>
                 <div className="feed-heading-actions">

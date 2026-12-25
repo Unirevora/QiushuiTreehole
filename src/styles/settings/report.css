@@ -1,9 +1,13 @@
+#report-title .hole-id {
+  font-family: var(--body-font);
+}
+
 .report-fields label {
   display: grid;
   gap: var(--space-2);
 }
 
-.report-fields :is(select, textarea) {
+.report-fields textarea {
   box-sizing: border-box;
   width: 100%;
   padding: var(--space-2);
@@ -12,9 +16,6 @@
   background: var(--surface);
   color: var(--text);
   font: inherit;
-}
-
-.report-fields textarea {
   resize: vertical;
 }
 .report-fields > p {
@@ -23,4 +24,9 @@
 }
 .report-fields > [role='alert'] {
   color: var(--accent);
+}
+
+.report-fields .preference-label small {
+  font: var(--weight-regular) var(--type-control) var(--body-font);
+  color: var(--text-tertiary);
 }

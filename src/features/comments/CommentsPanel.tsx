@@ -10,7 +10,8 @@ import { ToggleSwitch } from '../../components/ToggleSwitch';
 import { WindowCloseButton } from '../../components/WindowCloseButton';
 import type { DiscussionCache } from '../../lib/discussionCache';
 import { scrollBehavior } from '../../lib/motion';
-import { THREAD_OWNER, commentAuthorKey, commentSender, formatTime } from '../../lib/presentation';
+import { THREAD_OWNER, commentAuthorKey, commentIdentity, formatTime } from '../../lib/presentation';
+import { defaultBrowsing, type ThreadPreferences } from '../settings/useBrowsingPreferences';
 import { useSheetHeight } from '../../lib/useSheetHeight';
 import type { CommentViewMode, Hole, PostingIdentity, TreeholeComment } from '../../types';
 import { EmptyState, LoadingRows } from '../feed/FeedStates';
@@ -20,10 +21,11 @@ import { CommentRow } from './CommentRow';
 import { useComments } from './useComments';
 import { ICON_SIZE } from '../../components/iconSizes';
 
-import { createQuoteSourceFinder } from './quoteSource';
+import { anonymousQuoteAuthors, createQuoteSourceFinder } from './quoteSource';
 
 export function CommentsPanel({
     hole,
+    thread = defaultBrowsing.thread,
     displayMode,
     identities,
     onClose,
@@ -38,6 +40,7 @@ export function CommentsPanel({
     onPid,
 }: {
     hole: Hole;
+    thread?: ThreadPreferences;
     displayMode: CommentViewMode;
     identities: PostingIdentity[];
     onClose: () => void;
@@ -67,7 +70,10 @@ export function CommentsPanel({
         addPublishedComment,
     } = useComments({ hole, cache, onBestAnswerSelected, onNotice });
     const [authorFilter, setAuthorFilter] = useState<string | null>(null);
-    const [authorChip, setAuthorChip] = useState<{ label: string; color: string } | null>(null);
+    const [authorChip, setAuthorChip] = useState<{ comment: TreeholeComment; color: string } | null>(null);
+    const authorLabel = authorChip
+        ? commentIdentity(authorChip.comment, thread.showNicknames).label
+        : undefined;
     const [replyTarget, setReplyTarget] = useState<TreeholeComment | null>(null);
     const [bestAnswerTarget, setBestAnswerTarget] = useState<TreeholeComment | null>(null);
     const [located, setLocated] = useState<{ cid: number } | null>(null);
@@ -93,6 +99,10 @@ export function CommentsPanel({
         if (!authorFilter) return comments;
         return comments.filter((comment) => commentAuthorKey(comment) === authorFilter);
     }, [authorFilter, comments]);
+    const quoteAuthor = useMemo(
+        () => (thread.showNicknames ? undefined : anonymousQuoteAuthors(comments)),
+        [comments, thread.showNicknames],
+    );
     const emptyMessage =
         loading || error || visibleComments.length
             ? null
@@ -100,7 +110,7 @@ export function CommentsPanel({
               ? { title: '尚待知音', subtitle: 'No comments' }
               : authorFilter === THREAD_OWNER
                 ? { title: '未闻洞主', subtitle: 'No replies from the author' }
-                : { title: '静候回音', subtitle: `No replies from ${authorChip?.label ?? authorFilter}` };
+                : { title: '静候回音', subtitle: `No replies from ${authorLabel ?? authorFilter}` };
 
     useLayoutEffect(() => {
         if (!located) return;
@@ -119,9 +129,9 @@ export function CommentsPanel({
     useSheetHeight(panelRef, true, measureKey, loading);
 
     const handleAuthorClick = useCallback(
-        (comment: TreeholeComment, label: string, color: string) => {
+        (comment: TreeholeComment, color: string) => {
             const author = commentAuthorKey(comment);
-            if (author !== THREAD_OWNER && author !== authorFilter) setAuthorChip({ label, color });
+            if (author !== THREAD_OWNER && author !== authorFilter) setAuthorChip({ comment, color });
             setAuthorFilter((current) => (current === author ? null : author));
             setReplyTarget(null);
         },
@@ -183,10 +193,10 @@ export function CommentsPanel({
                             type="button"
                             style={{ '--author-filter-color': authorChip?.color } as CSSProperties}
                             onClick={() => setAuthorFilter(null)}
-                            aria-label={authorChip ? `取消只看 ${authorChip.label}` : undefined}
-                            title={authorChip?.label}
+                            aria-label={authorLabel ? `取消只看 ${authorLabel}` : undefined}
+                            title={authorLabel}
                         >
-                            <span>{authorChip?.label}</span>
+                            <span>{authorLabel}</span>
                             <CloseRegular size={ICON_SIZE.compact} />
                         </button>
                     </div>
@@ -259,6 +269,8 @@ export function CommentsPanel({
                             <CommentRow
                                 key={comment.cid}
                                 comment={comment}
+                                quoteAuthor={comment.quote && quoteAuthor?.(comment.quote)}
+                                thread={thread}
                                 timeLabel={formatTime(comment.timestamp)}
                                 rewardCost={rewardCost}
                                 canSetBest={canSelectBest && Number(comment.is_lz) === 0}
@@ -299,6 +311,7 @@ export function CommentsPanel({
             id={composerId}
             pid={hole.pid}
             replyTo={replyTarget ?? undefined}
+            showNicknames={thread.showNicknames}
             identities={identities}
             onPublished={handlePublished}
             onClearReply={() => setReplyTarget(null)}
@@ -316,7 +329,8 @@ export function CommentsPanel({
             onClose={() => setBestAnswerTarget(null)}
             onConfirm={() => handleSetBest(bestAnswerTarget)}
         >
-            确认将 {commentSender(bestAnswerTarget)} 的回复设为最佳答案吗？悬赏发放后不可更改。
+            确认将 {commentIdentity(bestAnswerTarget, thread.showNicknames).label}{' '}
+            的回复设为最佳答案吗？悬赏发放后不可更改。
         </ConfirmationDialog>
     );
 

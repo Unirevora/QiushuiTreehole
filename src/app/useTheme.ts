@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useMediaQuery } from '../lib/useMediaQuery';
 import { prefersReducedMotion } from '../lib/motion';
 import { readPreference, writePreference } from '../lib/preferences';
 import type { ThemeMode } from '../types';
@@ -9,11 +10,11 @@ export function useTheme() {
         return stored === 'light' || stored === 'dark' || stored === 'system' ? stored : 'system';
     });
 
-    const updateTheme = useCallback((preference: ThemeMode) => {
-        const dark =
-            preference === 'dark' ||
-            (preference === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
-        const next = dark ? 'dark' : 'light';
+    const [draft, setDraft] = useState<ThemeMode>();
+    const systemIsDark = useMediaQuery('(prefers-color-scheme: dark)');
+    const requested = draft ?? themeMode;
+    const next = requested === 'system' ? (systemIsDark ? 'dark' : 'light') : requested;
+    useEffect(() => {
         const root = document.documentElement;
         const apply = () => {
             root.dataset.treeholeTheme = next;
@@ -21,6 +22,8 @@ export function useTheme() {
         if (
             root.dataset.treeholeTheme &&
             root.dataset.treeholeTheme !== next &&
+            // A document snapshot would intercept a quick click on the dialog backdrop.
+            draft === undefined &&
             document.startViewTransition &&
             !prefersReducedMotion()
         ) {
@@ -30,25 +33,34 @@ export function useTheme() {
         } else {
             apply();
         }
-    }, []);
+    }, [next, draft]);
 
-    useEffect(() => {
-        updateTheme(themeMode);
-        writePreference('theme', themeMode);
-        const media = matchMedia('(prefers-color-scheme: dark)');
-        const listener = () => themeMode === 'system' && updateTheme(themeMode);
-        media.addEventListener('change', listener);
-        return () => media.removeEventListener('change', listener);
-    }, [themeMode, updateTheme]);
+    const saveMode = useCallback(
+        (mode: ThemeMode) => {
+            if (mode === themeMode) return;
+            writePreference('theme', mode);
+            setThemeMode(mode);
+        },
+        [themeMode],
+    );
 
     const cycleTheme = useCallback(() => {
-        const systemIsDark = matchMedia('(prefers-color-scheme: dark)').matches;
-        setThemeMode((current) => {
-            if (current === 'system') return systemIsDark ? 'light' : 'dark';
-            if (current === 'light') return systemIsDark ? 'dark' : 'system';
-            return systemIsDark ? 'system' : 'light';
-        });
-    }, []);
+        if (themeMode === 'system') saveMode(systemIsDark ? 'light' : 'dark');
+        else if (themeMode === 'light') saveMode(systemIsDark ? 'dark' : 'system');
+        else saveMode(systemIsDark ? 'system' : 'light');
+    }, [systemIsDark, themeMode, saveMode]);
 
-    return { themeMode, cycleTheme };
+    const themePicker = useMemo(
+        () => ({
+            selected: next,
+            preview: setDraft,
+            save: () => saveMode(requested),
+            cancel: () => setDraft(undefined),
+        }),
+        [next, requested, saveMode],
+    );
+
+    return { themeMode, cycleTheme, themePicker };
 }
+
+export type ThemePicker = ReturnType<typeof useTheme>['themePicker'];

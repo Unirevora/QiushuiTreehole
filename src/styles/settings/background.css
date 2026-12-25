@@ -8,43 +8,11 @@
   aspect-ratio: 5 / 2;
   border-radius: var(--radius-md);
   background: var(--page);
+  border: 1px solid var(--sheet-divider);
 }
 
-.background-preview-image.is-sample {
-  background:
-    radial-gradient(ellipse 62% 90% at 94% 0%, var(--tint-hover) 50%, transparent 51%),
-    radial-gradient(ellipse 70% 72% at 64% 120%, var(--surface-pressed) 70%, transparent 71%),
-    linear-gradient(135deg, var(--border-strong), var(--surface-raised) 72%, var(--border));
-}
-
-.background-preview-emblem {
-  --custom-emblem: var(--accent);
-  --custom-emblem-opacity: 0;
-  position: absolute;
-  left: -6%;
-  width: 52%;
-  aspect-ratio: 1;
-  mask-image: linear-gradient(to right, #000, transparent);
-  opacity: calc(0.32 * var(--background-opacity));
-}
-
-.background-preview-control {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  width: min(60%, 200px);
-  min-height: 44px;
-  border: 1px solid var(--chrome-edge);
-  border-radius: var(--chip-radius);
-  background: var(--frosted-fill, var(--surface-raised));
-  box-shadow: var(--chrome-shadow);
-  -webkit-backdrop-filter: var(--frosted-filter, none);
-  backdrop-filter: var(--frosted-filter, none);
-  color: var(--text);
-  font-size: var(--font-size-13);
-  font-weight: var(--weight-strong);
+.background-preview:empty {
+  display: none;
 }
 
 .background-image-actions {

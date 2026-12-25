@@ -28,10 +28,6 @@ export function useDiscussionNavigation({
     holesRef.current = holes;
 
     useEffect(() => {
-        writePreference('comment-view', commentViewMode);
-    }, [commentViewMode]);
-
-    useEffect(() => {
         if (blocking.mode !== 'hide' || !blocking.words.length) return;
         setSelectedHole((current) => (current && blocking.match(current) ? null : current));
         setDetailStack((current) => (current.some((hole) => blocking.match(hole)) ? [] : current));
@@ -55,13 +51,17 @@ export function useDiscussionNavigation({
         setDetailStack((current) => (current.length > 1 ? current.slice(0, -1) : current));
     }, [cancelDetailRequest]);
 
-    const toggleCommentView = useCallback(() => {
-        if (commentViewMode === 'modal' && selectedHole) {
-            setExpandedCommentPids((pids) => new Set(pids).add(selectedHole.pid));
-            setSelectedHole(null);
-        }
-        setCommentViewMode((current) => (current === 'modal' ? 'inline' : 'modal'));
-    }, [commentViewMode, selectedHole]);
+    const changeCommentView = useCallback(
+        (mode: CommentViewMode) => {
+            writePreference('comment-view', mode);
+            if (mode === 'inline' && selectedHole) {
+                setExpandedCommentPids((pids) => new Set(pids).add(selectedHole.pid));
+                setSelectedHole(null);
+            }
+            setCommentViewMode(mode);
+        },
+        [selectedHole],
+    );
 
     const openComments = useCallback(
         (hole: Hole) => {
@@ -141,7 +141,7 @@ export function useDiscussionNavigation({
         discussionCache,
         detailLoadingPid,
         expandedCommentPids,
-        toggleCommentView,
+        changeCommentView,
         openComments,
         closeInlineComments,
         closeHoleDetails,

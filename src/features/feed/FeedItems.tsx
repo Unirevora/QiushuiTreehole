@@ -8,6 +8,7 @@ import type { PostActions } from './postActions';
 import type { BrowsingPreferences } from '../settings/useBrowsingPreferences';
 
 type FeedRowProps = Omit<PostCardProps, 'actions' | 'onOpenComments' | 'collapsedLines'> & {
+    thread: BrowsingPreferences['thread'];
     actions: PostActions;
     inlineOpen: boolean;
     identities: PostingIdentity[];
@@ -19,6 +20,7 @@ type FeedRowProps = Omit<PostCardProps, 'actions' | 'onOpenComments' | 'collapse
 };
 
 const FeedRow = memo(function FeedRow({
+    thread,
     actions,
     inlineOpen,
     identities,
@@ -53,6 +55,7 @@ const FeedRow = memo(function FeedRow({
             <PostCard {...row} className="glass-surface" actions={actions} onOpenComments={openComments} />
             {inlineOpen && (
                 <CommentsPanel
+                    thread={thread}
                     hole={hole}
                     displayMode="inline"
                     identities={identities}
@@ -119,6 +122,7 @@ export const FeedItems = memo(function FeedItems({
             hole={hole}
             album={browsing.imageLayout === 'album'}
             showTags={browsing.showTags}
+            thread={browsing.thread}
             onReport={onReport}
             bookmarkOpen={bookmarkMenuPid === hole.pid}
             copyOpen={copyMenuPid === hole.pid}

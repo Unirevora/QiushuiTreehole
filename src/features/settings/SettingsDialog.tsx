@@ -1,5 +1,25 @@
-import { type ReactNode, type RefObject, useLayoutEffect, useRef } from 'react';
+import { type ReactNode, type RefObject, useContext, useLayoutEffect, useRef, useState } from 'react';
+import { ICON_SIZE } from '../../components/iconSizes';
+import { prefersReducedMotion, sheetTiming } from '../../lib/motion';
+import { DropdownSelect } from '../../components/DropdownSelect';
+import { PreferenceNavigation, preferencePages, type PreferencePage } from './preferencePages';
 import { WindowCloseButton } from '../../components/WindowCloseButton';
+import { PreferenceSaveActions } from './PreferenceSaveActions';
+
+const destinations = preferencePages.map(({ id, title, icon: Icon }) => ({
+    value: id,
+    label: title,
+    icon: <Icon size={ICON_SIZE.action} />,
+}));
+
+type PreferenceAction = () => void | Promise<boolean | void>;
+type SaveActions = {
+    onSave: PreferenceAction;
+    onReset?: PreferenceAction;
+    busy?: boolean;
+    disabled?: boolean;
+    failureMessage?: string;
+};
 
 export function SettingsDialog({
     title,
@@ -7,7 +27,8 @@ export function SettingsDialog({
     closeLabel,
     onClose,
     dialogRef,
-    dismissible = true,
+    saveActions,
+    dismissible = !saveActions?.busy,
     role,
     descriptionId,
     className,
@@ -15,7 +36,7 @@ export function SettingsDialog({
     children,
     footer,
 }: {
-    title: string;
+    title: ReactNode;
     titleId: string;
     closeLabel: string;
     onClose: () => void;
@@ -27,16 +48,64 @@ export function SettingsDialog({
     headerAction?: ReactNode;
     children: ReactNode;
     footer?: ReactNode;
+    saveActions?: SaveActions;
 }) {
     const localRef = useRef<HTMLDialogElement>(null);
     const ref = dialogRef ?? localRef;
+    const startedInside = useRef(false);
+    const [failed, setFailed] = useState(false);
+    const navigation = useContext(PreferenceNavigation);
+    const previousHeight = navigation?.previousHeight;
+    const disabled = saveActions?.busy || saveActions?.disabled;
+
+    const finish = (next?: PreferencePage) => {
+        if (!ref.current?.isConnected) return;
+        if (next && navigation) navigation.previousHeight.current = ref.current.offsetHeight;
+        onClose();
+        if (next) navigation?.navigate(next);
+    };
+
+    // Keep failed drafts in the modal, where a page-level toast is obscured by the backdrop.
+    const runAction = async (action?: PreferenceAction, done?: () => void) => {
+        setFailed(false);
+        try {
+            const result = action?.();
+            if (result && (await result) === false) {
+                setFailed(true);
+                return;
+            }
+        } catch {
+            setFailed(true);
+            return;
+        }
+        done?.();
+    };
+
+    const save = (next?: PreferencePage) => {
+        if (!disabled) void runAction(saveActions?.onSave, () => finish(next));
+    };
 
     useLayoutEffect(() => {
         const dialog = ref.current;
         if (!dialog || dialog.open) return;
+        const from = previousHeight?.current;
+        if (previousHeight) previousHeight.current = undefined;
+        if (from) dialog.dataset.switching = '';
         dialog.showModal();
+        if (from && !prefersReducedMotion()) {
+            const height = dialog.offsetHeight;
+            if (height !== from)
+                dialog.animate(
+                    [{ height: `${from}px` }, { height: `${height}px` }],
+                    sheetTiming(dialog, 'resize'),
+                );
+        }
+        if (from)
+            dialog
+                .querySelector<HTMLButtonElement>('.dropdown-select-trigger')
+                ?.focus({ preventScroll: true });
         dialog.querySelector<HTMLElement>('[data-initial-focus]')?.focus({ preventScroll: true });
-    }, [ref]);
+    }, [ref, previousHeight]);
 
     return (
         <dialog
@@ -49,12 +118,28 @@ export function SettingsDialog({
             onCancel={(event) => {
                 if (!dismissible) event.preventDefault();
             }}
+            onPointerDownCapture={(event) => {
+                startedInside.current = event.target !== event.currentTarget;
+            }}
             onClick={(event) => {
-                if (dismissible && event.target === event.currentTarget) event.currentTarget.close();
+                if (!dismissible || event.target !== event.currentTarget || startedInside.current) return;
+                if (!saveActions) event.currentTarget.close();
+                else save();
             }}
         >
             <header>
-                <h2 id={titleId}>{title}</h2>
+                {navigation ? (
+                    <DropdownSelect
+                        headingId={titleId}
+                        label="切换偏好"
+                        value={navigation.page}
+                        options={destinations}
+                        onChange={save}
+                        disabled={disabled}
+                    />
+                ) : (
+                    <h2 id={titleId}>{title}</h2>
+                )}
                 {headerAction}
                 <WindowCloseButton
                     label={closeLabel}
@@ -63,7 +148,24 @@ export function SettingsDialog({
                 />
             </header>
             <div className="settings-content">{children}</div>
-            {footer && <footer>{footer}</footer>}
+            {failed && (
+                <p className="preference-save-error preference-help preference-error" role="alert">
+                    {saveActions?.failureMessage ?? '未能保存偏好，请检查浏览器存储空间后重试。'}
+                </p>
+            )}
+            {saveActions ? (
+                <footer>
+                    <PreferenceSaveActions
+                        busy={saveActions.busy}
+                        disabled={saveActions.disabled}
+                        onReset={saveActions.onReset ? () => void runAction(saveActions.onReset) : undefined}
+                        onSave={() => save()}
+                        onClose={onClose}
+                    />
+                </footer>
+            ) : (
+                footer && <footer>{footer}</footer>
+            )}
         </dialog>
     );
 }

@@ -7,7 +7,8 @@ import { BountyBanner } from '../../components/BountyBanner';
 import { IdentityBadges, NamedIdentity } from '../../components/IdentityBadges';
 import { MediaImages } from '../../components/MediaImages';
 import { ExpandableRichText, RichText } from '../../components/RichText';
-import { THREAD_OWNER, commentAuthorKey, commentSender, fullTime } from '../../lib/presentation';
+import { THREAD_OWNER, commentAuthorKey, commentIdentity, fullTime } from '../../lib/presentation';
+import type { ThreadPreferences } from '../settings/useBrowsingPreferences';
 import { displayText } from '../../normalize';
 import type { TreeholeComment } from '../../types';
 import { ICON_SIZE } from '../../components/iconSizes';
@@ -19,6 +20,8 @@ function commentColor(name = '洞友') {
 
 export const CommentRow = memo(function CommentRow({
     comment,
+    quoteAuthor = comment.quote?.name_tag,
+    thread,
     timeLabel,
     rewardCost,
     canSetBest,
@@ -37,6 +40,8 @@ export const CommentRow = memo(function CommentRow({
     onSetBest,
 }: {
     comment: TreeholeComment;
+    quoteAuthor?: string;
+    thread: ThreadPreferences;
     timeLabel: string;
     rewardCost?: number;
     canSetBest: boolean;
@@ -47,23 +52,26 @@ export const CommentRow = memo(function CommentRow({
     justPublished: boolean;
     locating: boolean;
     composerId: string;
-    onAuthorClick: (comment: TreeholeComment, label: string, color: string) => void;
+    onAuthorClick: (comment: TreeholeComment, color: string) => void;
     onReply: (comment: TreeholeComment) => void;
     onLocateQuote: (comment: TreeholeComment) => void;
     onReport: (target: ReportTarget) => void;
     onPid: (pid: number) => void;
     onSetBest: (comment: TreeholeComment) => void;
 }) {
-    const sender = commentSender(comment);
-    const nickname = displayText(comment.exclusive_id_info?.exclusive_id).trim();
-    const anonymous = displayText(comment.name_tag) || sender;
+    const { nickname, anonymous, label } = commentIdentity(comment, thread.showNicknames);
     const isThreadOwner = commentAuthorKey(comment) === THREAD_OWNER;
-    const color = commentColor(isThreadOwner ? THREAD_OWNER : nickname ? anonymous : sender);
-    const quoteColor = comment.quote ? commentColor(comment.quote.name_tag) : color;
+    const highlight = isThreadOwner && thread.highlightOwner;
+    const color = highlight
+        ? 'var(--comment-name-5)'
+        : anonymous === THREAD_OWNER
+          ? 'var(--text)'
+          : commentColor(anonymous);
+    const quoteColor = quoteAuthor ? commentColor(quoteAuthor) : color;
     const isBestAnswer = Number(comment.reward_good) === 1;
     return (
         <article
-            className={`comment-row${isThreadOwner ? ' is-thread-owner' : ''}${replySelected ? ' is-reply-target' : ''}${located ? ' is-located' : ''}`}
+            className={`comment-row${highlight ? ' is-thread-owner' : ''}${replySelected ? ' is-reply-target' : ''}${located ? ' is-located' : ''}`}
             data-cid={comment.cid}
             tabIndex={-1}
             style={{ '--comment-color': color, '--quote-color': quoteColor } as CSSProperties}
@@ -85,19 +93,21 @@ export const CommentRow = memo(function CommentRow({
                             type="button"
                             className={`comment-author author-name ${filtered ? 'active' : ''}`}
                             aria-pressed={filtered}
-                            title={filtered ? `取消只看 ${sender}` : `只看 ${sender}`}
+                            title={filtered ? `取消只看 ${label}` : `只看 ${label}`}
                             onClick={(event) => {
                                 event.stopPropagation();
-                                onAuthorClick(comment, nickname || sender, color);
+                                onAuthorClick(comment, color);
                             }}
                         >
-                            {nickname ? <NamedIdentity nickname={nickname} anonymous={anonymous} /> : sender}
-                        </button>
-                        {isThreadOwner &&
-                            sender !== THREAD_OWNER &&
-                            (!nickname || anonymous !== THREAD_OWNER) && (
-                                <span className="comment-owner-label">洞主</span>
+                            {nickname ? (
+                                <NamedIdentity nickname={nickname} anonymous={anonymous} />
+                            ) : (
+                                anonymous
                             )}
+                        </button>
+                        {isThreadOwner && anonymous !== THREAD_OWNER && (
+                            <span className="comment-owner-label">洞主</span>
+                        )}
                         <time title={fullTime(comment.timestamp)}>{timeLabel}</time>
                         <IdentityBadges item={comment} />
                         {justPublished && <span className="comment-new-label">刚发布</span>}
@@ -120,35 +130,37 @@ export const CommentRow = memo(function CommentRow({
                             设为最佳答案
                         </button>
                     )}
-                    <div className="comment-actions">
-                        <button
-                            type="button"
-                            className="comment-reply-trigger"
-                            aria-label={`回复 ${nickname || sender}`}
-                            aria-pressed={replySelected}
-                            aria-controls={composerId}
-                            onClick={(event) => {
-                                event.stopPropagation();
-                                onReply(comment);
-                            }}
-                        >
-                            回复
-                        </button>
-                        <button
-                            type="button"
-                            className="comment-report-trigger"
-                            aria-label={`举报 ${nickname || sender} 的回复`}
-                            aria-haspopup="dialog"
-                            onClick={(event) => {
-                                event.stopPropagation();
-                                onReport({ pid: comment.pid, cid: comment.cid });
-                            }}
-                        >
-                            举报
-                        </button>
-                    </div>
+                    {thread.showActions && (
+                        <div className="comment-actions">
+                            <button
+                                type="button"
+                                className="comment-reply-trigger"
+                                aria-label={`回复 ${label}`}
+                                aria-pressed={replySelected}
+                                aria-controls={composerId}
+                                onClick={(event) => {
+                                    event.stopPropagation();
+                                    onReply(comment);
+                                }}
+                            >
+                                回复
+                            </button>
+                            <button
+                                type="button"
+                                className="comment-report-trigger"
+                                aria-label={`举报 ${label} 的回复`}
+                                aria-haspopup="dialog"
+                                onClick={(event) => {
+                                    event.stopPropagation();
+                                    onReport({ pid: comment.pid, cid: comment.cid });
+                                }}
+                            >
+                                举报
+                            </button>
+                        </div>
+                    )}
                 </div>
-                {comment.quote?.name_tag && (
+                {comment.quote && quoteAuthor && (
                     <blockquote
                         className="comment-quote"
                         aria-busy={locating}
@@ -168,14 +180,14 @@ export const CommentRow = memo(function CommentRow({
                                 <button
                                     type="button"
                                     className="quote-author"
-                                    aria-label={`定位到 ${comment.quote.name_tag} 的原评论`}
+                                    aria-label={`定位到 ${quoteAuthor} 的原评论`}
                                     disabled={locating}
                                     onClick={(event) => {
                                         event.stopPropagation();
                                         onLocateQuote(comment);
                                     }}
                                 >
-                                    {comment.quote.name_tag}
+                                    {quoteAuthor}
                                 </button>
                             }
                         />

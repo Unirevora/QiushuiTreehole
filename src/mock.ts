@@ -228,7 +228,10 @@ export const mockComments: Record<number, TreeholeComment[]> = {
         {
             cid: 81003,
             pid: 39403877,
-            name: 'Carol',
+            name: '湖畔拾叶',
+            name_tag: '洞主',
+            is_lz: 1,
+            exclusive_id_info: { exclusive_id: '湖畔拾叶' },
             text: '把没有目的的散步加入今天的待办，然后郑重地完成它。',
             timestamp: now - 2 * 60,
             likenum: 27,

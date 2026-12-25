@@ -4,7 +4,8 @@ import { useTreeholeAccount } from '../features/account/useTreeholeAccount';
 import { useAppearancePreferences } from '../features/settings/useAppearancePreferences';
 import { useBrowsingPreferences } from '../features/settings/useBrowsingPreferences';
 import { useReleaseUpdate } from '../features/settings/useReleaseUpdate';
-import type { BlockingWordMode, BookmarkGroup, Hole } from '../types';
+import type { PreferencePage } from '../features/settings/preferencePages';
+import type { BookmarkGroup, Hole } from '../types';
 import type { SideToolsProps } from './SideTools';
 import type { AppController } from './useAppController';
 
@@ -24,7 +25,6 @@ export function useAppViewModel(controller: AppController) {
         setBookmarkMenuPid,
         setCopyMenuPid,
         setBookmarkDeleteTarget,
-        setBlockingWordsOpen,
         setNotificationsOpen,
         setToast,
         setRefreshKey,
@@ -42,21 +42,14 @@ export function useAppViewModel(controller: AppController) {
     } = controller;
     const accountState = useTreeholeAccount();
     const { refresh: refreshAccount } = accountState;
-    const [backgroundOpen, setBackgroundOpen] = useState(false);
     const bookmarkFallbackFocusRef = useRef<HTMLButtonElement>(null);
     const appearance = useAppearancePreferences();
-    const browsing = useBrowsingPreferences(commentViewMode, controller.toggleCommentView);
-    const {
-        show: showBrowsing,
-        preferences: { imageLayout },
-    } = browsing;
+    const browsing = useBrowsingPreferences(commentViewMode, controller.changeCommentView);
+    const { imageLayout } = browsing.preferences;
     const { background, backgroundEffects, snowing, themeColor, savedReadingSize, setTypographyPreview } =
         appearance;
-    const [aboutOpen, setAboutOpen] = useState(false);
     const { updateAvailable } = useReleaseUpdate();
     const [scoresOpen, setScoresOpen] = useState(false);
-    const [themeColorOpen, setThemeColorOpen] = useState(false);
-    const [typographyOpen, setTypographyOpen] = useState(false);
     const [reportTarget, setReportTarget] = useState<ReportTarget | null>(null);
     const [accountMenu, setAccountMenu] = useState<'desktop' | 'mobile' | null>(null);
     const sheetHole = currentDetailHole ?? (commentViewMode === 'modal' ? selectedHole : null);
@@ -75,45 +68,24 @@ export function useAppViewModel(controller: AppController) {
 
     const openScores = useCallback(() => setScoresOpen(true), []);
     const closeScores = useCallback(() => setScoresOpen(false), []);
-    const openAbout = useCallback(() => {
-        setAboutOpen(true);
-        setMobileMenuOpen(false);
-    }, [setMobileMenuOpen]);
-    const closeAbout = useCallback(() => setAboutOpen(false), []);
-    const openBrowsing = useCallback(() => {
-        setMobileMenuOpen(false);
-        showBrowsing();
-    }, [setMobileMenuOpen, showBrowsing]);
-    const openBackground = useCallback(() => {
-        setBackgroundOpen(true);
-        setMobileMenuOpen(false);
-    }, [setMobileMenuOpen]);
-    const closeBackground = useCallback(() => setBackgroundOpen(false), []);
-    const openThemeColor = useCallback(() => {
-        setThemeColorOpen(true);
-        setMobileMenuOpen(false);
-    }, [setMobileMenuOpen]);
+    const [preference, setPreference] = useState<PreferencePage | null>(null);
+    const openPreference = useCallback(
+        (page: PreferencePage) => {
+            setMobileMenuOpen(false);
+            setPreference(page);
+        },
+        [setMobileMenuOpen],
+    );
     const { setThemePreview } = appearance;
-    const closeThemeColor = useCallback(() => {
+    const closePreference = useCallback(() => {
         setThemePreview(undefined);
-        setThemeColorOpen(false);
-    }, [setThemePreview]);
-    const openTypography = useCallback(() => {
-        setTypographyOpen(true);
-        setMobileMenuOpen(false);
-    }, [setMobileMenuOpen]);
-    const closeTypography = useCallback(() => {
         setTypographyPreview(null);
-        setTypographyOpen(false);
-    }, [setTypographyPreview]);
+        setPreference(null);
+    }, [setThemePreview, setTypographyPreview]);
+
     const closeReport = useCallback(() => setReportTarget(null), []);
     const openNotifications = useCallback(() => setNotificationsOpen(true), [setNotificationsOpen]);
     const closeNotifications = useCallback(() => setNotificationsOpen(false), [setNotificationsOpen]);
-    const openBlockingWords = useCallback(() => {
-        setBlockingWordsOpen(true);
-        setMobileMenuOpen(false);
-    }, [setBlockingWordsOpen, setMobileMenuOpen]);
-    const closeBlockingWords = useCallback(() => setBlockingWordsOpen(false), [setBlockingWordsOpen]);
     const closeBookmarkDelete = useCallback(() => setBookmarkDeleteTarget(null), [setBookmarkDeleteTarget]);
 
     const selectTag = useCallback(
@@ -133,11 +105,6 @@ export function useAppViewModel(controller: AppController) {
             setBookmarkDeleteTarget(group);
         },
         [setBookmarkDeleteTarget],
-    );
-
-    const saveBlockingWordsAction = useCallback(
-        (words: string[], nextMode: BlockingWordMode) => void saveBlockingWords(words, nextMode),
-        [saveBlockingWords],
     );
 
     const reported = useCallback(() => {
@@ -200,13 +167,8 @@ export function useAppViewModel(controller: AppController) {
             onCreateBookmark: createEmptyBookmark,
             onRequestDeleteBookmark: requestDeleteBookmark,
             onSelectTag: selectTag,
-            onOpenBlockingWords: openBlockingWords,
-            onOpenBrowsing: openBrowsing,
+            onOpenPreference: openPreference,
             imageLayout,
-            onOpenBackground: openBackground,
-            onOpenThemeColor: openThemeColor,
-            onOpenTypography: openTypography,
-            onOpenAbout: openAbout,
         }),
         [
             background,
@@ -217,15 +179,10 @@ export function useAppViewModel(controller: AppController) {
             bookmarkGroups,
             createEmptyBookmark,
             mode,
-            openAbout,
-            openBackground,
-            openBlockingWords,
-            openBrowsing,
             imageLayout,
-            openThemeColor,
-            openTypography,
             requestDeleteBookmark,
             selectTag,
+            openPreference,
             selectedBookmark,
             selectedLabel,
             switchBookmarks,
@@ -241,12 +198,7 @@ export function useAppViewModel(controller: AppController) {
         accountMenu,
         ...appearance,
         browsing,
-        backgroundOpen,
-        aboutOpen,
         scoresOpen,
-        themeColorOpen,
-        typographyOpen,
-        closeTypography,
         reportTarget,
         setReportTarget,
         bookmarkFallbackFocusRef,
@@ -256,19 +208,14 @@ export function useAppViewModel(controller: AppController) {
         toggleMobileMenu,
         openScores,
         closeScores,
-        openAbout,
-        closeAbout,
-        openBackground,
-        closeBackground,
-        openThemeColor,
-        closeThemeColor,
         closeReport,
         openNotifications,
         closeNotifications,
-        openBlockingWords,
-        closeBlockingWords,
         closeBookmarkDelete,
-        saveBlockingWords: saveBlockingWordsAction,
+        saveBlockingWords,
+        preference,
+        openPreference,
+        closePreference,
         reported,
         refreshFeed,
         publishHole,

@@ -1,7 +1,7 @@
-import { useEffect, useId, useRef, useState } from 'react';
-import { CheckRegular, User4Regular } from '../../components/icons';
+import { useId, useState } from 'react';
+import { User4Regular } from '../../components/icons';
 import { authorizeIdentityLabels } from '../../api';
-import { DropdownCaret } from '../../components/DropdownCaret';
+import { DropdownSelect } from '../../components/DropdownSelect';
 import { ToggleSwitch } from '../../components/ToggleSwitch';
 import type { PostingIdentity } from '../../types';
 import { IDENTITY_LABELS } from './identityLabels';
@@ -22,33 +22,9 @@ export function PostingIdentityControls({
     onIdentityTypesChange: (types: number[]) => void;
     onNotice: (message: string) => void;
 }) {
-    const [open, setOpen] = useState(false);
     const [authorizing, setAuthorizing] = useState(false);
-    const rootRef = useRef<HTMLDivElement>(null);
-    const listboxId = useId();
     const identityTypesId = useId();
-    const current = identities.find((identity) => identity.id === exclusiveId);
     const showIdentityTypes = !exclusiveId && identityTypes.length > 0;
-
-    useEffect(() => {
-        if (!open) return;
-        const onPointerDown = (event: PointerEvent) => {
-            if (rootRef.current?.contains(event.target as Node)) return;
-            setOpen(false);
-        };
-        const onKeyDown = (event: KeyboardEvent) => {
-            if (event.key !== 'Escape' || !rootRef.current?.contains(document.activeElement)) return;
-            event.preventDefault();
-            setOpen(false);
-            rootRef.current.querySelector('button')?.focus();
-        };
-        document.addEventListener('pointerdown', onPointerDown);
-        document.addEventListener('keydown', onKeyDown, true);
-        return () => {
-            document.removeEventListener('pointerdown', onPointerDown);
-            document.removeEventListener('keydown', onKeyDown, true);
-        };
-    }, [open]);
 
     const toggleIdentityLabels = async (checked: boolean) => {
         if (!checked) {
@@ -69,59 +45,22 @@ export function PostingIdentityControls({
     const choose = (value: number) => {
         onExclusiveIdChange(value || undefined);
         if (value) onIdentityTypesChange([]);
-        setOpen(false);
     };
 
     return (
         <>
-            <div className="identity-select" ref={rootRef}>
-                <button
-                    type="button"
-                    className="identity-select-trigger"
-                    aria-label="发布身份"
-                    aria-haspopup="listbox"
-                    aria-expanded={open}
-                    aria-controls={listboxId}
-                    disabled={authorizing}
-                    onClick={() => setOpen((value) => !value)}
-                >
-                    <User4Regular size={ICON_SIZE.action} />
-                    <span>{current?.exclusive_id ?? '匿名发布'}</span>
-                    <DropdownCaret />
-                </button>
-                {open && (
-                    <div
-                        className="popover identity-popover"
-                        id={listboxId}
-                        role="listbox"
-                        aria-label="发布身份"
-                    >
-                        <button
-                            type="button"
-                            role="option"
-                            aria-selected={!exclusiveId}
-                            className={!exclusiveId ? 'active' : ''}
-                            onClick={() => choose(0)}
-                        >
-                            <span>匿名发布</span>
-                            {!exclusiveId && <CheckRegular size={ICON_SIZE.compact} />}
-                        </button>
-                        {identities.map((identity) => (
-                            <button
-                                type="button"
-                                role="option"
-                                key={identity.id}
-                                aria-selected={exclusiveId === identity.id}
-                                className={exclusiveId === identity.id ? 'active' : ''}
-                                onClick={() => choose(identity.id)}
-                            >
-                                <span>{identity.exclusive_id}</span>
-                                {exclusiveId === identity.id && <CheckRegular size={ICON_SIZE.compact} />}
-                            </button>
-                        ))}
-                    </div>
-                )}
-            </div>
+            <DropdownSelect
+                label="发布身份"
+                icon={<User4Regular size={ICON_SIZE.action} />}
+                disabled={authorizing}
+                value={exclusiveId ?? 0}
+                placeholder="匿名发布"
+                options={[
+                    { value: 0, label: '匿名发布' },
+                    ...identities.map((item) => ({ value: item.id, label: item.exclusive_id })),
+                ]}
+                onChange={choose}
+            />{' '}
             <ToggleSwitch
                 className="identity-toggle"
                 checked={showIdentityTypes}

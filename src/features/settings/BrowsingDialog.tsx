@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { SegmentedControl } from '../../components/SegmentedControl';
 import { ToggleSwitch } from '../../components/ToggleSwitch';
-import { PreferenceSaveActions } from './PreferenceSaveActions';
 import { SettingsDialog } from './SettingsDialog';
 import { defaultBrowsing, type useBrowsingPreferences } from './useBrowsingPreferences';
 
@@ -10,12 +9,18 @@ const layouts = [
     { value: 'album', label: '相册' },
 ] as const;
 
+const threadOptions = [
+    ['highlightOwner', '洞主回复高亮'],
+    ['showNicknames', '个性昵称'],
+    ['showActions', '回复与举报按钮'],
+] as const;
+
 export function BrowsingDialog({
     preferences,
     commentViewMode,
     close,
     save,
-}: ReturnType<typeof useBrowsingPreferences>) {
+}: ReturnType<typeof useBrowsingPreferences> & { close: () => void }) {
     const [draft, setDraft] = useState(preferences);
     const [inline, setInline] = useState(commentViewMode === 'inline');
     return (
@@ -24,16 +29,13 @@ export function BrowsingDialog({
             titleId="browsing-title"
             closeLabel="关闭浏览与交互"
             onClose={close}
-            footer={
-                <PreferenceSaveActions
-                    onClose={close}
-                    onReset={() => {
-                        setDraft(defaultBrowsing);
-                        setInline(false);
-                    }}
-                    onSave={() => save(draft, inline ? 'inline' : 'modal')}
-                />
-            }
+            saveActions={{
+                onReset: () => {
+                    setDraft(defaultBrowsing);
+                    setInline(false);
+                },
+                onSave: () => save(draft, inline ? 'inline' : 'modal'),
+            }}
         >
             <div className="preference-stack">
                 <fieldset className="preference-fieldset">
@@ -53,25 +55,44 @@ export function BrowsingDialog({
                         ))}
                     </SegmentedControl>
                 </fieldset>
-                <div className="preference-switch-list">
-                    <ToggleSwitch checked={inline} onChange={setInline}>
-                        <span>
-                            在树洞下展开评论<small>关闭后，评论在悬浮窗口中打开</small>
-                        </span>
-                    </ToggleSwitch>
-                    <ToggleSwitch
-                        checked={draft.showBackToTop}
-                        onChange={(showBackToTop) => setDraft({ ...draft, showBackToTop })}
-                    >
-                        显示「回到顶部」按钮
-                    </ToggleSwitch>
-                    <ToggleSwitch
-                        checked={draft.showTags}
-                        onChange={(showTags) => setDraft({ ...draft, showTags })}
-                    >
-                        显示树洞标签
-                    </ToggleSwitch>
-                </div>
+                <fieldset className="preference-fieldset">
+                    <legend>首页信息流</legend>
+                    <div className="preference-switch-list">
+                        <ToggleSwitch checked={inline} onChange={setInline}>
+                            <span>
+                                在树洞下展开评论<small>关闭后，评论在悬浮窗口中打开</small>
+                            </span>
+                        </ToggleSwitch>
+                        <ToggleSwitch
+                            checked={draft.showBackToTop}
+                            onChange={(showBackToTop) => setDraft({ ...draft, showBackToTop })}
+                        >
+                            显示「回到顶部」按钮
+                        </ToggleSwitch>
+                        <ToggleSwitch
+                            checked={draft.showTags}
+                            onChange={(showTags) => setDraft({ ...draft, showTags })}
+                        >
+                            显示树洞标签
+                        </ToggleSwitch>
+                    </div>
+                </fieldset>
+                <fieldset className="preference-fieldset">
+                    <legend>树洞内</legend>
+                    <div className="preference-switch-list">
+                        {threadOptions.map(([key, label]) => (
+                            <ToggleSwitch
+                                key={key}
+                                checked={draft.thread[key]}
+                                onChange={(checked) =>
+                                    setDraft({ ...draft, thread: { ...draft.thread, [key]: checked } })
+                                }
+                            >
+                                {label}
+                            </ToggleSwitch>
+                        ))}
+                    </div>
+                </fieldset>
             </div>
         </SettingsDialog>
     );

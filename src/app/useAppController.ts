@@ -54,12 +54,11 @@ export function useAppController() {
         feedViewportRef.current?.scrollTo({ top: 0 });
     }, []);
 
-    const { themeMode, cycleTheme } = useTheme();
+    const { themeMode, cycleTheme, themePicker } = useTheme();
     const { toast, setToast } = useToast();
     const { copyHole, copyPid } = usePostClipboard(setToast);
     const { unreadNotifications, refreshUnreadCount } = useUnreadNotifications();
-    const { blocking, blockingWordsOpen, setBlockingWordsOpen, blockingWordsBusy, saveBlockingWords } =
-        useBlockingWords(setToast);
+    const { blocking, blockingWordsBusy, saveBlockingWords } = useBlockingWords(setToast);
 
     const {
         holes,
@@ -93,7 +92,7 @@ export function useAppController() {
         discussionCache,
         detailLoadingPid,
         expandedCommentPids,
-        toggleCommentView,
+        changeCommentView,
         openComments,
         closeInlineComments,
         closeHoleDetails,
@@ -322,6 +321,7 @@ export function useAppController() {
     return {
         mode,
         themeMode,
+        themePicker,
         commentViewMode,
         mobileMenuOpen,
         setMobileMenuOpen,
@@ -358,8 +358,6 @@ export function useAppController() {
         bookmarkBusy,
         bookmarkDeleteTarget,
         setBookmarkDeleteTarget,
-        blockingWordsOpen,
-        setBlockingWordsOpen,
         blockingWordsBusy,
         notificationsOpen,
         setNotificationsOpen,
@@ -381,7 +379,7 @@ export function useAppController() {
         clearRecentSearches,
         clearSearch,
         cycleTheme,
-        toggleCommentView,
+        changeCommentView,
         openComments,
         closeInlineComments,
         closeHoleDetails,

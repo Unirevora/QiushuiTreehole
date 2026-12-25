@@ -48,7 +48,6 @@ export function AppView({ controller }: { controller: AppController }) {
         copyMenuPid,
         bookmarkBusy,
         bookmarkDeleteTarget,
-        blockingWordsOpen,
         blockingWordsBusy,
         notificationsOpen,
         unreadNotifications,
@@ -70,7 +69,6 @@ export function AppView({ controller }: { controller: AppController }) {
         clearRecentSearches,
         clearSearch,
         cycleTheme,
-        toggleCommentView,
         openComments,
         closeInlineComments,
         loadFirstPage,
@@ -91,7 +89,7 @@ export function AppView({ controller }: { controller: AppController }) {
             onClick={view.closeMenus}
         >
             {background && <Wallpaper src={background} />}
-            {snowing && !view.backgroundOpen && <Snowfall />}
+            {snowing && view.preference !== 'background' && <Snowfall />}
             {mobileMenuOpen && (
                 <button
                     type="button"
@@ -139,8 +137,6 @@ export function AppView({ controller }: { controller: AppController }) {
                     onClearSearch={clearSearch}
                     unreadNotifications={unreadNotifications}
                     onOpenNotifications={view.openNotifications}
-                    commentViewMode={commentViewMode}
-                    onToggleCommentView={toggleCommentView}
                     themeMode={themeMode}
                     onCycleTheme={cycleTheme}
                 />
@@ -240,31 +236,25 @@ export function AppView({ controller }: { controller: AppController }) {
                 notificationsOpen={notificationsOpen}
                 onCloseNotifications={view.closeNotifications}
                 onReadChanged={refreshUnreadCount}
-                blockingWordsOpen={blockingWordsOpen}
+                preference={view.preference}
+                onOpenPreference={view.openPreference}
+                onClosePreference={view.closePreference}
                 blockingWordsBusy={blockingWordsBusy}
-                onCloseBlockingWords={view.closeBlockingWords}
                 onSaveBlockingWords={view.saveBlockingWords}
-                backgroundOpen={view.backgroundOpen}
                 background={background}
                 backgroundEffects={backgroundEffects}
-                onCloseBackground={view.closeBackground}
                 onBackgroundChange={view.applyBackground}
                 onBackgroundEffectsChange={view.setBackgroundEffects}
-                themeColorOpen={view.themeColorOpen}
-                typographyOpen={view.typographyOpen}
+                themePicker={controller.themePicker}
                 typography={view.typography}
-                onCloseTypography={view.closeTypography}
                 onSaveTypography={view.saveTypography}
                 onPreviewTypography={view.setTypographyPreview}
                 themeColor={view.themeColor}
-                onCloseThemeColor={view.closeThemeColor}
                 onThemeColorChange={view.changeThemeColor}
                 onThemePreview={view.setThemePreview}
                 reportTarget={view.reportTarget}
                 onCloseReport={view.closeReport}
                 onReported={view.reported}
-                aboutOpen={view.aboutOpen}
-                onCloseAbout={view.closeAbout}
                 scoresOpen={view.scoresOpen}
                 onCloseScores={view.closeScores}
                 bookmarkDeleteTarget={bookmarkDeleteTarget}

@@ -1,3 +1,9 @@
+.preferences-dialog:has(.theme-picker) {
+  transition:
+    background-color var(--motion-fade),
+    color var(--motion-feedback);
+}
+
 .theme-color-preview {
   display: grid;
   grid-template-columns: 1fr 1fr;

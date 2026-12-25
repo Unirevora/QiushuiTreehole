@@ -5,9 +5,9 @@
 }
 
 .bookmark-popover {
-  top: calc(100% + 4px);
+  top: calc(100% + 6px);
   left: 0;
-  width: 220px;
+  width: min(220px, 60vw);
   cursor: default;
 }
 
@@ -23,11 +23,8 @@
   overflow-y: auto;
 }
 
-.bookmark-options button span {
-  flex: 1;
-}
-
 .create-bookmark {
+  font-size: var(--type-label);
   margin-top: 4px;
   border-top: 1px solid var(--border);
   border-radius: 0 0 var(--radius-xs) var(--radius-xs);

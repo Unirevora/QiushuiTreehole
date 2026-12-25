@@ -12,6 +12,19 @@ export function commentAuthorKey(comment: TreeholeComment) {
     return Number(comment.is_lz) === 1 || comment.name_tag === THREAD_OWNER ? THREAD_OWNER : sender;
 }
 
+/** Display preferences must not change the author key used for filtering or locating quotes. */
+export function commentIdentity(comment: TreeholeComment, showNicknames: boolean) {
+    const sender = commentSender(comment);
+    const custom = displayText(comment.exclusive_id_info?.exclusive_id).trim();
+    if (!custom) return { nickname: '', anonymous: sender, label: sender };
+    const tag = displayText(comment.name_tag).trim();
+    const anonymous =
+        [tag, sender].find((name) => name && name !== custom) ??
+        (commentAuthorKey(comment) === THREAD_OWNER ? THREAD_OWNER : '洞友');
+    const nickname = showNicknames ? custom : '';
+    return { nickname, anonymous, label: nickname || anonymous };
+}
+
 export function formatTime(timestamp: number) {
     const seconds = Math.max(0, Math.floor(Date.now() / 1000 - timestamp));
     if (seconds < 60) return '刚刚';

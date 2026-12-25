@@ -46,6 +46,7 @@ export const HoleRow = memo(function HoleRow({
     hole,
     album = false,
     showTags = true,
+    showNickname = true,
     bookmarkOpen,
     copyOpen,
     bookmarkGroups,
@@ -71,6 +72,7 @@ export const HoleRow = memo(function HoleRow({
     hole: Hole;
     album?: boolean;
     showTags?: boolean;
+    showNickname?: boolean;
     bookmarkOpen: boolean;
     copyOpen: boolean;
     bookmarkGroups: BookmarkGroup[];
@@ -143,7 +145,7 @@ export const HoleRow = memo(function HoleRow({
                 {hole.is_top === 1 && <span className="badge badge-strong">置顶</span>}
                 {showTags && tag && <span className={`badge tag-badge ${tone}`}>{tag}</span>}
             </div>
-            {nickname && (
+            {showNickname && nickname && (
                 <div
                     className="hole-author author-name"
                     style={
@@ -280,6 +282,7 @@ export const HoleRow = memo(function HoleRow({
                         <button
                             type="button"
                             className="copy-hole"
+                            aria-haspopup="menu"
                             aria-expanded={copyOpen}
                             onClick={openCopyMenu}
                             title="选择复制范围；桌面端可按 Alt/Option 点击直接复制正文和评论"
@@ -289,22 +292,23 @@ export const HoleRow = memo(function HoleRow({
                         </button>
                         {copyOpen && (
                             <div
-                                className="popover copy-popover glass-surface"
+                                className="popover copy-popover dropdown-panel dropdown-options"
                                 role="menu"
+                                aria-label="选择复制范围"
                                 onClick={(event) => event.stopPropagation()}
                             >
                                 <button type="button" role="menuitem" onClick={() => onCopy(false)}>
                                     <Copy2Regular size={ICON_SIZE.action} />
                                     <span>
                                         <strong>复制正文</strong>
-                                        <small>洞号、时间与正文</small>
+                                        <small>包含洞号、时间和正文</small>
                                     </span>
                                 </button>
                                 <button type="button" role="menuitem" onClick={() => onCopy(true)}>
                                     <Message3Regular size={ICON_SIZE.action} />
                                     <span>
                                         <strong>正文和评论</strong>
-                                        <small>移动端也可直接选择</small>
+                                        <small>同时复制这条树洞的评论</small>
                                     </span>
                                 </button>
                             </div>

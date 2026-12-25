@@ -5,6 +5,8 @@ import type { Hole } from '../../types';
 import * as colors from '../../commentColors';
 import { mockComments } from '../../mock';
 import { CommentsPanel } from './CommentsPanel';
+import { anonymousQuoteAuthors } from './quoteSource';
+import { defaultBrowsing } from '../settings/useBrowsingPreferences';
 
 const hole: Hole = {
     pid: 39403318,
@@ -16,7 +18,7 @@ const hole: Hole = {
     is_follow: 0,
 };
 
-function renderPanel(thread = hole) {
+function renderPanel(thread = hole, preferences = defaultBrowsing.thread) {
     const handlers = {
         onClose: vi.fn(),
         onCommentPublished: vi.fn(),
@@ -26,12 +28,61 @@ function renderPanel(thread = hole) {
         onPid: vi.fn(),
     };
     const { container } = render(
-        <CommentsPanel hole={thread} displayMode="inline" identities={[]} {...handlers} />,
+        <CommentsPanel
+            hole={thread}
+            thread={preferences}
+            displayMode="inline"
+            identities={[]}
+            {...handlers}
+        />,
     );
     return { ...handlers, container };
 }
 
 describe('CommentsPanel', () => {
+    it('uses the source comment id when two people share a display name', () => {
+        const reply = {
+            pid: hole.pid,
+            timestamp: 1,
+            text: '你好',
+            name: '同名',
+            exclusive_id_info: { exclusive_id: '同名' },
+        };
+        const author = anonymousQuoteAuthors([
+            { ...reply, cid: 1, name_tag: 'Alice' },
+            { ...reply, cid: 2, name_tag: 'Bob' },
+        ]);
+        const quote = { name_tag: '同名', text: '你好' };
+        expect(author({ ...quote, cid: 1 })).toBe('Alice');
+        expect(author({ ...quote, cid: 2 })).toBe('Bob');
+        expect(author(quote)).toBe('洞友');
+    });
+
+    it('highlights the owner and shows the custom identity by default', async () => {
+        renderPanel({ ...hole, pid: 39403877, reply: 3 });
+        const reply = await screen.findByRole('button', { name: '回复 湖畔拾叶' });
+        expect(reply.closest('article')?.classList.contains('is-thread-owner')).toBe(true);
+        expect(screen.getByRole('button', { name: '举报 湖畔拾叶 的回复' })).toBeTruthy();
+    });
+
+    it('hides thread decorations without disabling owner filtering or click-to-reply', async () => {
+        const { container } = renderPanel(
+            { ...hole, pid: 39403877, reply: 3 },
+            {
+                highlightOwner: false,
+                showNicknames: false,
+                showActions: false,
+            },
+        );
+        const author = await screen.findByRole('button', { name: '洞主' });
+        expect(container.textContent).not.toContain('湖畔拾叶');
+        expect(container.querySelector('.comment-actions')).toBeNull();
+        expect(container.querySelector('.is-thread-owner')).toBeNull();
+        fireEvent.click(screen.getByRole('switch', { name: '只看洞主' }));
+        expect(container.querySelectorAll('.comment-row')).toHaveLength(1);
+        fireEvent.click(author.closest('article')!);
+        expect(screen.getByRole('textbox', { name: '回复 洞主' })).toBeTruthy();
+    });
     it('lists the comments of the hole', async () => {
         renderPanel();
 

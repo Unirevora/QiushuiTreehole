@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { fetchReportReasons, reportContent, type ReportTarget } from '../../api';
 import { HoleId, TextWithHoleIds } from '../../components/HoleId';
 import { SettingsDialog } from './SettingsDialog';
+import { DropdownSelect } from '../../components/DropdownSelect';
 
 export function ReportDialog({
     target,
@@ -57,7 +58,11 @@ export function ReportDialog({
 
     return (
         <SettingsDialog
-            title={target.cid === undefined ? '举报帖子' : '举报回复'}
+            title={
+                <>
+                    举报 <HoleId pid={target.pid} />
+                </>
+            }
             titleId="report-title"
             closeLabel="关闭举报"
             onClose={onClose}
@@ -81,28 +86,22 @@ export function ReportDialog({
                     void submit();
                 }}
             >
-                <p>
-                    <HoleId pid={target.pid} />
-                    {target.cid !== undefined && ` · 回复 ${target.cid}`}
-                </p>
-                <label>
-                    举报理由
-                    <select
-                        required
+                {target.cid !== undefined && <p>回复编号 {target.cid}</p>}
+                <fieldset className="preference-fieldset">
+                    <legend>举报理由</legend>
+                    <DropdownSelect
+                        label="举报理由"
+                        placeholder={loading ? '正在加载…' : '请选择'}
                         disabled={busy || loading || !reasons.length}
                         value={reason}
-                        onChange={(event) => setReason(event.currentTarget.value)}
-                    >
-                        <option value="">{loading ? '正在加载…' : '请选择'}</option>
-                        {reasons.map((item) => (
-                            <option key={item.id} value={item.id}>
-                                {item.contents}
-                            </option>
-                        ))}
-                    </select>
-                </label>
+                        onChange={setReason}
+                        options={reasons.map((item) => ({ value: String(item.id), label: item.contents }))}
+                    />
+                </fieldset>
                 <label>
-                    补充说明（选填）
+                    <span className="preference-label">
+                        补充说明<small>（选填）</small>
+                    </span>
                     <textarea
                         rows={3}
                         value={other}

@@ -8,6 +8,7 @@
 @import './styles/layout/navigation.css';
 @import './styles/layout/topbar.css';
 @import './styles/shared/controls.css';
+@import './styles/shared/dropdown.css';
 @import './styles/layout/back-to-top.css';
 @import './styles/layout/error-boundary.css';
 

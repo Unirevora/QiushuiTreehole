@@ -3,11 +3,16 @@ import { CheckRegular, HeartFilled, MoonRegular, SunRegular } from '../../compon
 import { ICON_SIZE } from '../../components/iconSizes';
 import { PkuEmblem } from '../../components/PkuEmblem';
 import { themeColorPresets } from '../../lib/themeColor';
-import { PreferenceSaveActions } from './PreferenceSaveActions';
+import { SegmentedControl } from '../../components/SegmentedControl';
+import type { ThemePicker } from '../../app/useTheme';
 import { SettingsDialog } from './SettingsDialog';
 import { ThemeColorPicker } from './ThemeColorPicker';
 
 const defaultColor = themeColorPresets[0].color;
+const modes = [
+    { value: 'light', label: '月之亮面' },
+    { value: 'dark', label: '月之暗面' },
+] as const;
 
 function ThemePreview() {
     return (
@@ -34,17 +39,23 @@ function ThemePreview() {
 }
 
 export function ThemeColorDialog({
+    themePicker,
     color,
     onChange,
     onPreview,
     onClose,
 }: {
+    themePicker: ThemePicker;
     color: string | null;
     onChange: (color: string | null) => void;
     onPreview: (color: string | null) => void;
     onClose: () => void;
 }) {
     const current = color ?? defaultColor;
+    const close = () => {
+        themePicker.cancel();
+        onClose();
+    };
     const [pickerRevision, setPickerRevision] = useState(0);
     const [pickerOpen, setPickerOpen] = useState(false);
     const [invalid, setInvalid] = useState(false);
@@ -59,26 +70,42 @@ export function ThemeColorDialog({
             title="主题色"
             titleId="theme-color-title"
             closeLabel="关闭主题色"
-            onClose={onClose}
-            footer={
-                <PreferenceSaveActions
-                    onClose={onClose}
-                    disabled={invalid}
-                    onReset={() => selectPreset(defaultColor)}
-                    onSave={() => {
-                        onChange(color);
-                        onClose();
-                    }}
-                />
-            }
+            onClose={close}
+            saveActions={{
+                disabled: invalid,
+                onReset: () => {
+                    selectPreset(defaultColor);
+                    themePicker.preview('system');
+                },
+                onSave: () => {
+                    themePicker.save();
+                    onChange(color);
+                },
+            }}
         >
             <div className="preference-stack">
-                <section className="preference-section" aria-labelledby="theme-preview-title">
-                    <h3 className="preference-label" id="theme-preview-title">
-                        外观预览
-                    </h3>
-                    <ThemePreview />
-                </section>
+                <ThemePreview />
+                <fieldset className="preference-fieldset">
+                    <legend>外观模式</legend>
+                    <SegmentedControl className="segmented-equal">
+                        {modes.map(({ value, label }) => (
+                            <label key={value}>
+                                <input
+                                    type="radio"
+                                    name="theme-mode"
+                                    className="visually-hidden"
+                                    checked={themePicker.selected === value}
+                                    onClick={() => {
+                                        // A system-matched radio is already checked, so it emits no change.
+                                        if (themePicker.selected === value) themePicker.preview(value);
+                                    }}
+                                    onChange={() => themePicker.preview(value)}
+                                />
+                                <span className="segmented-option">{label}</span>
+                            </label>
+                        ))}
+                    </SegmentedControl>
+                </fieldset>
                 <fieldset className="preference-fieldset">
                     <legend>内置主题色</legend>
                     <div className="theme-color-presets">

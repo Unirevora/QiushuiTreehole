@@ -16,7 +16,6 @@ function renderTopBar(overrides: Partial<TopBarProps> = {}) {
         onClearRecentSearches: vi.fn(),
         onClearSearch: vi.fn(),
         onOpenNotifications: vi.fn(),
-        onToggleCommentView: vi.fn(),
         onCycleTheme: vi.fn(),
     };
     const props: TopBarProps = {
@@ -29,7 +28,6 @@ function renderTopBar(overrides: Partial<TopBarProps> = {}) {
         searchRef: { current: null } as RefObject<HTMLInputElement | null>,
         recentSearches: ['机器学习', '未名湖'],
         unreadNotifications: 0,
-        commentViewMode: 'modal',
         themeMode: 'system',
         ...handlers,
         ...overrides,
@@ -77,6 +75,8 @@ describe('TopBar search history', () => {
 
     it('marks the notification button with the unread count', () => {
         renderTopBar({ unreadNotifications: 12 });
+        expect(screen.queryByRole('button', { name: /评论展示/ })).toBeNull();
+        expect(screen.getByRole('button', { name: /外观：/ })).toBeTruthy();
         expect(screen.getByRole('button', { name: '12 条未读消息' })).toBeTruthy();
         expect(screen.getByText('12')).toBeTruthy();
     });

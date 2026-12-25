@@ -37,8 +37,3 @@
   overflow-y: auto;
   overscroll-behavior: contain;
 }
-
-.side-tag-submenu button {
-  padding-inline: 10px;
-  border-radius: var(--sheet-control-radius);
-}

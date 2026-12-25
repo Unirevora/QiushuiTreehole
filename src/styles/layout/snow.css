@@ -14,15 +14,14 @@
 }
 
 /* Rest on the frame itself, clear of its glass ::before and its interactive area. */
-.app-shell[data-snow] :is(.left-rail, .right-rail, .search-box, .feed-masthead)::after,
-.background-preview[data-snow] .background-preview-control::after {
+.app-shell[data-snow] :is(.left-rail, .right-rail, .search-box, .feed-masthead)::after {
   position: absolute;
-  top: -10px;
+  top: -11px;
   left: var(--space-4);
-  width: 78%;
-  height: 16px;
-  background: url('../../assets/snow-cap.svg') top / 100% 200% no-repeat;
-  filter: drop-shadow(0 1px 2px rgb(76 105 132 / 0.28));
+  width: 83%;
+  height: 17px;
+  background: url('../../assets/snow-cap.svg') top / 100% 300% no-repeat;
+  filter: drop-shadow(0 1px 1px rgb(55 85 118 / 0.32));
   opacity: var(--snow-cap-opacity);
   pointer-events: none;
   content: '';
@@ -34,13 +33,14 @@
 }
 
 .app-shell[data-snow] .right-rail::after {
-  width: 64%;
-  background-position: bottom;
+  width: 79%;
+  background-position: center;
 }
 
 .app-shell[data-snow] .feed-masthead::after {
   right: 6%;
-  width: min(54%, 248px);
+  width: min(64%, 320px);
+  background-position: center;
   scale: -1 1;
   transition: opacity var(--motion-fade);
 }
@@ -49,11 +49,10 @@
   opacity: 0;
 }
 
-.app-shell[data-snow] .search-box::after,
-.background-preview[data-snow] .background-preview-control::after {
+.app-shell[data-snow] .search-box::after {
   top: -7px;
-  width: min(68%, 132px);
-  height: 11px;
+  width: min(68%, 190px);
+  height: 12px;
   background-position: bottom;
   scale: -1 1;
 }

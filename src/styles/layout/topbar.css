@@ -101,6 +101,8 @@
 }
 
 .search-history {
+  transform-origin: top center;
+  border-radius: var(--sheet-group-radius);
   top: calc(100% + 7px);
   right: 0;
   left: 0;
@@ -149,6 +151,8 @@
 }
 
 .search-history-query {
+  font-size: var(--type-label);
+  border-radius: var(--sheet-control-radius);
   flex: 1;
   min-width: 0;
 }

@@ -49,31 +49,14 @@
   padding-inline: 10px;
 }
 
-.side-tag-submenu button.active {
-  background-color: var(--tint-fill);
-}
-
-.side-options button.active,
-.side-tag-submenu button.active {
+.side-options button.active {
   color: var(--accent);
   font-weight: var(--weight-emphasis);
 }
 
-:is(.side-bookmarks, .side-tag-groups, .side-tag-submenu) button:not(.side-bookmark-delete) {
+:is(.side-bookmarks, .side-tag-groups) button:not(.side-bookmark-delete) {
   position: relative;
   padding-inline-start: 20px;
-}
-
-.side-tag-submenu button.active::before {
-  position: absolute;
-  inset-block-start: 50%;
-  inset-inline-start: 8px;
-  width: 2px;
-  height: 12px;
-  border-radius: var(--radius-xs);
-  background-color: currentColor;
-  translate: 0 -50%;
-  content: '';
 }
 
 .side-options button.active:hover {
@@ -82,11 +65,6 @@
 
 .side-options:has(button.active:hover) {
   --rail-fill: var(--tint-hover);
-}
-
-.side-tag-submenu button.active:hover {
-  background-color: var(--tint-hover);
-  color: var(--accent);
 }
 
 .side-options button.active small {

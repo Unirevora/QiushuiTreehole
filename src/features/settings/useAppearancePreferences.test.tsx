@@ -7,6 +7,7 @@ import { scrollBehavior } from '../../lib/motion';
 import { readTypography } from '../../lib/typography';
 import { BackgroundDialog } from './BackgroundDialog';
 import { ThemeColorDialog } from './ThemeColorDialog';
+import { useTheme } from '../../app/useTheme';
 import { useAppearancePreferences } from './useAppearancePreferences';
 
 vi.mock('../../lib/backgroundStore', () => ({
@@ -21,9 +22,11 @@ afterEach(() => {
 });
 
 function ColorPreview() {
+    const { themePicker } = useTheme();
     const { themeColor, setThemePreview, changeThemeColor } = useAppearancePreferences();
     return (
         <ThemeColorDialog
+            themePicker={themePicker}
             color={themeColor}
             onChange={changeThemeColor}
             onPreview={setThemePreview}
@@ -54,11 +57,34 @@ test('theme previews are reversible and invalid hex input cannot be saved', asyn
     expect(accent()).toBe(before);
     const hex = view.getByLabelText('十六进制色值');
     fireEvent.change(hex, { target: { value: '#123' } });
+    fireEvent.click(view.getByRole('dialog'));
+    expect(stored()).toBe(original);
     const save = view.getByRole('button', { name: '保存' });
     expect(save.hasAttribute('disabled')).toBe(true);
     fireEvent.change(hex, { target: { value: '#38A782' } });
     fireEvent.click(save);
     expect(stored()).toBe('#38a782');
+});
+
+test('moon modes preview live, cancel reverts, and the backdrop saves the chosen mode', async () => {
+    const key = 'qiushui-treehole-theme';
+    localStorage.setItem(key, 'light');
+    const view = render(<ColorPreview />);
+    await act(async () => {});
+    const dark = view.getByRole('radio', { name: '月之暗面' });
+    fireEvent.click(dark);
+    expect(document.documentElement.dataset.treeholeTheme).toBe('dark');
+    expect(localStorage.getItem(key)).toBe('light');
+    fireEvent.click(view.getByText('取消'));
+    expect(document.documentElement.dataset.treeholeTheme).toBe('light');
+    fireEvent.click(dark);
+    const dialog = view.getByRole('dialog');
+    fireEvent.pointerDown(dark);
+    fireEvent.click(dialog);
+    expect(localStorage.getItem(key)).toBe('light');
+    fireEvent.pointerDown(dialog);
+    fireEvent.click(dialog);
+    expect(localStorage.getItem(key)).toBe('dark');
 });
 
 test('legacy colors apply immediately while typography previews can be discarded or saved', async () => {
@@ -106,12 +132,12 @@ test('a delayed load cannot undo removal, and replaced or late blob URLs are rel
     expect(revoke.mock.calls.flat()).toEqual(['blob:stale', 'blob:first', 'blob:second', 'blob:late-save']);
 });
 
-function openBackground() {
+function openBackground(background: string | null = null) {
     const onChange = vi.fn();
     const onEffectsChange = vi.fn();
     const view = render(
         <BackgroundDialog
-            background={null}
+            background={background}
             effects={readBackgroundEffects()}
             onChange={onChange}
             onEffectsChange={onEffectsChange}
@@ -120,6 +146,19 @@ function openBackground() {
     );
     return { ...view, onChange, onEffectsChange };
 }
+
+test('the preview shows the current image and keeps file controls outside it', () => {
+    const view = openBackground('blob:current');
+    const preview = view.getByRole('img', { name: '背景与动画实时预览' });
+    expect(preview.querySelector('img')?.getAttribute('src')).toBe('blob:current');
+    expect(preview.querySelector('input, button')).toBeNull();
+    expect(view.getByText('更换图片')).toBeTruthy();
+    expect(view.queryByText('背景预览')).toBeNull();
+    fireEvent.change(view.getByLabelText('背景淡化'), { target: { value: '48' } });
+    fireEvent.click(view.getByRole('dialog'));
+    expect(readBackgroundEffects().transparency).toBe(48);
+    expect(saveCustomBackgroundBlob).not.toHaveBeenCalled();
+});
 
 test('legacy blur is clamped and editing a slider changes only the preview until saved', () => {
     localStorage.setItem('qiushui-background-effects', '{"blur":35,"controlBlur":-1,"transparency":12.6}');
@@ -145,7 +184,7 @@ test('legacy blur is clamped and editing a slider changes only the preview until
     expect(saveCustomBackgroundBlob).not.toHaveBeenCalled();
 });
 
-test('snow previews locally and the global switch pauses it without losing the choice', () => {
+test('snow previews locally and the global switch pauses it without losing the choice', async () => {
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
     localStorage.setItem('qiushui-background-effects', '{"animations":0,"snowfall":"false"}');
     const view = openBackground();
@@ -162,7 +201,9 @@ test('snow previews locally and the global switch pauses it without losing the c
     expect(preview.hasAttribute('data-snow')).toBe(false);
     expect(preview.querySelector('canvas')).toBeNull();
     expect(readBackgroundEffects()).toEqual(defaultBackgroundEffects);
-    fireEvent.click(view.getByText('保存'));
+    await act(async () => {
+        fireEvent.click(view.getByText('保存'));
+    });
     expect(readBackgroundEffects()).toEqual({
         ...defaultBackgroundEffects,
         animations: false,

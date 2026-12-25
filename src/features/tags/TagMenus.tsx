@@ -110,12 +110,12 @@ export function TagPicker({
             </button>
             {open && (
                 <div
-                    className="popover tag-picker-popover tag-cascade"
+                    className="popover tag-picker-popover tag-cascade dropdown-panel"
                     ref={popoverRef}
                     onClick={(event) => event.stopPropagation()}
                 >
                     <div
-                        className="tag-cascade-column tag-cascade-groups"
+                        className="tag-cascade-column dropdown-options tag-cascade-groups"
                         role="listbox"
                         aria-label={`${ariaLabel}分类`}
                     >
@@ -143,7 +143,7 @@ export function TagPicker({
                         ))}
                     </div>
                     <div
-                        className="tag-cascade-column tag-cascade-options"
+                        className="tag-cascade-column dropdown-options tag-cascade-options"
                         role="listbox"
                         aria-label={ariaLabel}
                     >
@@ -275,14 +275,14 @@ export function SideTagMenu({
             {openGroup &&
                 createPortal(
                     <div
-                        className="popover side-tag-submenu"
+                        className="popover side-tag-submenu dropdown-panel"
                         ref={submenuRef}
                         onPointerEnter={keepOpen}
                         onPointerLeave={closeAfterLeaving}
                         onClick={(event) => event.stopPropagation()}
                     >
                         <div className="side-tag-submenu-title">{openGroup.name}</div>
-                        <div role="listbox" aria-label={`${openGroup.name}标签`}>
+                        <div className="dropdown-options" role="listbox" aria-label={`${openGroup.name}标签`}>
                             {openGroup.options.map((tag) => (
                                 <button
                                     type="button"

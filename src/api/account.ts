@@ -45,7 +45,11 @@ export function redirectToTreeholeLogin() {
 }
 
 export async function fetchPostingIdentities(): Promise<PostingIdentity[]> {
-    if (isDemo) return [{ id: 4762, exclusive_id: 'Arthals', audit_status: 'approved' }];
+    if (isDemo)
+        return [
+            { id: 4762, exclusive_id: 'Arthals', audit_status: 'approved' },
+            { id: 4763, exclusive_id: '湖畔拾叶', audit_status: 'approved' },
+        ];
     const payload = await chapiRequest<{ list?: PostingIdentity[] }>('/api/v3/exclusive_id/list');
     return (payload.list ?? []).filter((identity) => identity.audit_status === 'approved');
 }

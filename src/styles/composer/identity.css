@@ -1,98 +1,22 @@
-.identity-select {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  border-radius: var(--composer-control-radius);
+.composer-tools .dropdown-select-trigger {
+  gap: var(--space-1);
+  max-width: 148px;
+  padding-block: 0;
+  border: 0;
+  background: transparent;
   color: var(--text-secondary);
 }
 
-.identity-select:hover,
+.composer-tools .dropdown-select-trigger:hover,
 .identity-toggle:hover {
   background: var(--surface-hover);
   color: var(--text);
 }
 
-.identity-select-trigger {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  max-width: 148px;
-  padding-block: 0;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-}
-
-.identity-select-trigger > span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.identity-select-trigger:active,
+.composer-tools .dropdown-select-trigger:active,
 .identity-toggle:active {
   background: var(--surface-pressed);
 }
-
-.identity-select-trigger:focus-visible {
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 32%, transparent);
-  outline: 0;
-}
-
-.identity-popover {
-  position: absolute;
-  top: calc(100% + 6px);
-  left: 0;
-  z-index: 30;
-  display: grid;
-  gap: 2px;
-  min-width: 148px;
-  max-height: 232px;
-  padding: 5px;
-  overflow-y: auto;
-  border: 0;
-  border-radius: var(--sheet-group-radius);
-  background: var(--surface-raised);
-  box-shadow:
-    inset 0 0 0 1px var(--chrome-edge),
-    var(--sheet-shadow);
-}
-
-.identity-popover button {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  min-height: 32px;
-  padding: 0 9px;
-  border: 0;
-  border-radius: var(--sheet-control-radius);
-  background: transparent;
-  color: var(--text-secondary);
-  font-size: var(--font-size-12);
-  text-align: left;
-  cursor: pointer;
-}
-
-.identity-popover button > span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.identity-popover button:hover {
-  background-color: var(--surface-hover);
-  color: var(--text);
-}
-
-.identity-popover button.active {
-  background-color: var(--tint-fill);
-  color: var(--accent);
-  font-weight: var(--weight-emphasis);
-}
-
 .identity-type-options label {
   display: inline-flex;
   flex: 0 0 auto;

@@ -1,7 +1,8 @@
 import type { BlockingFilter } from '../lib/blockingWords';
 import { scrollBehavior } from '../lib/motion';
 import { CheckRegular } from '../components/icons';
-import { memo, type RefObject } from 'react';
+import { PreferenceNavigation, type PreferencePage } from '../features/settings/preferencePages';
+import { memo, useRef, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import type { ReportTarget } from '../api';
 import { TextWithHoleIds } from '../components/HoleId';
@@ -26,6 +27,7 @@ import type { Typography } from '../lib/typography';
 import type { DiscussionCache } from '../lib/discussionCache';
 import type { BlockingWordMode, BookmarkGroup, Hole, PostingIdentity } from '../types';
 import { AuthExpiredPrompt } from './AuthExpiredPrompt';
+import type { ThemePicker } from './useTheme';
 import { ICON_SIZE } from '../components/iconSizes';
 
 export interface AppOverlaysProps {
@@ -50,31 +52,25 @@ export interface AppOverlaysProps {
     notificationsOpen: boolean;
     onCloseNotifications: () => void;
     onReadChanged: () => void;
-    blockingWordsOpen: boolean;
+    preference: PreferencePage | null;
+    onOpenPreference: (page: PreferencePage) => void;
+    onClosePreference: () => void;
     blockingWordsBusy: boolean;
-    onCloseBlockingWords: () => void;
-    onSaveBlockingWords: (words: string[], mode: BlockingWordMode) => void;
-    backgroundOpen: boolean;
+    onSaveBlockingWords: (words: string[], mode: BlockingWordMode) => Promise<boolean>;
     background: string | null;
     backgroundEffects: BackgroundEffects;
-    onCloseBackground: () => void;
     onBackgroundChange: (url: string | null) => void;
     onBackgroundEffectsChange: (effects: BackgroundEffects) => void;
-    themeColorOpen: boolean;
-    typographyOpen: boolean;
+    themePicker: ThemePicker;
     typography: Typography;
-    onCloseTypography: () => void;
     onSaveTypography: (typography: Typography) => void;
     onPreviewTypography: (typography: Typography) => void;
     themeColor: string | null;
-    onCloseThemeColor: () => void;
     onThemeColorChange: (color: string | null) => void;
     onThemePreview: (color: string | null) => void;
     reportTarget: ReportTarget | null;
     onCloseReport: () => void;
     onReported: () => void;
-    aboutOpen: boolean;
-    onCloseAbout: () => void;
     scoresOpen: boolean;
     onCloseScores: () => void;
     bookmarkDeleteTarget: BookmarkGroup | null;
@@ -106,31 +102,25 @@ export const AppOverlays = memo(function AppOverlays({
     notificationsOpen,
     onCloseNotifications,
     onReadChanged,
-    blockingWordsOpen,
+    preference,
+    onOpenPreference,
+    onClosePreference,
     blockingWordsBusy,
-    onCloseBlockingWords,
     onSaveBlockingWords,
-    backgroundOpen,
     background,
     backgroundEffects,
-    onCloseBackground,
     onBackgroundChange,
     onBackgroundEffectsChange,
-    themeColorOpen,
-    typographyOpen,
+    themePicker,
     typography,
-    onCloseTypography,
     onSaveTypography,
     onPreviewTypography,
     themeColor,
-    onCloseThemeColor,
     onThemeColorChange,
     onThemePreview,
     reportTarget,
     onCloseReport,
     onReported,
-    aboutOpen,
-    onCloseAbout,
     scoresOpen,
     onCloseScores,
     bookmarkDeleteTarget,
@@ -139,11 +129,13 @@ export const AppOverlays = memo(function AppOverlays({
     onConfirmBookmarkDelete,
     toast,
 }: AppOverlaysProps) {
+    const previousHeight = useRef<number>(undefined);
     return (
         <>
             {sheetHole && (
                 <DiscussionSheet pid={sheetHole.pid} onClose={onCloseDiscussion}>
                     <CommentsPanel
+                        thread={browsing.preferences.thread}
                         key={sheetHole.pid}
                         hole={sheetHole}
                         displayMode="modal"
@@ -156,6 +148,7 @@ export const AppOverlays = memo(function AppOverlays({
                             <div className="sheet-hole-summary">
                                 <PostCard
                                     showTags={browsing.preferences.showTags}
+                                    showNickname={browsing.preferences.thread.showNicknames}
                                     actions={actions}
                                     hole={sheetHole}
                                     bookmarkOpen={bookmarkMenuPid === sheetHole.pid}
@@ -196,47 +189,54 @@ export const AppOverlays = memo(function AppOverlays({
                 onCopyPid={actions.copyPid}
                 onReadChanged={onReadChanged}
             />
-            {blockingWordsOpen && (
-                <BlockingWordsDialog
-                    words={blocking.words}
-                    mode={blocking.mode}
-                    busy={blockingWordsBusy}
-                    onClose={onCloseBlockingWords}
-                    onSave={onSaveBlockingWords}
-                />
-            )}
-            {browsing.open && <BrowsingDialog {...browsing} />}
-            {backgroundOpen && (
-                <BackgroundDialog
-                    background={background}
-                    effects={backgroundEffects}
-                    onChange={onBackgroundChange}
-                    onEffectsChange={onBackgroundEffectsChange}
-                    onClose={onCloseBackground}
-                />
-            )}
-            {typographyOpen && (
-                <TypographyDialog
-                    typography={typography}
-                    onPreview={onPreviewTypography}
-                    onSave={onSaveTypography}
-                    onClose={onCloseTypography}
-                />
-            )}
-            {themeColorOpen && (
-                <ThemeColorDialog
-                    color={themeColor}
-                    onClose={onCloseThemeColor}
-                    onChange={onThemeColorChange}
-                    onPreview={onThemePreview}
-                />
+            {preference && (
+                <PreferenceNavigation.Provider
+                    value={{ page: preference, navigate: onOpenPreference, previousHeight }}
+                >
+                    {preference === 'blocking' && (
+                        <BlockingWordsDialog
+                            words={blocking.words}
+                            mode={blocking.mode}
+                            busy={blockingWordsBusy}
+                            onClose={onClosePreference}
+                            onSave={onSaveBlockingWords}
+                        />
+                    )}
+                    {preference === 'browsing' && <BrowsingDialog {...browsing} close={onClosePreference} />}
+                    {preference === 'background' && (
+                        <BackgroundDialog
+                            background={background}
+                            effects={backgroundEffects}
+                            onChange={onBackgroundChange}
+                            onEffectsChange={onBackgroundEffectsChange}
+                            onClose={onClosePreference}
+                        />
+                    )}
+                    {preference === 'typography' && (
+                        <TypographyDialog
+                            typography={typography}
+                            onPreview={onPreviewTypography}
+                            onSave={onSaveTypography}
+                            onClose={onClosePreference}
+                        />
+                    )}
+                    {preference === 'theme' && (
+                        <ThemeColorDialog
+                            themePicker={themePicker}
+                            color={themeColor}
+                            onClose={onClosePreference}
+                            onChange={onThemeColorChange}
+                            onPreview={onThemePreview}
+                        />
+                    )}
+                    {preference === 'about' && <AboutDialog onClose={onClosePreference} />}
+                </PreferenceNavigation.Provider>
             )}
             {reportTarget &&
                 createPortal(
                     <ReportDialog target={reportTarget} onClose={onCloseReport} onReported={onReported} />,
                     document.body,
                 )}
-            {aboutOpen && <AboutDialog onClose={onCloseAbout} />}
             {scoresOpen && <ScoresDialog onClose={onCloseScores} />}
             <BookmarkDeleteDialog
                 target={bookmarkDeleteTarget}

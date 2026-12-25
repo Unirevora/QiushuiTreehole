@@ -1,7 +1,4 @@
 import { useLayoutEffect, useRef, useState } from 'react';
-import { ICON_SIZE } from '../../components/iconSizes';
-import { Search2Regular } from '../../components/icons';
-import { PkuEmblem } from '../../components/PkuEmblem';
 import { Snowfall } from '../../components/Snowfall';
 import { ToggleSwitch } from '../../components/ToggleSwitch';
 import {
@@ -13,7 +10,7 @@ import {
 } from '../../lib/backgroundEffects';
 import { saveCustomBackgroundBlob } from '../../lib/backgroundStore';
 import { useMotionSettings } from '../../lib/motion';
-import { PreferenceSaveActions } from './PreferenceSaveActions';
+import { useSheetHeight } from '../../lib/useSheetHeight';
 import { PreferenceSlider } from './PreferenceSlider';
 import { SettingsDialog } from './SettingsDialog';
 
@@ -76,6 +73,7 @@ export function BackgroundDialog({
     const [error, setError] = useState('');
     const preview = draftImage === undefined ? background : previewUrl;
     const { systemReducedMotion, reducedMotion, snowing } = useMotionSettings(draftEffects);
+    useSheetHeight(dialog, true, preview || snowing ? 'preview' : 'plain');
 
     useLayoutEffect(() => {
         const url = draftImage ? URL.createObjectURL(draftImage) : null;
@@ -104,9 +102,7 @@ export function BackgroundDialog({
                 onEffectsChange(nextEffects);
             }
             if (reset) setDraftEffects(nextEffects);
-            else onClose();
-        } catch {
-            setError('保存失败，请检查浏览器存储空间或选择较小的图片。');
+            return true;
         } finally {
             setSaving(false);
         }
@@ -143,70 +139,52 @@ export function BackgroundDialog({
             titleId="background-title"
             closeLabel="关闭背景与动画"
             dialogRef={dialog}
-            dismissible={!saving}
             onClose={onClose}
-            footer={
-                <PreferenceSaveActions
-                    onClose={onClose}
-                    onReset={() => void saveBackground(true)}
-                    onSave={() => void saveBackground(false)}
-                    busy={saving}
-                    disabled={processing}
-                />
-            }
+            saveActions={{
+                onReset: () => saveBackground(true),
+                failureMessage: '保存失败，请检查浏览器存储空间或选择较小的图片。',
+                onSave: () => saveBackground(false),
+                busy: saving,
+                disabled: processing,
+            }}
         >
             <div className="preference-stack">
-                <section className="preference-section" aria-labelledby="background-preview-title">
-                    <div className="background-image-actions">
-                        <h3 className="preference-label" id="background-preview-title">
-                            背景预览
-                        </h3>
-                        <label className="background-file secondary-button">
-                            <span>{preview ? '更换图片' : '选择图片'}</span>
-                            <input
-                                type="file"
-                                accept={supportedImages.join(',')}
-                                disabled={processing || saving}
-                                onChange={(event) => {
-                                    const file = event.currentTarget.files?.[0];
-                                    event.currentTarget.value = '';
-                                    if (file) void selectImage(file);
-                                }}
-                            />
-                        </label>
-                        {preview && (
-                            <button
-                                className="secondary-button"
-                                type="button"
-                                disabled={processing || saving}
-                                onClick={() => setDraftImage(null)}
-                            >
-                                移除背景
-                            </button>
-                        )}
-                    </div>
-                    <div
-                        className="background-preview"
-                        role="img"
-                        aria-label="背景与动画实时预览"
-                        data-snow={snowing || undefined}
-                        style={backgroundStyle(draftEffects)}
-                    >
-                        {preview ? (
-                            <img className="background-preview-image" src={preview} alt="" />
-                        ) : (
-                            <>
-                                <div className="background-preview-image is-sample" />
-                                <PkuEmblem className="background-preview-emblem" />
-                            </>
-                        )}
-                        {snowing && <Snowfall />}
-                        <div className="background-preview-control" aria-hidden="true">
-                            <Search2Regular size={ICON_SIZE.action} />
-                            控件预览
-                        </div>
-                    </div>
-                </section>
+                <div
+                    className="background-preview"
+                    role="img"
+                    aria-label="背景与动画实时预览"
+                    data-snow={snowing || undefined}
+                    style={backgroundStyle(draftEffects)}
+                >
+                    {preview && <img className="background-preview-image" src={preview} alt="" />}
+                    {snowing && <Snowfall />}
+                </div>
+                <div className="background-image-actions">
+                    <h3 className="preference-label">自定义背景</h3>
+                    <label className="background-file secondary-button">
+                        <span>{preview ? '更换图片' : '选择图片'}</span>
+                        <input
+                            type="file"
+                            accept={supportedImages.join(',')}
+                            disabled={processing || saving}
+                            onChange={(event) => {
+                                const file = event.currentTarget.files?.[0];
+                                event.currentTarget.value = '';
+                                if (file) void selectImage(file);
+                            }}
+                        />
+                    </label>
+                    {preview && (
+                        <button
+                            className="secondary-button"
+                            type="button"
+                            disabled={processing || saving}
+                            onClick={() => setDraftImage(null)}
+                        >
+                            移除背景
+                        </button>
+                    )}
+                </div>
                 <fieldset className="preference-fieldset background-adjustments" disabled={saving}>
                     <legend>背景与控件效果</legend>
                     {effectSliders.map(({ key, label, unit }) => (
@@ -234,7 +212,9 @@ export function BackgroundDialog({
                             disabled={reducedMotion}
                             onChange={(value) => updateEffect('snowfall', value)}
                         >
-                            下雪效果
+                            <span>
+                                下雪效果<small aria-hidden="true">雪！真实的魔法！</small>
+                            </span>
                         </ToggleSwitch>
                     </div>
                     {systemReducedMotion && (

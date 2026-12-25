@@ -44,7 +44,7 @@ html.qiushui-treehole-active .glass-surface::before {
   --frosted-shadow: 0 0 transparent;
 }
 
-html.qiushui-treehole-active :is(.tag-picker-popover, .side-tag-submenu, .identity-popover) {
+html.qiushui-treehole-active .dropdown-panel:not(.glass-surface) {
   background-color: var(--frosted-fill, var(--surface-raised));
   box-shadow:
     inset 0 0 0 1px var(--chrome-edge),
@@ -52,8 +52,7 @@ html.qiushui-treehole-active :is(.tag-picker-popover, .side-tag-submenu, .identi
 }
 
 html.qiushui-treehole-active .glass-surface::before,
-html.qiushui-treehole-active
-  :is(.tag-picker-popover, .side-tag-submenu, .identity-popover, .feed-action-button) {
+html.qiushui-treehole-active :is(.dropdown-panel:not(.glass-surface), .feed-action-button) {
   -webkit-backdrop-filter: var(--frosted-filter, none);
   backdrop-filter: var(--frosted-filter, none);
 }
@@ -80,8 +79,7 @@ html.qiushui-treehole-active
 
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   @media not (prefers-reduced-transparency: reduce) {
-    html.qiushui-treehole-active,
-    .background-preview {
+    html.qiushui-treehole-active {
       --frosted-fill: var(--chrome-fill);
       --frosted-filter: blur(var(--control-blur)) saturate(var(--glass-saturation));
     }
@@ -90,11 +88,12 @@ html.qiushui-treehole-active
       --frosted-fill: var(--rail-fill);
     }
 
-    :is(.feed > .hole-row, .feed > .comments-inline, .background-preview) {
+    :is(.feed > .hole-row, .feed > .comments-inline) {
       --frosted-fill: var(--glass-panel-fill);
     }
 
     :is(.popover, .search-history) {
+      --frosted-filter: blur(var(--control-blur)) saturate(var(--glass-saturation));
       --frosted-fill: var(--popover-fill);
     }
   }

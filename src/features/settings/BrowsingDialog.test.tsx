@@ -1,3 +1,4 @@
+import { useState } from 'react';
 // @vitest-environment jsdom
 import { fireEvent, render, screen } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
@@ -5,11 +6,12 @@ import { BrowsingDialog } from './BrowsingDialog';
 import { defaultBrowsing, readBrowsingPreferences, useBrowsingPreferences } from './useBrowsingPreferences';
 
 function Preview({ toggle }: { toggle: () => void }) {
+    const [open, setOpen] = useState(false);
     const browsing = useBrowsingPreferences('modal', toggle);
     return (
         <>
-            <button onClick={browsing.show}>打开</button>
-            {browsing.open && <BrowsingDialog {...browsing} />}
+            <button onClick={() => setOpen(true)}>打开</button>
+            {open && <BrowsingDialog {...browsing} close={() => setOpen(false)} />}
         </>
     );
 }
@@ -29,13 +31,18 @@ it('keeps browsing changes local until save and uses the existing comment switch
     click('在树洞下展开评论');
     click('显示树洞标签');
     click('显示「回到顶部」按钮');
+    click('洞主回复高亮');
+    click('个性昵称');
+    click('回复与举报按钮');
     click('保存');
     expect(readBrowsingPreferences()).toEqual({
         imageLayout: 'album',
         showTags: false,
         showBackToTop: false,
+        thread: { highlightOwner: false, showNicknames: false, showActions: false },
     });
     expect(toggle).toHaveBeenCalledOnce();
+    expect(toggle).toHaveBeenCalledWith('inline');
     click('打开');
     click('恢复默认');
     click('保存');
@@ -45,4 +52,9 @@ it('keeps browsing changes local until save and uses the existing comment switch
 it('falls back to the original feed for malformed stored preferences', () => {
     localStorage.setItem('qiushui-treehole-browsing', '{');
     expect(readBrowsingPreferences()).toEqual(defaultBrowsing);
+});
+
+it('keeps existing feed choices when adding thread preferences', () => {
+    localStorage.setItem('qiushui-treehole-browsing', '{"imageLayout":"album","showTags":false}');
+    expect(readBrowsingPreferences()).toEqual({ ...defaultBrowsing, imageLayout: 'album', showTags: false });
 });
