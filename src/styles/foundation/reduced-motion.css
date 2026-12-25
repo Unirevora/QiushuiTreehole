@@ -1,13 +1,12 @@
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after,
-  ::backdrop {
+/* The system setting and the global switch also apply to portals and native dialogs. */
+:root[data-reduced-motion],
+:root[data-reduced-motion] * {
+  &,
+  &::before,
+  &::after,
+  &::backdrop {
     scroll-behavior: auto !important;
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    animation-delay: 0s !important;
-    transition-delay: 0s !important;
+    animation: none !important;
+    transition: none !important;
   }
 }

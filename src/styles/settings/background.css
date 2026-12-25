@@ -11,28 +11,21 @@
 }
 
 .background-preview-image.is-sample {
-  background: repeating-linear-gradient(
-    130deg,
-    var(--surface-pressed) 0 19px,
-    var(--accent-soft) 19px 39px,
-    var(--surface-raised) 39px 59px,
-    var(--border-strong) 59px 72px
-  );
+  background:
+    radial-gradient(ellipse 62% 90% at 94% 0%, var(--tint-hover) 50%, transparent 51%),
+    radial-gradient(ellipse 70% 72% at 64% 120%, var(--surface-pressed) 70%, transparent 71%),
+    linear-gradient(135deg, var(--border-strong), var(--surface-raised) 72%, var(--border));
 }
 
-.background-preview-details {
+.background-preview-emblem {
+  --custom-emblem: var(--accent);
+  --custom-emblem-opacity: 0;
   position: absolute;
-  inset: calc(50% - 16px) 10% auto;
-  height: 32px;
-  border-radius: var(--radius-sm);
-  background: repeating-linear-gradient(
-    105deg,
-    var(--accent) 0 2px,
-    transparent 2px 8px,
-    var(--text-secondary) 8px 10px,
-    transparent 10px 16px
-  );
-  opacity: 0.38;
+  left: -6%;
+  width: 52%;
+  aspect-ratio: 1;
+  mask-image: linear-gradient(to right, #000, transparent);
+  opacity: calc(0.32 * var(--background-opacity));
 }
 
 .background-preview-control {
@@ -57,7 +50,38 @@
 .background-image-actions {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: var(--space-2);
+}
+
+.background-image-actions .preference-label {
+  margin: 0 auto 0 0;
+}
+
+@media (max-width: 360px) {
+  .background-image-actions:has(button) .secondary-button {
+    padding-inline: var(--space-3);
+  }
+}
+
+.background-motion-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-6);
+}
+
+.background-adjustments .preference-slider {
+  grid-template-columns: auto minmax(0, 1fr) 5ch;
+  column-gap: var(--space-3);
+  min-height: var(--control-size);
+}
+
+.background-adjustments .preference-slider input {
+  grid-area: 1 / 2;
+}
+
+.background-adjustments .preference-slider output {
+  text-align: right;
 }
 
 .background-file {

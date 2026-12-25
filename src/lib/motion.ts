@@ -1,5 +1,20 @@
+import type { BackgroundEffects } from './backgroundEffects';
+import { useMediaQuery } from './useMediaQuery';
+
+const reducedMotionQuery = '(prefers-reduced-motion: reduce)';
+
+/** Resolve saved settings and the dialog draft in exactly the same way. */
+export function useMotionSettings({ animations, snowfall }: BackgroundEffects) {
+    const systemReducedMotion = useMediaQuery(reducedMotionQuery);
+    const reducedMotion = systemReducedMotion || !animations;
+    return { systemReducedMotion, reducedMotion, snowing: snowfall && !reducedMotion };
+}
+
 export function prefersReducedMotion() {
-    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    return (
+        document.documentElement.hasAttribute('data-reduced-motion') ||
+        window.matchMedia(reducedMotionQuery).matches
+    );
 }
 
 export function scrollBehavior(reduced: ScrollBehavior = 'instant'): ScrollBehavior {

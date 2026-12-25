@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 44" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="snow" x2="0" y2="1">
+      <stop offset=".18" stop-color="#fff"/>
+      <stop offset=".57" stop-color="#f7fbff"/>
+      <stop offset=".83" stop-color="#e2edf7"/>
+      <stop offset="1" stop-color="#c4d7e7"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#snow)" d="M1 16Q3 11 13 11Q19 5 32 7C43 6 46 0 60 2Q67 2 73 5C83 3 88 8 95 8Q112 4 123 9C132 12 136 8 144 10Q154 12 161 11Q170 11 172 15C170 18 157 15 152 17Q146 19 141 17C127 14 117 20 108 18Q103 16 98 17C88 21 76 17 68 18C62 18 57 22 51 20C43 16 40 18 32 17C25 16 24 20 18 18Q12 16 6 18Q0 19 1 16Z"/>
+  <path fill="url(#snow)" d="M184 15Q186 12 193 12Q201 7 210 10Q217 13 224 12Q231 12 231 15Q225 17 218 16Q212 16 209 18Q204 20 201 17Q197 16 192 17Q184 18 184 15Z"/>
+  <path fill="white" d="M11 12Q19 6 32 8C45 6 50 1 60 3Q71 3 76 8C56 3 44 12 30 10Q21 9 11 12Z"/>
+  <g fill="#f8fcff">
+    <ellipse cx="177" cy="15" rx="2.7" ry="1.6"/>
+    <ellipse cx="237" cy="15" rx="2.5" ry="1.5"/>
+  </g>
+  <g transform="translate(0 22)" fill="url(#snow)">
+    <path d="M1 16Q4 13 10 13Q20 7 33 10Q40 9 48 13Q60 16 56 17Q50 19 43 17Q39 16 31 18Q23 19 18 17Q7 18 1 16Z"/>
+    <ellipse cx="65" cy="16" rx="3" ry="1.6"/>
+    <path d="M77 16Q80 12 91 12Q98 8 108 9C119 9 126 4 135 5C143 7 148 1 161 2Q175 1 181 6Q188 4 197 9Q221 8 222 12Q238 13 239 17Q232 19 222 17C214 16 206 20 195 18Q190 16 184 18Q172 22 165 19C150 16 144 20 131 18Q123 16 112 18Q107 20 99 18Q94 16 88 17Q82 18 77 16Z"/>
+    <path fill="white" d="M140 8Q168 -3 182 9Q167 4 140 8Z"/>
+  </g>
+</svg>

@@ -4,14 +4,20 @@ import type { CSSProperties } from 'react';
 const storageKey = 'qiushui-background-effects';
 
 export const backgroundEffectLimits = { controlBlur: 40, backgroundBlur: 32, transparency: 100 } as const;
-export type BackgroundEffects = Record<keyof typeof backgroundEffectLimits, number>;
+type SliderEffect = keyof typeof backgroundEffectLimits;
+export type BackgroundEffects = Record<SliderEffect, number> & {
+    animations: boolean;
+    snowfall: boolean;
+};
 export const defaultBackgroundEffects: BackgroundEffects = {
     controlBlur: 22,
     backgroundBlur: 10,
     transparency: 37,
+    animations: true,
+    snowfall: false,
 };
 
-function readEffect(key: keyof BackgroundEffects, value: unknown) {
+function readEffect(key: SliderEffect, value: unknown) {
     return typeof value === 'number' && Number.isFinite(value)
         ? Math.min(backgroundEffectLimits[key], Math.max(0, Math.round(value)))
         : defaultBackgroundEffects[key];
@@ -24,6 +30,12 @@ export function readBackgroundEffects(): BackgroundEffects {
             controlBlur: readEffect('controlBlur', stored?.controlBlur),
             backgroundBlur: readEffect('backgroundBlur', stored?.backgroundBlur ?? stored?.blur),
             transparency: readEffect('transparency', stored?.transparency),
+            animations:
+                typeof stored?.animations === 'boolean'
+                    ? stored.animations
+                    : defaultBackgroundEffects.animations,
+            snowfall:
+                typeof stored?.snowfall === 'boolean' ? stored.snowfall : defaultBackgroundEffects.snowfall,
         };
     } catch {
         return defaultBackgroundEffects;

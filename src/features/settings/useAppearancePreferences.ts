@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { readBackgroundEffects } from '../../lib/backgroundEffects';
 import { loadCustomBackgroundUrl } from '../../lib/backgroundStore';
 import { ensureBodyFont } from '../../lib/bodyFont';
+import { useMotionSettings } from '../../lib/motion';
 import { readPreference, writePreference } from '../../lib/preferences';
 import { normalizeThemeColor, themeColorPalette } from '../../lib/themeColor';
 import { readTypography, type Typography } from '../../lib/typography';
@@ -15,6 +16,7 @@ export function useAppearancePreferences() {
     // Each mount owns its URL. A missing URL means loading, null means explicitly cleared.
     const backgroundOwner = useRef<{ url?: string | null } | null>(null);
     const [backgroundEffects, setBackgroundEffects] = useState(readBackgroundEffects);
+    const { reducedMotion, snowing } = useMotionSettings(backgroundEffects);
     const [themeColor, setThemeColor] = useState(() => normalizeThemeColor(readPreference('theme-color')));
     const [savedTypography, setSavedTypography] = useState(readTypography);
     const [typographyPreview, setTypographyPreview] = useState<Typography | null>(null);
@@ -79,6 +81,12 @@ export function useAppearancePreferences() {
         };
     }, [backgroundEffects.controlBlur]);
 
+    useLayoutEffect(() => {
+        const root = document.documentElement;
+        root.toggleAttribute('data-reduced-motion', reducedMotion);
+        return () => root.removeAttribute('data-reduced-motion');
+    }, [reducedMotion]);
+
     const saveTypography = useCallback((next: Typography) => {
         writePreference('typography', JSON.stringify(next));
         setSavedTypography(next);
@@ -92,6 +100,7 @@ export function useAppearancePreferences() {
     return {
         background,
         backgroundEffects,
+        snowing,
         setBackgroundEffects,
         applyBackground,
         themeColor,

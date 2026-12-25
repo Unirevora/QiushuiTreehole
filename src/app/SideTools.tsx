@@ -23,7 +23,7 @@ export interface SideToolsProps {
     tags: TagNode[];
     selectedLabel?: number;
     blockingWordsCount: number;
-    hasBackground: boolean;
+    backgroundLabel: string;
     themeColor: string | null;
     readingSize: number;
     updateAvailable: boolean;
@@ -47,7 +47,7 @@ export const SideTools = memo(function SideTools({
     tags,
     selectedLabel,
     blockingWordsCount,
-    hasBackground,
+    backgroundLabel,
     themeColor,
     readingSize,
     updateAvailable,
@@ -112,9 +112,9 @@ export const SideTools = memo(function SideTools({
                     >
                         <span>
                             <PicRegular size={ICON_SIZE.action} />
-                            自定义背景
+                            背景与动画
                         </span>
-                        <small>{hasBackground ? '已设置' : '默认'}</small>
+                        <small>{backgroundLabel}</small>
                     </button>
                     <button
                         type="button"

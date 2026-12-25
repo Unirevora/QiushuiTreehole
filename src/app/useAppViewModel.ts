@@ -44,7 +44,8 @@ export function useAppViewModel(controller: AppController) {
     const [backgroundOpen, setBackgroundOpen] = useState(false);
     const bookmarkFallbackFocusRef = useRef<HTMLButtonElement>(null);
     const appearance = useAppearancePreferences();
-    const { background, themeColor, savedReadingSize, setTypographyPreview } = appearance;
+    const { background, backgroundEffects, snowing, themeColor, savedReadingSize, setTypographyPreview } =
+        appearance;
     const [aboutOpen, setAboutOpen] = useState(false);
     const { updateAvailable } = useReleaseUpdate();
     const [scoresOpen, setScoresOpen] = useState(false);
@@ -171,7 +172,13 @@ export function useAppViewModel(controller: AppController) {
             tags,
             selectedLabel,
             blockingWordsCount: blocking.words.length,
-            hasBackground: Boolean(background),
+            backgroundLabel: !backgroundEffects.animations
+                ? '无动画'
+                : snowing
+                  ? '下雪'
+                  : background
+                    ? '已设置'
+                    : '默认',
             themeColor,
             readingSize: savedReadingSize,
             updateAvailable,
@@ -187,6 +194,8 @@ export function useAppViewModel(controller: AppController) {
         }),
         [
             background,
+            backgroundEffects.animations,
+            snowing,
             blocking.words.length,
             bookmarkBusy,
             bookmarkGroups,

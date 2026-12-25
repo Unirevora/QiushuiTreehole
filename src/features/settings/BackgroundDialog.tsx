@@ -1,5 +1,9 @@
-import { Search2Regular } from '../../components/icons';
 import { useLayoutEffect, useRef, useState } from 'react';
+import { ICON_SIZE } from '../../components/iconSizes';
+import { Search2Regular } from '../../components/icons';
+import { PkuEmblem } from '../../components/PkuEmblem';
+import { Snowfall } from '../../components/Snowfall';
+import { ToggleSwitch } from '../../components/ToggleSwitch';
 import {
     backgroundEffectLimits,
     backgroundStyle,
@@ -8,10 +12,10 @@ import {
     type BackgroundEffects,
 } from '../../lib/backgroundEffects';
 import { saveCustomBackgroundBlob } from '../../lib/backgroundStore';
+import { useMotionSettings } from '../../lib/motion';
 import { PreferenceSaveActions } from './PreferenceSaveActions';
 import { PreferenceSlider } from './PreferenceSlider';
 import { SettingsDialog } from './SettingsDialog';
-import { ICON_SIZE } from '../../components/iconSizes';
 
 const supportedImages = ['image/jpeg', 'image/png', 'image/webp', 'image/avif'];
 const maxFileSize = 24 * 1024 * 1024;
@@ -71,6 +75,7 @@ export function BackgroundDialog({
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState('');
     const preview = draftImage === undefined ? background : previewUrl;
+    const { systemReducedMotion, reducedMotion, snowing } = useMotionSettings(draftEffects);
 
     useLayoutEffect(() => {
         const url = draftImage ? URL.createObjectURL(draftImage) : null;
@@ -107,7 +112,7 @@ export function BackgroundDialog({
         }
     };
 
-    const updateEffect = (name: keyof BackgroundEffects, value: number) => {
+    const updateEffect = <K extends keyof BackgroundEffects>(name: K, value: BackgroundEffects[K]) => {
         setDraftEffects((current) => ({ ...current, [name]: value }));
     };
 
@@ -134,9 +139,9 @@ export function BackgroundDialog({
 
     return (
         <SettingsDialog
-            title="自定义背景"
+            title="背景与动画"
             titleId="background-title"
-            closeLabel="关闭背景设置"
+            closeLabel="关闭背景与动画"
             dialogRef={dialog}
             dismissible={!saving}
             onClose={onClose}
@@ -152,27 +157,10 @@ export function BackgroundDialog({
         >
             <div className="preference-stack">
                 <section className="preference-section" aria-labelledby="background-preview-title">
-                    <h3 className="preference-label" id="background-preview-title">
-                        背景预览
-                    </h3>
-                    <div
-                        className="background-preview"
-                        role="img"
-                        aria-label="背景与控件实时预览"
-                        style={backgroundStyle(draftEffects)}
-                    >
-                        {preview ? (
-                            <img className="background-preview-image" src={preview} alt="" />
-                        ) : (
-                            <div className="background-preview-image is-sample" />
-                        )}
-                        <div className="background-preview-details" aria-hidden="true" />
-                        <div className="background-preview-control" aria-hidden="true">
-                            <Search2Regular size={ICON_SIZE.action} />
-                            控件预览
-                        </div>
-                    </div>
                     <div className="background-image-actions">
+                        <h3 className="preference-label" id="background-preview-title">
+                            背景预览
+                        </h3>
                         <label className="background-file secondary-button">
                             <span>{preview ? '更换图片' : '选择图片'}</span>
                             <input
@@ -197,8 +185,29 @@ export function BackgroundDialog({
                             </button>
                         )}
                     </div>
+                    <div
+                        className="background-preview"
+                        role="img"
+                        aria-label="背景与动画实时预览"
+                        data-snow={snowing || undefined}
+                        style={backgroundStyle(draftEffects)}
+                    >
+                        {preview ? (
+                            <img className="background-preview-image" src={preview} alt="" />
+                        ) : (
+                            <>
+                                <div className="background-preview-image is-sample" />
+                                <PkuEmblem className="background-preview-emblem" />
+                            </>
+                        )}
+                        {snowing && <Snowfall />}
+                        <div className="background-preview-control" aria-hidden="true">
+                            <Search2Regular size={ICON_SIZE.action} />
+                            控件预览
+                        </div>
+                    </div>
                 </section>
-                <fieldset className="preference-fieldset" disabled={saving}>
+                <fieldset className="preference-fieldset background-adjustments" disabled={saving}>
                     <legend>背景与控件效果</legend>
                     {effectSliders.map(({ key, label, unit }) => (
                         <PreferenceSlider
@@ -210,6 +219,29 @@ export function BackgroundDialog({
                             onChange={(value) => updateEffect(key, value)}
                         />
                     ))}
+                </fieldset>
+                <fieldset className="preference-fieldset" disabled={saving}>
+                    <legend>动画效果</legend>
+                    <div className="background-motion-options">
+                        <ToggleSwitch
+                            checked={draftEffects.animations}
+                            onChange={(value) => updateEffect('animations', value)}
+                        >
+                            全局动画
+                        </ToggleSwitch>
+                        <ToggleSwitch
+                            checked={draftEffects.snowfall}
+                            disabled={reducedMotion}
+                            onChange={(value) => updateEffect('snowfall', value)}
+                        >
+                            下雪效果
+                        </ToggleSwitch>
+                    </div>
+                    {systemReducedMotion && (
+                        <p className="preference-help" role="status">
+                            系统已开启「减少动态效果」，动画和飘雪已暂停。
+                        </p>
+                    )}
                 </fieldset>
                 {processing && (
                     <p className="preference-help" role="status">

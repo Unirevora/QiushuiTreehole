@@ -1,4 +1,5 @@
 import { backgroundStyle } from '../lib/backgroundEffects';
+import { Snowfall } from '../components/Snowfall';
 import { usePostActions } from '../features/feed/PostCard';
 import { useMediaQuery } from '../lib/useMediaQuery';
 import { AppOverlays } from './AppOverlays';
@@ -80,15 +81,17 @@ export function AppView({ controller }: { controller: AppController }) {
     const view = useAppViewModel(controller);
     const postActions = usePostActions(controller);
     const compactSideTools = useMediaQuery('(max-width: 1060px)');
-    const { accountMenu, accountState, background, backgroundEffects, sheetHole, sideTools } = view;
+    const { accountMenu, accountState, background, backgroundEffects, snowing, sheetHole, sideTools } = view;
 
     return (
         <div
             className={`app-shell${background ? ' has-custom-background' : ''}`}
+            data-snow={snowing || undefined}
             style={background ? backgroundStyle(backgroundEffects) : undefined}
             onClick={view.closeMenus}
         >
             {background && <Wallpaper src={background} />}
+            {snowing && !view.backgroundOpen && <Snowfall />}
             {mobileMenuOpen && (
                 <button
                     type="button"

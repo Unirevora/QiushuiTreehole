@@ -3,6 +3,7 @@ import { act, fireEvent, render, renderHook } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
 import { defaultBackgroundEffects, readBackgroundEffects } from '../../lib/backgroundEffects';
 import { loadCustomBackgroundUrl, saveCustomBackgroundBlob } from '../../lib/backgroundStore';
+import { scrollBehavior } from '../../lib/motion';
 import { readTypography } from '../../lib/typography';
 import { BackgroundDialog } from './BackgroundDialog';
 import { useAppearancePreferences } from './useAppearancePreferences';
@@ -80,7 +81,13 @@ function openBackground() {
 
 test('legacy blur is clamped and editing a slider changes only the preview until saved', () => {
     localStorage.setItem('qiushui-background-effects', '{"blur":35,"controlBlur":-1,"transparency":12.6}');
-    const original = { backgroundBlur: 32, controlBlur: 0, transparency: 13 };
+    const original = {
+        backgroundBlur: 32,
+        controlBlur: 0,
+        transparency: 13,
+        animations: true,
+        snowfall: false,
+    };
     expect(readBackgroundEffects()).toEqual(original);
     const view = openBackground();
     fireEvent.change(view.getByLabelText('背景模糊'), { target: { value: '8' } });
@@ -94,6 +101,64 @@ test('legacy blur is clamped and editing a slider changes only the preview until
     expect(readBackgroundEffects()).toEqual({ ...original, backgroundBlur: 8 });
     expect(next.onEffectsChange).toHaveBeenCalledWith(readBackgroundEffects());
     expect(saveCustomBackgroundBlob).not.toHaveBeenCalled();
+});
+
+test('snow previews locally and the global switch pauses it without losing the choice', () => {
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+    localStorage.setItem('qiushui-background-effects', '{"animations":0,"snowfall":"false"}');
+    const view = openBackground();
+    const master = view.getByRole('switch', { name: '全局动画' });
+    const snow = view.getByRole('switch', { name: '下雪效果' });
+    const preview = view.getByRole('img');
+    expect(master.getAttribute('aria-checked')).toBe('true');
+    expect(snow.getAttribute('aria-checked')).toBe('false');
+    fireEvent.click(snow);
+    expect(preview.hasAttribute('data-snow')).toBe(true);
+    expect(preview.querySelector('canvas')).not.toBeNull();
+    fireEvent.click(master);
+    expect(snow.hasAttribute('disabled')).toBe(true);
+    expect(preview.hasAttribute('data-snow')).toBe(false);
+    expect(preview.querySelector('canvas')).toBeNull();
+    expect(readBackgroundEffects()).toEqual(defaultBackgroundEffects);
+    fireEvent.click(view.getByText('保存'));
+    expect(readBackgroundEffects()).toEqual({
+        ...defaultBackgroundEffects,
+        animations: false,
+        snowfall: true,
+    });
+    expect(saveCustomBackgroundBlob).not.toHaveBeenCalled();
+
+    const next = openBackground();
+    fireEvent.click(next.getByRole('switch', { name: '全局动画' }));
+    expect(next.getByRole('img').hasAttribute('data-snow')).toBe(true);
+    fireEvent.click(next.getByText('取消'));
+    expect(readBackgroundEffects().animations).toBe(false);
+});
+
+test('the root, scroll behavior and snowfall respect both motion settings', async () => {
+    localStorage.setItem('qiushui-background-effects', '{"animations":false,"snowfall":true}');
+    const root = document.documentElement;
+    const { result, unmount } = renderHook(useAppearancePreferences);
+    await act(async () => {});
+    expect(root.hasAttribute('data-reduced-motion')).toBe(true);
+    expect(result.current.snowing).toBe(false);
+    expect(scrollBehavior()).toBe('instant');
+    act(() => result.current.setBackgroundEffects({ ...defaultBackgroundEffects, snowfall: true }));
+    expect(root.hasAttribute('data-reduced-motion')).toBe(false);
+    expect(result.current.snowing).toBe(true);
+    expect(scrollBehavior()).toBe('smooth');
+    unmount();
+
+    const media = window.matchMedia('(prefers-reduced-motion: reduce)');
+    vi.spyOn(window, 'matchMedia').mockReturnValue({ ...media, matches: true });
+    localStorage.setItem('qiushui-background-effects', '{"animations":true,"snowfall":true}');
+    const reduced = renderHook(useAppearancePreferences);
+    await act(async () => {});
+    expect(root.hasAttribute('data-reduced-motion')).toBe(true);
+    expect(reduced.result.current.snowing).toBe(false);
+    expect(scrollBehavior('auto')).toBe('auto');
+    reduced.unmount();
+    expect(root.hasAttribute('data-reduced-motion')).toBe(false);
 });
 
 test('reset discards a pending image encode and cancel releases the next preview URL', async () => {

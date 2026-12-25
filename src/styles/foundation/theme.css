@@ -60,6 +60,7 @@ html.qiushui-treehole-active::view-transition-new(root) {
   --font-size-14: 14px;
   --font-size-15: 15px;
   --font-size-16: 16px;
+  --font-size-16-5: 16.5px;
   --font-size-17: 17px;
   --font-size-18: 18px;
   --font-size-19: 19px;
@@ -77,6 +78,7 @@ html.qiushui-treehole-active::view-transition-new(root) {
   --type-body: var(--font-size-16);
   --reading-size: var(--type-body);
   --type-preference-title: var(--font-size-21);
+  --type-preference-subtitle: var(--font-size-16-5);
   --leading-body: 1.72;
   --panel-shadow: 0 8px 24px color-mix(in srgb, var(--text) 5%, transparent);
   --chrome-fill: rgba(248, 246, 240, 0.58);
@@ -186,6 +188,7 @@ html.qiushui-treehole-active::view-transition-new(root) {
 
   /* Layout accents. */
   --wide-vignette: rgb(29 21 16 / 0.16);
+  --snow-cap-opacity: 0.94;
   --mobile-drawer-shadow: 0 14px 34px rgba(0, 0, 0, 0.16);
 
   --sheet-shadow:
@@ -237,6 +240,7 @@ html.qiushui-treehole-active::view-transition-new(root) {
   --reading-edge: rgb(240 231 222 / 0.09);
   --chrome-edge: rgba(0, 0, 0, 0.36);
   --chrome-shadow: 0 12px 36px -24px rgba(0, 0, 0, 0.46);
+  --snow-cap-opacity: 0.8;
   --chrome-hover: color-mix(in srgb, var(--text) 10%, transparent);
   --sheet-edge: rgba(0, 0, 0, 0.5);
   --sheet-highlight: rgba(255, 244, 232, 0.12);

@@ -113,9 +113,10 @@
 }
 
 .preference-fieldset legend,
-.preferences-dialog .preference-label {
+.preferences-dialog .preference-label,
+.typography-size .preference-slider > label {
   color: var(--text);
-  font: var(--weight-emphasis) var(--font-size-14)/1.5 var(--body-font);
+  font: var(--weight-emphasis) var(--type-preference-subtitle)/1.5 var(--heading-font);
 }
 
 .preference-help {

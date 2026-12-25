@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { prefersReducedMotion } from '../lib/motion';
 import { readPreference, writePreference } from '../lib/preferences';
 import type { ThemeMode } from '../types';
 
@@ -21,9 +22,11 @@ export function useTheme() {
             root.dataset.treeholeTheme &&
             root.dataset.treeholeTheme !== next &&
             document.startViewTransition &&
-            !matchMedia('(prefers-reduced-motion: reduce)').matches
+            !prefersReducedMotion()
         ) {
-            document.startViewTransition(apply);
+            // Resizing can skip the animation and reject ready. The browser still runs apply.
+            const transition = document.startViewTransition(apply);
+            void transition.ready.catch(() => {});
         } else {
             apply();
         }
