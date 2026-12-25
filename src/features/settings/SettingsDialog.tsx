@@ -11,6 +11,7 @@ export function SettingsDialog({
     role,
     descriptionId,
     className,
+    headerAction,
     children,
     footer,
 }: {
@@ -23,6 +24,7 @@ export function SettingsDialog({
     role?: 'alertdialog';
     descriptionId?: string;
     className?: string;
+    headerAction?: ReactNode;
     children: ReactNode;
     footer?: ReactNode;
 }) {
@@ -53,6 +55,7 @@ export function SettingsDialog({
         >
             <header>
                 <h2 id={titleId}>{title}</h2>
+                {headerAction}
                 <WindowCloseButton
                     label={closeLabel}
                     disabled={!dismissible}

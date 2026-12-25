@@ -5,6 +5,7 @@ import type { BookmarkGroup, CommentViewMode, Hole, PostingIdentity } from '../.
 import { CommentsPanel } from '../comments/CommentsPanel';
 import { PostCard, type PostCardProps } from './PostCard';
 import type { PostActions } from './postActions';
+import type { BrowsingPreferences } from '../settings/useBrowsingPreferences';
 
 type FeedRowProps = Omit<PostCardProps, 'actions' | 'onOpenComments' | 'collapsedLines'> & {
     actions: PostActions;
@@ -69,6 +70,7 @@ const FeedRow = memo(function FeedRow({
 });
 
 export interface FeedItemsProps {
+    browsing: BrowsingPreferences;
     actions: PostActions;
     visibleHoles: Hole[];
     bookmarkMenuPid: number | null;
@@ -90,6 +92,7 @@ export interface FeedItemsProps {
 }
 
 export const FeedItems = memo(function FeedItems({
+    browsing,
     actions,
     visibleHoles,
     bookmarkMenuPid,
@@ -114,6 +117,8 @@ export const FeedItems = memo(function FeedItems({
             key={hole.pid}
             actions={actions}
             hole={hole}
+            album={browsing.imageLayout === 'album'}
+            showTags={browsing.showTags}
             onReport={onReport}
             bookmarkOpen={bookmarkMenuPid === hole.pid}
             copyOpen={copyMenuPid === hole.pid}

@@ -64,19 +64,13 @@
   }
 }
 
-.background-motion-options {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-6);
-}
-
 .background-adjustments .preference-slider {
   grid-template-columns: auto minmax(0, 1fr) 5ch;
   column-gap: var(--space-3);
   min-height: var(--control-size);
 }
 
-.background-adjustments .preference-slider input {
+.background-adjustments .slider-track {
   grid-area: 1 / 2;
 }
 

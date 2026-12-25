@@ -36,6 +36,21 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 describe('MediaImages', () => {
+    it('opens the full gallery from a single album cover in upload order', async () => {
+        vi.stubGlobal('IntersectionObserver', undefined);
+        vi.stubGlobal('URL', { revokeObjectURL: vi.fn() });
+        render(<MediaImages variant="post" mediaIds="54,51,53,52" album />);
+        const cover = await screen.findByRole('button', { name: '查看相册，共 4 张图片' });
+        expect(screen.getAllByRole('button')).toHaveLength(1);
+        fireEvent.click(cover);
+        const dialog = screen.getByRole('dialog');
+        for (const id of [54, 51, 53, 52]) {
+            expect(fetchCommentImage).toHaveBeenLastCalledWith(id, expect.any(AbortSignal), true);
+            fireEvent.keyDown(dialog, { key: 'ArrowRight' });
+        }
+        fireEvent.click(screen.getByLabelText('关闭图片预览'));
+    });
+
     it('keeps working single, mixed and comment galleries in the local feed', () => {
         const posts = mockHoles.filter((hole) => hole.type === 'image');
         const groups = posts.map((post) => post.media_ids?.split(',') ?? []);

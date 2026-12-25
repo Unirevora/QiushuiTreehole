@@ -44,6 +44,8 @@ function referencedPidFor(hole: Hole) {
 
 export const HoleRow = memo(function HoleRow({
     hole,
+    album = false,
+    showTags = true,
     bookmarkOpen,
     copyOpen,
     bookmarkGroups,
@@ -67,6 +69,8 @@ export const HoleRow = memo(function HoleRow({
     className = '',
 }: {
     hole: Hole;
+    album?: boolean;
+    showTags?: boolean;
     bookmarkOpen: boolean;
     copyOpen: boolean;
     bookmarkGroups: BookmarkGroup[];
@@ -137,7 +141,7 @@ export const HoleRow = memo(function HoleRow({
                 <span className="meta-dot" />
                 <time title={fullTime(hole.timestamp)}>{formatTime(hole.timestamp)}</time>
                 {hole.is_top === 1 && <span className="badge badge-strong">置顶</span>}
-                {tag && <span className={`badge tag-badge ${tone}`}>{tag}</span>}
+                {showTags && tag && <span className={`badge tag-badge ${tone}`}>{tag}</span>}
             </div>
             {nickname && (
                 <div
@@ -171,7 +175,7 @@ export const HoleRow = memo(function HoleRow({
                     />
                     {hole.type === 'image' &&
                         (hole.media_ids ? (
-                            <MediaImages mediaIds={hole.media_ids} variant="post" />
+                            <MediaImages mediaIds={hole.media_ids} variant="post" album={album} />
                         ) : (
                             <PostImage pid={hole.pid} />
                         ))}

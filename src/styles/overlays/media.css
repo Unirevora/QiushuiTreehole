@@ -100,8 +100,8 @@
 }
 
 .image-lightbox-toolbar .icon-button:hover:not([aria-disabled='true']) {
-  background: var(--tint-hover);
-  color: var(--accent);
+  background: var(--chrome-hover);
+  color: var(--text);
 }
 
 .image-lightbox-count {

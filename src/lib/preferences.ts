@@ -3,6 +3,7 @@ type Preference =
     | 'theme-color'
     | 'typography'
     | 'comment-view'
+    | 'browsing'
     | 'search-history'
     | 'blocking-word-mode'
     | 'blocking-words'

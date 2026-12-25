@@ -2,7 +2,6 @@
   :where(
     button:not(.drawer-scrim, .mobile-drawer-scrim),
     .segmented-option,
-    .preference-choice,
     .identity-select,
     .identity-type-options label,
     .notification-item.clickable

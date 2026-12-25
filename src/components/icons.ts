@@ -24,6 +24,7 @@ export { HeartRegular } from '@mingcute/react/core-regular/heart';
 export { Home4Regular } from '@mingcute/react/core-regular/home-4';
 export { InformationRegular } from '@mingcute/react/core-regular/information';
 export { LayoutBottomOpenRegular } from '@mingcute/react/core-regular/layout-bottom-open';
+export { LayoutGridRegular } from '@mingcute/react/core-regular/layout-grid';
 export { LeafRegular } from '@mingcute/react/core-regular/leaf';
 export { LeftRegular } from '@mingcute/react/core-regular/left';
 export { Loading3Regular } from '@mingcute/react/core-regular/loading-3';

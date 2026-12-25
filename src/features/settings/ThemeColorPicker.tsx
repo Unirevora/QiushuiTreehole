@@ -1,61 +1,42 @@
-import { PaletteRegular } from '../../components/icons';
-import {
-    useCallback,
-    useEffect,
-    useId,
-    useRef,
-    useState,
-    type CSSProperties,
-    type PointerEvent,
-} from 'react';
+import { DownRegular } from '../../components/icons';
+import { useEffect, useId, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
 import { ICON_SIZE } from '../../components/iconSizes';
 import { normalizeThemeColor, themeColorFromHsv, themeColorHsv } from '../../lib/themeColor';
-import { useAnchoredLayer } from '../../lib/useAnchoredLayer';
 import { PreferenceSlider } from './PreferenceSlider';
+import { prefersReducedMotion, scrollBehavior } from '../../lib/motion';
 
 const clampChannel = (value: number) => Math.max(0, Math.min(1, value));
 
 export function ThemeColorPicker({
+    open,
+    setOpen,
     color,
-    selected,
     onChange,
+    onInvalidChange,
 }: {
+    open: boolean;
+    setOpen: (open: boolean) => void;
     color: string;
-    selected: boolean;
     onChange: (color: string) => void;
+    onInvalidChange: (invalid: boolean) => void;
 }) {
     const id = useId();
-    const root = useRef<HTMLDivElement>(null);
     const trigger = useRef<HTMLButtonElement>(null);
-    const plane = useRef<HTMLButtonElement>(null);
-    const [open, setOpen] = useState(false);
-    const anchor = useAnchoredLayer(trigger, open);
+    const picker = useRef<HTMLElement>(null);
     const [entry, setEntry] = useState<string>();
     const [[hue, saturation, value], setHsv] = useState(() => themeColorHsv(color));
     const valid = entry === undefined || normalizeThemeColor(entry) !== null;
 
+    const revealControls = () =>
+        picker.current?.scrollIntoView({ block: 'nearest', behavior: scrollBehavior() });
     useEffect(() => {
-        if (open) plane.current?.focus({ preventScroll: true });
+        if (open && prefersReducedMotion()) revealControls();
     }, [open]);
-
-    const close = useCallback(() => {
-        setOpen(false);
-        setEntry(undefined);
-    }, []);
-
-    useEffect(() => {
-        if (!open) return;
-        const outside = (event: globalThis.PointerEvent) => {
-            if (root.current?.contains(event.target as Node)) return;
-            close();
-        };
-        document.addEventListener('pointerdown', outside);
-        return () => document.removeEventListener('pointerdown', outside);
-    }, [open, close]);
 
     const select = (nextHue: number, nextSaturation: number, nextValue: number) => {
         setHsv([nextHue, nextSaturation, nextValue]);
         setEntry(undefined);
+        onInvalidChange(false);
         onChange(themeColorFromHsv(nextHue, nextSaturation, nextValue));
     };
 
@@ -69,47 +50,76 @@ export function ThemeColorPicker({
     };
 
     return (
-        <div
+        <section
+            ref={picker}
             className="theme-picker"
-            ref={root}
-            onBlur={(event) => {
-                if (open && event.relatedTarget && !event.currentTarget.contains(event.relatedTarget))
-                    close();
-            }}
             onKeyDown={(event) => {
-                if (event.key !== 'Escape' || !open) return;
+                if (!open || event.key !== 'Escape') return;
                 event.preventDefault();
                 event.stopPropagation();
-                close();
-                trigger.current?.focus({ preventScroll: true });
+                setOpen(false);
+                trigger.current?.focus();
             }}
         >
-            <button
-                type="button"
-                className="preference-choice theme-picker-trigger"
-                aria-expanded={open}
-                aria-pressed={selected}
-                aria-controls={open ? id : undefined}
-                ref={trigger}
-                onClick={() => (open ? close() : setOpen(true))}
-            >
-                <span className="theme-color-current" style={{ backgroundColor: color }}>
-                    <PaletteRegular size={ICON_SIZE.action} aria-hidden="true" />
-                </span>
-                <span>自定义颜色</span>
-                <span className="theme-picker-value">{color.toUpperCase()}</span>
-            </button>
-            {open && anchor && (
-                <div
-                    className="popover theme-picker-popover"
-                    id={id}
-                    role="group"
-                    aria-label="自定义取色器"
-                    style={anchor ? { left: anchor.left, top: anchor.top, width: anchor.width } : undefined}
+            <div className="theme-picker-header">
+                <button
+                    type="button"
+                    ref={trigger}
+                    className="theme-picker-trigger preference-label"
+                    aria-expanded={open}
+                    aria-controls={id}
+                    onClick={() => setOpen(!open)}
                 >
+                    自定义颜色 <DownRegular size={ICON_SIZE.action} aria-hidden="true" />
+                </button>
+                <label className="theme-color-field">
+                    <span style={{ backgroundColor: color }} aria-hidden="true" />
+                    <input
+                        aria-label="十六进制色值"
+                        value={entry ?? color.toUpperCase()}
+                        maxLength={7}
+                        spellCheck={false}
+                        autoComplete="off"
+                        aria-invalid={!valid}
+                        aria-describedby={valid ? undefined : `${id}-error`}
+                        onChange={(event) => {
+                            const next = event.currentTarget.value.trim();
+                            const normalized = normalizeThemeColor(next);
+                            setEntry(next);
+                            onInvalidChange(!normalized);
+                            if (normalized) {
+                                setHsv(themeColorHsv(normalized));
+                                onChange(normalized);
+                            }
+                        }}
+                    />
+                </label>
+                <output className="visually-hidden" id={`${id}-value`}>
+                    {color}
+                </output>
+            </div>
+            {!valid && (
+                <p className="preference-help preference-error" id={`${id}-error`}>
+                    请输入完整色值，例如 #A43125。
+                </p>
+            )}
+            <div
+                id={id}
+                className="theme-picker-fold"
+                inert={!open}
+                aria-hidden={!open}
+                onTransitionEnd={(event) => {
+                    if (
+                        open &&
+                        event.target === event.currentTarget &&
+                        event.propertyName === 'grid-template-rows'
+                    )
+                        revealControls();
+                }}
+            >
+                <div className="theme-picker-controls" role="group" aria-label="自定义取色器">
                     <button
                         type="button"
-                        ref={plane}
                         className="theme-color-plane"
                         aria-label="饱和度与明度，使用方向键微调"
                         aria-describedby={`${id}-value`}
@@ -151,35 +161,8 @@ export function ThemeColorPicker({
                         unit="°"
                         onChange={(nextHue) => select(nextHue, saturation, value)}
                     />
-                    <div className="theme-color-field">
-                        <label htmlFor={`${id}-hex`}>色值</label>
-                        <input
-                            id={`${id}-hex`}
-                            className="preference-input"
-                            value={entry ?? color.toUpperCase()}
-                            maxLength={7}
-                            spellCheck={false}
-                            autoComplete="off"
-                            aria-invalid={!valid}
-                            onChange={(event) => {
-                                const next = event.currentTarget.value.trim();
-                                const normalized = normalizeThemeColor(next);
-                                setEntry(next);
-                                if (normalized) {
-                                    setHsv(themeColorHsv(normalized));
-                                    onChange(normalized);
-                                }
-                            }}
-                        />
-                        <output className="visually-hidden" id={`${id}-value`}>
-                            {color}
-                        </output>
-                    </div>
-                    {!valid && (
-                        <p className="preference-help preference-error">请输入完整色值，例如 #A43125。</p>
-                    )}
                 </div>
-            )}
-        </div>
+            </div>
+        </section>
     );
 }

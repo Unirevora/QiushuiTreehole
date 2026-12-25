@@ -23,9 +23,24 @@
 
   .left-rail {
     height: calc(100dvh - var(--desktop-rail-inset) - 28px);
+    padding: 0;
+  }
+
+  /* Keep the glass and its rounded edge on the stationary frame. */
+  .left-rail-content {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    flex: 1 1 auto;
+    padding: var(--space-6) 13px;
+    border-radius: inherit;
     overflow-x: hidden;
     overflow-y: auto;
     overscroll-behavior: contain;
+  }
+
+  .left-rail-content > * {
+    flex-shrink: 0;
   }
 
   .rail-context-tools {
@@ -50,6 +65,10 @@
 
   .rail-context-tools .side-tag-groups {
     max-height: min(25vh, 210px);
+  }
+
+  .rail-context-tools :is(.side-bookmarks-section .side-options, .side-tag-groups) {
+    overscroll-behavior-y: auto;
   }
 
   .rail-context-tools .side-bookmark-delete {

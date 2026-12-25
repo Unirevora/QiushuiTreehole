@@ -6,6 +6,7 @@ import { loadCustomBackgroundUrl, saveCustomBackgroundBlob } from '../../lib/bac
 import { scrollBehavior } from '../../lib/motion';
 import { readTypography } from '../../lib/typography';
 import { BackgroundDialog } from './BackgroundDialog';
+import { ThemeColorDialog } from './ThemeColorDialog';
 import { useAppearancePreferences } from './useAppearancePreferences';
 
 vi.mock('../../lib/backgroundStore', () => ({
@@ -17,6 +18,47 @@ afterEach(() => {
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
     vi.clearAllMocks();
+});
+
+function ColorPreview() {
+    const { themeColor, setThemePreview, changeThemeColor } = useAppearancePreferences();
+    return (
+        <ThemeColorDialog
+            color={themeColor}
+            onChange={changeThemeColor}
+            onPreview={setThemePreview}
+            onClose={() => setThemePreview(undefined)}
+        />
+    );
+}
+
+test('theme previews are reversible and invalid hex input cannot be saved', async () => {
+    const view = render(<ColorPreview />);
+    await act(async () => {});
+    const accent = () => document.documentElement.style.getPropertyValue('--custom-dark-accent');
+    const stored = () => localStorage.getItem('qiushui-treehole-theme-color');
+    const before = accent();
+    const original = stored();
+    const picker = view.getByRole('button', { name: '自定义颜色' });
+    const controls = view.getByRole('group', { name: '自定义取色器', hidden: true });
+    expect(controls.parentElement?.hasAttribute('inert')).toBe(true);
+    fireEvent.click(picker);
+    expect(controls.parentElement?.hasAttribute('inert')).toBe(false);
+    fireEvent.keyDown(controls, { key: 'Escape' });
+    expect(controls.parentElement?.hasAttribute('inert')).toBe(true);
+    expect(document.activeElement).toBe(picker);
+    fireEvent.click(view.getByText('未名蓝'));
+    expect(accent()).toBe('#9fb0c3');
+    expect(stored()).toBe(original);
+    fireEvent.click(view.getByText('取消'));
+    expect(accent()).toBe(before);
+    const hex = view.getByLabelText('十六进制色值');
+    fireEvent.change(hex, { target: { value: '#123' } });
+    const save = view.getByRole('button', { name: '保存' });
+    expect(save.hasAttribute('disabled')).toBe(true);
+    fireEvent.change(hex, { target: { value: '#38A782' } });
+    fireEvent.click(save);
+    expect(stored()).toBe('#38a782');
 });
 
 test('legacy colors apply immediately while typography previews can be discarded or saved', async () => {

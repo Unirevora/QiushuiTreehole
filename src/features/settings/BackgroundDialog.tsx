@@ -222,7 +222,7 @@ export function BackgroundDialog({
                 </fieldset>
                 <fieldset className="preference-fieldset" disabled={saving}>
                     <legend>动画效果</legend>
-                    <div className="background-motion-options">
+                    <div className="preference-switch-list">
                         <ToggleSwitch
                             checked={draftEffects.animations}
                             onChange={(value) => updateEffect('animations', value)}

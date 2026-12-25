@@ -17,11 +17,42 @@ function galleryRows<T>(items: T[]) {
     return rows;
 }
 
-function Gallery({ ids, variant, legacy = false }: { ids: string; variant: Variant; legacy?: boolean }) {
+type Selection = { id: number; opener: HTMLImageElement };
+
+function AlbumCover({
+    images,
+    onOpen,
+}: {
+    images: { id: number; src: string; alt: string }[];
+    onOpen: (selection: Selection) => void;
+}) {
+    const cover = useRef<HTMLImageElement>(null);
+    const [first, second, third] = images;
+    return (
+        <button
+            type="button"
+            className="media-album"
+            aria-label={`查看相册，共 ${images.length} 张图片`}
+            onClick={(event) => {
+                event.stopPropagation();
+                event.currentTarget.focus({ preventScroll: true });
+                if (cover.current) onOpen({ id: first.id, opener: cover.current });
+            }}
+        >
+            {third && <img className="album-back" src={third.src} alt="" draggable={false} />}
+            {second && <img className="album-middle" src={second.src} alt="" draggable={false} />}
+            <img ref={cover} className="album-front" src={first.src} alt={first.alt} draggable={false} />
+            <span aria-hidden="true">{images.length} 张</span>
+        </button>
+    );
+}
+
+type GalleryProps = { ids: string; variant: Variant; legacy?: boolean; album?: boolean };
+function Gallery({ ids, variant, legacy = false, album = false }: GalleryProps) {
     const anchor = useRef<HTMLDivElement>(null);
     const near = useNearViewport(anchor);
     const [sources, setSources] = useState<Record<number, string>>({});
-    const [selection, setSelection] = useState<{ id: number; opener: HTMLImageElement }>();
+    const [selection, setSelection] = useState<Selection>();
     const items = useMemo(
         () =>
             ids
@@ -91,17 +122,19 @@ function Gallery({ ids, variant, legacy = false }: { ids: string; variant: Varia
         ) : null;
     return (
         <div className={legacy ? undefined : `${variant}-media-list`} ref={anchor}>
-            {slots.length > 1
-                ? galleryRows(slots).map((row) => (
-                      <div className="media-row" key={row[0].id}>
-                          {row.map((item) => (
-                              <span className="media-tile" key={item.id}>
-                                  {thumbnail(item)}
-                              </span>
-                          ))}
-                      </div>
-                  ))
-                : slots.map(thumbnail)}
+            {album && slots.length > 1
+                ? sources[slots[0].id] && <AlbumCover images={images} onOpen={setSelection} />
+                : slots.length > 1
+                  ? galleryRows(slots).map((row) => (
+                        <div className="media-row" key={row[0].id}>
+                            {row.map((item) => (
+                                <span className="media-tile" key={item.id}>
+                                    {thumbnail(item)}
+                                </span>
+                            ))}
+                        </div>
+                    ))
+                  : slots.map(thumbnail)}
             {selection && (
                 <ImageLightbox
                     images={images}
@@ -120,6 +153,14 @@ export function PostImage({ pid }: { pid: number }) {
     return <Gallery key={pid} ids={String(pid)} variant="post" legacy />;
 }
 
-export function MediaImages({ mediaIds, variant }: { mediaIds?: string; variant: Variant }) {
-    return mediaIds ? <Gallery key={mediaIds} ids={mediaIds} variant={variant} /> : null;
+export function MediaImages({
+    mediaIds,
+    variant,
+    album,
+}: {
+    mediaIds?: string;
+    variant: Variant;
+    album?: boolean;
+}) {
+    return mediaIds ? <Gallery key={mediaIds} ids={mediaIds} variant={variant} album={album} /> : null;
 }

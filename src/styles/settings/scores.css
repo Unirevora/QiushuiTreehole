@@ -224,7 +224,7 @@
 
 .scores-hide-toggle {
   gap: 8px;
-  margin-right: auto;
+  margin-inline: auto var(--space-3);
 }
 
 .score-course-main {

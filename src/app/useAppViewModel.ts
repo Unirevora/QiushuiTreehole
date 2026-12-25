@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { isDemo, type ReportTarget } from '../api';
 import { useTreeholeAccount } from '../features/account/useTreeholeAccount';
 import { useAppearancePreferences } from '../features/settings/useAppearancePreferences';
+import { useBrowsingPreferences } from '../features/settings/useBrowsingPreferences';
 import { useReleaseUpdate } from '../features/settings/useReleaseUpdate';
 import type { BlockingWordMode, BookmarkGroup, Hole } from '../types';
 import type { SideToolsProps } from './SideTools';
@@ -44,6 +45,11 @@ export function useAppViewModel(controller: AppController) {
     const [backgroundOpen, setBackgroundOpen] = useState(false);
     const bookmarkFallbackFocusRef = useRef<HTMLButtonElement>(null);
     const appearance = useAppearancePreferences();
+    const browsing = useBrowsingPreferences(commentViewMode, controller.toggleCommentView);
+    const {
+        show: showBrowsing,
+        preferences: { imageLayout },
+    } = browsing;
     const { background, backgroundEffects, snowing, themeColor, savedReadingSize, setTypographyPreview } =
         appearance;
     const [aboutOpen, setAboutOpen] = useState(false);
@@ -74,6 +80,10 @@ export function useAppViewModel(controller: AppController) {
         setMobileMenuOpen(false);
     }, [setMobileMenuOpen]);
     const closeAbout = useCallback(() => setAboutOpen(false), []);
+    const openBrowsing = useCallback(() => {
+        setMobileMenuOpen(false);
+        showBrowsing();
+    }, [setMobileMenuOpen, showBrowsing]);
     const openBackground = useCallback(() => {
         setBackgroundOpen(true);
         setMobileMenuOpen(false);
@@ -83,7 +93,11 @@ export function useAppViewModel(controller: AppController) {
         setThemeColorOpen(true);
         setMobileMenuOpen(false);
     }, [setMobileMenuOpen]);
-    const closeThemeColor = useCallback(() => setThemeColorOpen(false), []);
+    const { setThemePreview } = appearance;
+    const closeThemeColor = useCallback(() => {
+        setThemePreview(undefined);
+        setThemeColorOpen(false);
+    }, [setThemePreview]);
     const openTypography = useCallback(() => {
         setTypographyOpen(true);
         setMobileMenuOpen(false);
@@ -187,6 +201,8 @@ export function useAppViewModel(controller: AppController) {
             onRequestDeleteBookmark: requestDeleteBookmark,
             onSelectTag: selectTag,
             onOpenBlockingWords: openBlockingWords,
+            onOpenBrowsing: openBrowsing,
+            imageLayout,
             onOpenBackground: openBackground,
             onOpenThemeColor: openThemeColor,
             onOpenTypography: openTypography,
@@ -204,6 +220,8 @@ export function useAppViewModel(controller: AppController) {
             openAbout,
             openBackground,
             openBlockingWords,
+            openBrowsing,
+            imageLayout,
             openThemeColor,
             openTypography,
             requestDeleteBookmark,
@@ -222,6 +240,7 @@ export function useAppViewModel(controller: AppController) {
         accountState,
         accountMenu,
         ...appearance,
+        browsing,
         backgroundOpen,
         aboutOpen,
         scoresOpen,

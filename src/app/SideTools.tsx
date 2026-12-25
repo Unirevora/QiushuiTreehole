@@ -1,6 +1,7 @@
 import {
     HashtagRegular,
     InformationRegular,
+    LayoutGridRegular,
     PaletteRegular,
     PicRegular,
     Settings3Regular,
@@ -13,6 +14,7 @@ import { SideTagMenu } from '../features/tags/TagMenus';
 import { themeColorPresets } from '../lib/themeColor';
 import type { BookmarkGroup, FeedMode, TagNode } from '../types';
 import { ICON_SIZE } from '../components/iconSizes';
+import type { BrowsingPreferences } from '../features/settings/useBrowsingPreferences';
 
 export interface SideToolsProps {
     tagMenuPlacement: 'left' | 'right';
@@ -23,6 +25,8 @@ export interface SideToolsProps {
     tags: TagNode[];
     selectedLabel?: number;
     blockingWordsCount: number;
+    imageLayout: BrowsingPreferences['imageLayout'];
+    onOpenBrowsing: () => void;
     backgroundLabel: string;
     themeColor: string | null;
     readingSize: number;
@@ -47,6 +51,8 @@ export const SideTools = memo(function SideTools({
     tags,
     selectedLabel,
     blockingWordsCount,
+    imageLayout,
+    onOpenBrowsing,
     backgroundLabel,
     themeColor,
     readingSize,
@@ -103,6 +109,18 @@ export const SideTools = memo(function SideTools({
                             屏蔽词
                         </span>
                         <small>{blockingWordsCount ? `设置了 ${blockingWordsCount} 个` : '未设置'}</small>
+                    </button>
+                    <button
+                        type="button"
+                        className="side-settings-button"
+                        aria-haspopup="dialog"
+                        onClick={onOpenBrowsing}
+                    >
+                        <span>
+                            <LayoutGridRegular size={ICON_SIZE.action} />
+                            浏览与交互
+                        </span>
+                        <small>{imageLayout === 'album' ? '相册' : '平铺'}</small>
                     </button>
                     <button
                         type="button"

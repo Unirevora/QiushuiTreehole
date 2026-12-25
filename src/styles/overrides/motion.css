@@ -31,10 +31,7 @@
     border-color var(--motion-control);
 }
 
-:is(
-  .search-history,
-  .popover:not(:is(.tag-picker-popover, .side-tag-submenu, .account-popover, .theme-picker-popover))
-) {
+:is(.search-history, .popover:not(:is(.tag-picker-popover, .side-tag-submenu, .account-popover))) {
   animation: var(--motion-sheet-in);
 }
 
@@ -42,7 +39,6 @@
   .tag-picker-popover,
   .side-tag-submenu,
   .comment-reply-context,
-  .theme-picker-popover,
   .new-bookmark-form,
   .side-bookmark-form,
   .inline-error

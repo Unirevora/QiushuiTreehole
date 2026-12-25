@@ -15,6 +15,8 @@ import { NotificationCenter } from '../features/notifications/NotificationCenter
 import { AboutDialog } from '../features/settings/AboutDialog';
 import type { BackgroundEffects } from '../lib/backgroundEffects';
 import { BackgroundDialog } from '../features/settings/BackgroundDialog';
+import { BrowsingDialog } from '../features/settings/BrowsingDialog';
+import type { useBrowsingPreferences } from '../features/settings/useBrowsingPreferences';
 import { BlockingWordsDialog } from '../features/settings/BlockingWordsDialog';
 import { ReportDialog } from '../features/settings/ReportDialog';
 import { ScoresDialog } from '../features/scores/ScoresDialog';
@@ -27,6 +29,7 @@ import { AuthExpiredPrompt } from './AuthExpiredPrompt';
 import { ICON_SIZE } from '../components/iconSizes';
 
 export interface AppOverlaysProps {
+    browsing: ReturnType<typeof useBrowsingPreferences>;
     sheetHole: Hole | null;
     canGoBack: boolean;
     loadingReference?: number;
@@ -66,6 +69,7 @@ export interface AppOverlaysProps {
     themeColor: string | null;
     onCloseThemeColor: () => void;
     onThemeColorChange: (color: string | null) => void;
+    onThemePreview: (color: string | null) => void;
     reportTarget: ReportTarget | null;
     onCloseReport: () => void;
     onReported: () => void;
@@ -81,6 +85,7 @@ export interface AppOverlaysProps {
 }
 
 export const AppOverlays = memo(function AppOverlays({
+    browsing,
     sheetHole,
     canGoBack,
     loadingReference,
@@ -120,6 +125,7 @@ export const AppOverlays = memo(function AppOverlays({
     themeColor,
     onCloseThemeColor,
     onThemeColorChange,
+    onThemePreview,
     reportTarget,
     onCloseReport,
     onReported,
@@ -149,6 +155,7 @@ export const AppOverlays = memo(function AppOverlays({
                         summary={
                             <div className="sheet-hole-summary">
                                 <PostCard
+                                    showTags={browsing.preferences.showTags}
                                     actions={actions}
                                     hole={sheetHole}
                                     bookmarkOpen={bookmarkMenuPid === sheetHole.pid}
@@ -198,6 +205,7 @@ export const AppOverlays = memo(function AppOverlays({
                     onSave={onSaveBlockingWords}
                 />
             )}
+            {browsing.open && <BrowsingDialog {...browsing} />}
             {backgroundOpen && (
                 <BackgroundDialog
                     background={background}
@@ -220,6 +228,7 @@ export const AppOverlays = memo(function AppOverlays({
                     color={themeColor}
                     onClose={onCloseThemeColor}
                     onChange={onThemeColorChange}
+                    onPreview={onThemePreview}
                 />
             )}
             {reportTarget &&

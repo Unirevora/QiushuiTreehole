@@ -172,6 +172,7 @@ export function AppView({ controller }: { controller: AppController }) {
                         {background && <Wallpaper src={background} />}
                     </div>
                     <FeedSection
+                        browsing={view.browsing.preferences}
                         mode={mode}
                         mineIdentity={mineIdentity}
                         postingIdentities={postingIdentities}
@@ -204,7 +205,7 @@ export function AppView({ controller }: { controller: AppController }) {
                         onReport={view.setReportTarget}
                     />
                 </div>
-                <BackToTop scrollRef={feedViewportRef} />
+                {view.browsing.preferences.showBackToTop && <BackToTop scrollRef={feedViewportRef} />}
             </main>
 
             {!compactSideTools && (
@@ -218,6 +219,7 @@ export function AppView({ controller }: { controller: AppController }) {
             <MobileNav mode={mode} onSwitchMode={switchMode} />
 
             <AppOverlays
+                browsing={view.browsing}
                 sheetHole={sheetHole}
                 canGoBack={detailStack.length > 1}
                 loadingReference={detailLoadingPid ?? undefined}
@@ -257,6 +259,7 @@ export function AppView({ controller }: { controller: AppController }) {
                 themeColor={view.themeColor}
                 onCloseThemeColor={view.closeThemeColor}
                 onThemeColorChange={view.changeThemeColor}
+                onThemePreview={view.setThemePreview}
                 reportTarget={view.reportTarget}
                 onCloseReport={view.closeReport}
                 onReported={view.reported}

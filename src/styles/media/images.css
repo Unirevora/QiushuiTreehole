@@ -66,3 +66,85 @@
   max-height: none;
   object-fit: cover;
 }
+
+.media-album {
+  position: relative;
+  isolation: isolate;
+  align-self: center;
+  width: fit-content;
+  max-width: min(520px, calc(100% - 16px));
+  margin-bottom: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: transparent;
+  cursor: zoom-in;
+}
+
+.media-album img {
+  display: block;
+  border-radius: inherit;
+  background: var(--surface-raised);
+  box-shadow: var(--panel-shadow);
+  transition:
+    transform var(--motion-surface),
+    box-shadow var(--motion-surface);
+  user-select: none;
+}
+
+.album-back,
+.album-middle {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.album-back {
+  transform: translateY(14px) rotate(2deg) scale(0.97);
+}
+
+.album-middle {
+  transform: translateY(6px) rotate(-2deg) scale(0.99);
+}
+
+.album-front {
+  position: relative;
+  max-width: 100%;
+  max-height: 380px;
+}
+
+.media-album span {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  padding: 2px 9px;
+  border-radius: var(--chip-radius);
+  background: var(--popover-fill);
+  color: var(--text);
+  font-size: var(--type-control);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+  transition: transform var(--motion-surface);
+}
+
+@media (hover: hover) {
+  .media-album:hover .album-back {
+    transform: translateY(16px) rotate(3.4deg) scale(0.96);
+  }
+
+  .media-album:hover .album-middle {
+    transform: translateY(7px) rotate(-3.4deg) scale(0.98);
+  }
+
+  .media-album:hover .album-front,
+  .media-album:hover span {
+    transform: translateY(-4px);
+  }
+}
+
+.media-album:active img {
+  transform: translateY(2px) scale(0.985);
+  transition-duration: 100ms;
+}

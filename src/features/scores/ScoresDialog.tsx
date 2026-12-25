@@ -38,15 +38,13 @@ export function ScoresDialog({ onClose }: { onClose: () => void }) {
             titleId="scores-title"
             closeLabel="关闭成绩查询"
             onClose={onClose}
+            headerAction={
+                <ToggleSwitch className="scores-hide-toggle" checked={hideScores} onChange={setHideScores}>
+                    隐藏成绩
+                </ToggleSwitch>
+            }
             footer={
                 <>
-                    <ToggleSwitch
-                        className="scores-hide-toggle"
-                        checked={hideScores}
-                        onChange={setHideScores}
-                    >
-                        隐藏成绩
-                    </ToggleSwitch>
                     <a
                         className="secondary-button"
                         href={officialScoreUrl()}

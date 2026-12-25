@@ -17,7 +17,11 @@ export function useAppearancePreferences() {
     const backgroundOwner = useRef<{ url?: string | null } | null>(null);
     const [backgroundEffects, setBackgroundEffects] = useState(readBackgroundEffects);
     const { reducedMotion, snowing } = useMotionSettings(backgroundEffects);
-    const [themeColor, setThemeColor] = useState(() => normalizeThemeColor(readPreference('theme-color')));
+    const [savedThemeColor, setThemeColor] = useState(() =>
+        normalizeThemeColor(readPreference('theme-color')),
+    );
+    const [themePreview, setThemePreview] = useState<string | null>();
+    const themeColor = themePreview === undefined ? savedThemeColor : themePreview;
     const [savedTypography, setSavedTypography] = useState(readTypography);
     const [typographyPreview, setTypographyPreview] = useState<Typography | null>(null);
     const typography = typographyPreview ?? savedTypography;
@@ -104,6 +108,7 @@ export function useAppearancePreferences() {
         setBackgroundEffects,
         applyBackground,
         themeColor,
+        setThemePreview,
         changeThemeColor,
         typography,
         savedReadingSize: savedTypography.size,

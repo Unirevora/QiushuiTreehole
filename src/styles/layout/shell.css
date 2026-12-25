@@ -47,6 +47,10 @@
   box-shadow: var(--panel-shadow);
 }
 
+.left-rail-content {
+  display: contents;
+}
+
 /* The drawer scrim only exists while the mobile drawer is open. */
 .mobile-drawer-scrim {
   display: none;
