@@ -2,7 +2,6 @@
   gap: var(--space-1);
   max-width: 148px;
   padding-block: 0;
-  border: 0;
   background: transparent;
   color: var(--text-secondary);
 }

@@ -1,0 +1,31 @@
+/* Diffuse light close to the surface, with a softer falloff below it. */
+:root {
+  --control-fill: var(--surface-raised);
+  --segment-track: var(--surface-pressed);
+  --switch-track-shadow: 0 2px 5px rgb(61 42 24 / 12%), 0 5px 10px -3px rgb(61 42 24 / 16%);
+  --switch-thumb-shadow: 0 1px 3px rgb(45 28 16 / 24%), 0 2px 5px rgb(45 28 16 / 12%);
+  --control-shadow: 0 2px 7px rgb(61 42 24 / 7%), 0 6px 15px -4px rgb(61 42 24 / 12%);
+  --primary-shadow: 0 3px 8px rgb(61 42 24 / 14%), 0 7px 16px -4px rgb(61 42 24 / 22%);
+  --reading-shadow: 0 3px 9px rgb(61 42 24 / 4%), 0 9px 22px -8px rgb(61 42 24 / 8%);
+  --chrome-shadow: 0 3px 10px rgb(61 42 24 / 6%), 0 10px 26px -8px rgb(61 42 24 / 13%);
+  --rail-shadow: 0 5px 16px rgb(61 42 24 / 5%), 0 16px 40px -12px rgb(61 42 24 / 13%);
+  --popover-shadow: 0 4px 14px rgb(43 31 22 / 9%), 0 18px 42px -10px rgb(43 31 22 / 23%);
+  --sheet-shadow: 0 10px 30px rgb(43 31 22 / 12%), 0 34px 84px -26px rgb(43 31 22 / 36%);
+  --nav-shadow: 0 -5px 22px rgb(43 31 22 / 9%);
+}
+
+:root[data-treehole-theme='dark'] {
+  /* Lift the fill above dark sheets. Never derive a cast shadow from light text. */
+  --control-fill: color-mix(in srgb, var(--text) 10%, var(--surface-raised));
+  --segment-track: rgb(0 0 0 / 23%);
+  --switch-track-shadow: 0 2px 6px rgb(0 0 0 / 30%), 0 5px 12px -3px rgb(0 0 0 / 42%);
+  --switch-thumb-shadow: 0 1px 3px rgb(0 0 0 / 38%), 0 2px 5px rgb(0 0 0 / 20%);
+  --control-shadow: 0 2px 7px rgb(0 0 0 / 16%), 0 6px 16px -4px rgb(0 0 0 / 24%);
+  --primary-shadow: 0 3px 8px rgb(0 0 0 / 26%), 0 7px 16px -4px rgb(0 0 0 / 38%);
+  --reading-shadow: 0 3px 10px rgb(0 0 0 / 14%), 0 10px 24px -9px rgb(0 0 0 / 26%);
+  --chrome-shadow: 0 4px 12px rgb(0 0 0 / 18%), 0 12px 28px -9px rgb(0 0 0 / 34%);
+  --rail-shadow: 0 6px 18px rgb(0 0 0 / 15%), 0 18px 44px -14px rgb(0 0 0 / 36%);
+  --popover-shadow: 0 5px 16px rgb(0 0 0 / 25%), 0 20px 44px -10px rgb(0 0 0 / 48%);
+  --sheet-shadow: 0 12px 34px rgb(0 0 0 / 28%), 0 36px 90px -26px rgb(0 0 0 / 64%);
+  --nav-shadow: 0 -6px 24px rgb(0 0 0 / 30%);
+}

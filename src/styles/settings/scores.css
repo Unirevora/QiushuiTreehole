@@ -1,6 +1,16 @@
-/* 成绩查询面板：沿用设置弹窗的外壳，只补充课程行的排版。 */
 .scores-dialog {
   width: min(560px, calc(100% - 32px));
+}
+
+.scores-dialog > header {
+  gap: var(--space-2);
+}
+
+@media (max-width: 460px) {
+  .scores-dialog > header {
+    padding-inline: var(--sheet-gutter-mobile) var(--space-2);
+    gap: var(--space-1);
+  }
 }
 
 .scores-dialog .settings-content {
@@ -222,11 +232,6 @@
   opacity: 1;
 }
 
-.scores-hide-toggle {
-  gap: 8px;
-  margin-inline: auto var(--space-3);
-}
-
 .score-course-main {
   display: grid;
   min-width: 0;
@@ -266,4 +271,17 @@
 
 .scores-footnote {
   padding-top: 2px;
+}
+
+.scores-footnote a {
+  margin-inline-end: var(--space-2);
+  color: var(--default-light-accent);
+  font-weight: var(--weight-bold);
+  text-decoration: underline;
+  text-underline-offset: 0.16em;
+  white-space: nowrap;
+}
+
+:root[data-treehole-theme='dark'] .scores-footnote a {
+  color: var(--default-dark-accent);
 }

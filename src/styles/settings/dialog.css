@@ -168,9 +168,7 @@
   min-width: 0;
   height: 40px;
   padding-inline: var(--space-3);
-  border: 1px solid var(--sheet-divider);
   border-radius: var(--radius-sm);
-  background: var(--surface);
   color: var(--text);
 }
 

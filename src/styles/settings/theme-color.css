@@ -9,7 +9,7 @@
   grid-template-columns: 1fr 1fr;
   border-radius: var(--radius-md);
   overflow: hidden;
-  border: 1px solid var(--sheet-divider);
+  box-shadow: var(--reading-shadow);
 }
 
 .theme-color-preview > div {

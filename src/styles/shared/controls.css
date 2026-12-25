@@ -8,7 +8,29 @@
   transition:
     color var(--motion-feedback),
     background-color var(--motion-feedback),
-    border-color var(--motion-feedback);
+    border-color var(--motion-feedback),
+    box-shadow var(--motion-feedback);
+}
+
+/* Low specificity lets keyboard focus and validation take precedence. */
+:where(
+  .secondary-button,
+  .error-state button,
+  .side-bookmark-form button,
+  .dropdown-select-trigger:not(.is-heading *, .composer-tools *)
+):enabled,
+:where(.background-file:has(input:enabled)) {
+  box-shadow: var(--control-shadow);
+}
+
+:where(.primary-button, .small-primary):enabled {
+  box-shadow: var(--primary-shadow);
+}
+
+:where(.preference-input, .report-fields textarea, .side-bookmark-form input, .new-bookmark-form input) {
+  border: 1px solid transparent;
+  background: var(--surface);
+  box-shadow: var(--control-shadow);
 }
 
 /* List actions share a control height, hit area and hover treatment. */
@@ -102,7 +124,7 @@
   display: flex;
   padding: 2px;
   border-radius: var(--chip-radius);
-  background: var(--surface-hover);
+  background: var(--segment-track);
 }
 
 :is(.segmented, .mobile-nav)[data-indicator]::after {
@@ -113,8 +135,8 @@
   width: var(--segment-width);
   translate: var(--segment-x) 0;
   border-radius: inherit;
-  background: var(--surface-raised);
-  box-shadow: 0 0 0 1px var(--sheet-divider);
+  background: var(--control-fill);
+  box-shadow: var(--control-shadow);
   pointer-events: none;
   transition:
     translate var(--motion-control),
@@ -164,8 +186,8 @@
 
 .segmented:not([data-indicator])
   :is(.segmented-option[aria-selected='true'], input:checked + .segmented-option) {
-  background: var(--surface-raised);
-  box-shadow: 0 0 0 1px var(--sheet-divider);
+  background: var(--control-fill);
+  box-shadow: var(--control-shadow);
 }
 
 .segmented .segmented-option:focus-visible,
@@ -207,7 +229,7 @@
   border: 0;
   border-radius: var(--sheet-control-radius);
   background: var(--surface-raised);
-  box-shadow: var(--sheet-shadow);
+  box-shadow: var(--popover-shadow);
 }
 
 .popover {
@@ -242,21 +264,23 @@
 
 .toggle-switch-track {
   position: relative;
-  flex: 0 0 28px;
-  width: 28px;
-  height: 16px;
+  flex: none;
+  width: 30px;
+  height: 18px;
   border-radius: var(--chip-radius);
-  background: var(--border);
+  background: var(--border-strong);
+  box-shadow: var(--switch-track-shadow);
   transition: background-color 180ms ease;
 }
 
 .toggle-switch-track::after {
   position: absolute;
   inset: 2px auto auto 2px;
-  width: 12px;
-  height: 12px;
+  width: 14px;
+  height: 14px;
   border-radius: 50%;
-  background: var(--surface-raised);
+  background: var(--on-accent-warm);
+  box-shadow: var(--switch-thumb-shadow);
   transition: translate 180ms var(--glass-ease);
   content: '';
 }

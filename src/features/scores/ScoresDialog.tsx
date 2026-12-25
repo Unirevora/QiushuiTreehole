@@ -1,13 +1,18 @@
-import { ArrowRightUpRegular, Refresh3Regular, SchoolRegular } from '../../components/icons';
+import { SchoolRegular } from '../../components/icons';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { officialScoreUrl } from '../../api/scores';
-import { ToggleSwitch } from '../../components/ToggleSwitch';
+import { SegmentedControl } from '../../components/SegmentedControl';
 import { useSheetHeight } from '../../lib/useSheetHeight';
 import { LoadingRows } from '../feed/FeedStates';
 import { SettingsDialog } from '../settings/SettingsDialog';
 import { ScoreSemesterSection } from './ScoreSemesterSection';
 import { useScoreSheet } from './useScoreSheet';
 import { ICON_SIZE } from '../../components/iconSizes';
+
+const visibilityOptions = [
+    { label: '显示成绩', hidden: false },
+    { label: '隐藏成绩', hidden: true },
+];
 
 export function ScoresDialog({ onClose }: { onClose: () => void }) {
     const { sheet, status, error, load, reset } = useScoreSheet();
@@ -39,31 +44,25 @@ export function ScoresDialog({ onClose }: { onClose: () => void }) {
             closeLabel="关闭成绩查询"
             onClose={onClose}
             headerAction={
-                <ToggleSwitch className="scores-hide-toggle" checked={hideScores} onChange={setHideScores}>
-                    隐藏成绩
-                </ToggleSwitch>
-            }
-            footer={
-                <>
-                    <a
-                        className="secondary-button"
-                        href={officialScoreUrl()}
-                        target="_blank"
-                        rel="noreferrer"
-                    >
-                        官方成绩页
-                        <ArrowRightUpRegular size={ICON_SIZE.compact} />
-                    </a>
-                    <button
-                        type="button"
-                        className="secondary-button"
-                        disabled={status === 'loading'}
-                        onClick={load}
-                    >
-                        <Refresh3Regular size={ICON_SIZE.compact} />
+                <div className="sheet-header-actions">
+                    <button type="button" className="sheet-action-button" disabled={pending} onClick={load}>
                         重新读取
                     </button>
-                </>
+                    <SegmentedControl role="radiogroup" aria-label="成绩显示方式">
+                        {visibilityOptions.map(({ label, hidden }) => (
+                            <label key={label}>
+                                <input
+                                    type="radio"
+                                    className="visually-hidden"
+                                    name="score-visibility"
+                                    checked={hideScores === hidden}
+                                    onChange={() => setHideScores(hidden)}
+                                />
+                                <span className="segmented-option">{label}</span>
+                            </label>
+                        ))}
+                    </SegmentedControl>
+                </div>
             }
         >
             {pending && <LoadingRows />}
@@ -97,11 +96,12 @@ export function ScoresDialog({ onClose }: { onClose: () => void }) {
                         onToggle={toggleSemester}
                     />
                 ))}
-            {status === 'ready' && sheet && sheet.semesters.length > 0 && (
-                <p className="preference-help scores-footnote">
-                    页面内容与校园门户查询界面一致，具体学业评价方法请咨询院系。
-                </p>
-            )}
+            <p className="preference-help scores-footnote">
+                <a href={officialScoreUrl()} target="_blank" rel="noreferrer">
+                    官方成绩页
+                </a>
+                {status === 'ready' && '页面内容与校园门户查询界面一致，具体学业评价方法请咨询院系。'}
+            </p>
         </SettingsDialog>
     );
 }

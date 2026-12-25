@@ -28,7 +28,7 @@
     translate var(--motion-surface),
     scale var(--motion-control),
     background-color var(--motion-control),
-    border-color var(--motion-control);
+    box-shadow var(--motion-surface);
 }
 
 .search-history,

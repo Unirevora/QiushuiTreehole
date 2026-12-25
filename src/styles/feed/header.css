@@ -18,6 +18,10 @@
 }
 
 .feed-viewport {
+  /* Leave room for soft shadows when the feed occupies the entire column. */
+  --shadow-gutter: var(--space-3);
+  margin: calc(-1 * var(--space-2)) calc(-1 * var(--shadow-gutter)) 0;
+  padding: var(--space-2) var(--shadow-gutter) 0;
   flex: 1;
   min-height: 0;
   overflow: auto;
@@ -31,7 +35,8 @@
 .feed-edge {
   display: none;
   position: sticky;
-  top: 0;
+  top: calc(-1 * var(--space-2));
+  margin-inline: calc(-1 * var(--shadow-gutter));
   z-index: 3;
   height: var(--feed-edge-size);
   margin-bottom: calc(-1 * var(--feed-edge-size));
@@ -64,6 +69,7 @@
 
 .feed-composer-frame {
   overflow: clip;
+  overflow-clip-margin: 28px;
   transition: height var(--text-reveal-size);
 }
 
@@ -148,7 +154,6 @@
   padding: var(--space-1) var(--space-3);
   border-radius: var(--chip-radius);
   background: color-mix(in srgb, var(--positive) 9%, var(--surface));
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--positive) 16%, transparent);
   color: var(--text-secondary);
   font-size: var(--type-control);
   line-height: 1.4;
@@ -265,7 +270,6 @@
   align-items: center;
   min-height: 21px;
   padding: 2px 8px;
-  border: 1px solid color-mix(in srgb, var(--text) 14%, transparent);
   border-radius: var(--chip-radius);
   background: color-mix(in srgb, var(--text) 6%, transparent);
   color: var(--text-secondary);
@@ -275,7 +279,6 @@
 }
 
 .query-chip.exclude {
-  border-color: color-mix(in srgb, var(--accent) 28%, transparent);
   background: color-mix(in srgb, var(--accent) 12%, transparent);
   color: var(--accent);
 }

@@ -30,14 +30,20 @@
     gap: 2px;
   }
 
-  .hole-end-actions > .report-hole {
-    padding-inline: 4px;
+  .hole-actions > button,
+  .bookmark-anchor > button {
+    padding: 0 6px;
   }
 
-  .hole-actions > button,
-  .bookmark-anchor > button,
-  .copy-anchor > button {
-    padding: 0 6px;
+  .hole-end-actions :is(.copy-hole, .report-hole) {
+    justify-content: center;
+    width: var(--control-size);
+    height: var(--control-size);
+    padding: 0;
+  }
+
+  .hole-end-actions :is(.copy-hole, .report-hole) > span {
+    display: none;
   }
 
   .bounty-summary > span {

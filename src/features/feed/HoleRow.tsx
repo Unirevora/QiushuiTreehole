@@ -282,6 +282,7 @@ export const HoleRow = memo(function HoleRow({
                         <button
                             type="button"
                             className="copy-hole"
+                            aria-label="复制"
                             aria-haspopup="menu"
                             aria-expanded={copyOpen}
                             onClick={openCopyMenu}

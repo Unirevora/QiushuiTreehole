@@ -128,7 +128,7 @@
 .error-state button {
   min-height: var(--control-size);
   padding: 0 13px;
-  border: 1px solid var(--border-strong);
+  border: 0;
   border-radius: 5px;
   background: var(--surface);
   color: var(--text-secondary);
@@ -137,12 +137,11 @@
 }
 
 .error-state button:hover {
-  border-color: var(--text-tertiary);
   background: var(--surface-hover);
   color: var(--text);
 }
 
-.mark-read-button,
+.sheet-action-button,
 .load-more {
   border-radius: var(--chip-radius);
   background-color: var(--surface-hover);
@@ -153,7 +152,7 @@
   font-size: var(--type-label);
 }
 
-.mark-read-button:hover,
+.sheet-action-button:hover:enabled,
 .load-more:hover {
   background-color: var(--surface-pressed);
   color: var(--text);

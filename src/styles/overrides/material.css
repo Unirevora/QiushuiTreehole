@@ -4,14 +4,6 @@
 }
 
 /*
- * Rails and composers drop their resting shadow, but the comment composer is not a glass
- * surface and the cards are, so this stays an explicit pair rather than `.glass-surface`.
- */
-html.qiushui-treehole-active :is(.left-rail, .composer) {
-  box-shadow: none;
-}
-
-/*
  * Frosted surfaces opt in with `.glass-surface` rather than being listed here, so a new
  * surface only has to add the class. The element keeps its own background rule; this
  * layer clears it and paints the frosted fill on a `::before` behind the content.
@@ -27,10 +19,8 @@ html.qiushui-treehole-active .glass-surface::before {
   inset: 0;
   border-radius: inherit;
   background-color: var(--frosted-fill, var(--surface-raised));
-  background-image: linear-gradient(var(--frosted-tint, transparent), var(--frosted-tint, transparent));
-  box-shadow:
-    inset 0 0 0 1px var(--frosted-edge, var(--chrome-edge)),
-    var(--frosted-shadow, var(--chrome-shadow));
+  background-image: var(--glass-light, none);
+  box-shadow: var(--frosted-shadow, var(--chrome-shadow));
   pointer-events: none;
   content: '';
 }
@@ -40,15 +30,20 @@ html.qiushui-treehole-active .glass-surface::before {
 }
 
 .feed > :is(.hole-row, .comments-inline) {
-  --frosted-edge: var(--reading-edge);
-  --frosted-shadow: 0 0 transparent;
+  --frosted-shadow: var(--reading-shadow);
+}
+
+/* Scrolling menus paint their own shadow outside the clipped content. */
+:is(.popover, .search-history).glass-surface {
+  --frosted-shadow: none;
+}
+
+:root[data-treehole-theme='dark'] {
+  --glass-light: linear-gradient(to bottom, rgb(255 244 232 / 3%), transparent 34px);
 }
 
 html.qiushui-treehole-active .dropdown-panel:not(.glass-surface) {
   background-color: var(--frosted-fill, var(--surface-raised));
-  box-shadow:
-    inset 0 0 0 1px var(--chrome-edge),
-    var(--sheet-shadow);
 }
 
 html.qiushui-treehole-active .glass-surface::before,
@@ -79,20 +74,26 @@ html.qiushui-treehole-active :is(.dropdown-panel:not(.glass-surface), .feed-acti
 
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   @media not (prefers-reduced-transparency: reduce) {
-    html.qiushui-treehole-active {
+    .has-custom-background {
+      --chrome-fill: color-mix(in srgb, var(--surface-raised) 86%, transparent);
+      --sidebar-fill: color-mix(in srgb, var(--surface) 86%, transparent);
+      --glass-panel-fill: color-mix(in srgb, var(--surface-raised) 90%, transparent);
+    }
+
+    :where(.glass-surface) {
       --frosted-fill: var(--chrome-fill);
       --frosted-filter: blur(var(--control-blur)) saturate(var(--glass-saturation));
     }
 
     :is(.left-rail, .right-rail) {
-      --frosted-fill: var(--rail-fill);
+      --frosted-fill: var(--sidebar-fill);
     }
 
     :is(.feed > .hole-row, .feed > .comments-inline) {
       --frosted-fill: var(--glass-panel-fill);
     }
 
-    :is(.popover, .search-history) {
+    :is(.popover, .search-history, .notice) {
       --frosted-filter: blur(var(--control-blur)) saturate(var(--glass-saturation));
       --frosted-fill: var(--popover-fill);
     }

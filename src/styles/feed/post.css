@@ -10,15 +10,32 @@
   border-radius: var(--radius-md);
   background: var(--surface-raised);
   cursor: pointer;
-  transition:
-    border-color var(--motion-surface),
-    box-shadow var(--motion-surface);
 }
 
-.hole-row:hover,
-.hole-row:focus-within {
-  border-color: var(--border-strong);
-  box-shadow: var(--panel-shadow);
+.feed > .hole-row::before {
+  transition: box-shadow var(--motion-surface);
+}
+
+.feed > .hole-row:not(:has(+ .comments-inline)) {
+  &:focus-within {
+    --frosted-shadow: var(--chrome-shadow);
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      --frosted-shadow: var(--chrome-shadow);
+    }
+  }
+}
+
+/* Cut only the shared seam, keeping menus free to extend beyond the card. */
+.feed > .hole-row:has(+ .comments-inline)::before {
+  clip-path: inset(-40px -40px 0);
+}
+
+.feed > .comments-inline::before {
+  --glass-light: none;
+  clip-path: inset(0 -40px -40px);
 }
 
 .hole-meta {
@@ -80,11 +97,6 @@
 .badge {
   min-height: 19px;
   padding: 1px 7px;
-  background: transparent;
-}
-
-.tag-badge {
-  border-color: transparent;
 }
 
 .tag-tone-0 {
@@ -109,7 +121,6 @@
 }
 
 .badge-strong {
-  border-color: color-mix(in srgb, var(--accent) 30%, transparent);
   background: color-mix(in srgb, var(--accent) 12%, transparent);
   color: var(--accent);
 }
@@ -127,7 +138,6 @@
   align-items: center;
   min-height: 19px;
   padding: 1px 7px;
-  border: 1px solid color-mix(in srgb, var(--text) 14%, transparent);
   border-radius: var(--chip-radius);
   background: color-mix(in srgb, var(--text) 6%, transparent);
   color: var(--text-secondary);

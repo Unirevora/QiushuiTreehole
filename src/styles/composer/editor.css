@@ -6,7 +6,6 @@
   border: 1px solid transparent;
   border-radius: var(--radius-lg);
   background: var(--surface);
-  box-shadow: var(--panel-shadow);
 }
 
 .composer > textarea {
@@ -191,12 +190,10 @@
 }
 
 .primary-button:hover:not(:disabled) {
-  border-color: var(--primary-action-hover);
   background-color: var(--primary-action-hover);
 }
 
 .primary-button:active:not(:disabled) {
-  border-color: var(--primary-action-pressed);
   background-color: var(--primary-action-pressed);
   scale: 0.98;
 }
@@ -226,7 +223,7 @@
   min-height: 52px;
   margin: 0 0 7px;
   padding: 5px 7px;
-  border: 1px solid var(--border);
+  border: 0;
   border-radius: 6px;
   background: var(--surface-hover);
   color: var(--text-secondary);

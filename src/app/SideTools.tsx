@@ -60,7 +60,11 @@ export const SideTools = memo(function SideTools({
         about: (
             <>
                 v{__APP_VERSION__}
-                {updateAvailable && <span className="side-update-dot" role="img" aria-label="有新版本可用" />}
+                {updateAvailable && (
+                    <span className="side-update-badge" role="img" aria-label="有新版本可用">
+                        新
+                    </span>
+                )}
             </>
         ),
     };

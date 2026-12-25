@@ -166,12 +166,8 @@ export function NotificationCenter({
             <section className="notification-dialog" ref={dialogRef}>
                 <header>
                     <h2 id="notification-title">消息通知</h2>
-                    <div className="notification-header-actions">
-                        <button
-                            type="button"
-                            className="segmented-option mark-read-button"
-                            onClick={() => void markAll()}
-                        >
+                    <div className="sheet-header-actions">
+                        <button type="button" className="sheet-action-button" onClick={() => void markAll()}>
                             全部已读
                         </button>
                         <SegmentedControl className="segmented-equal" role="tablist" aria-label="消息类别">
@@ -209,12 +205,7 @@ export function NotificationCenter({
                             </button>
                         </SegmentedControl>
                     </div>
-                    <WindowCloseButton
-                        ref={closeRef}
-                        className="notification-close"
-                        label="关闭消息"
-                        onClick={onClose}
-                    />
+                    <WindowCloseButton ref={closeRef} label="关闭消息" onClick={onClose} />
                 </header>
                 <div
                     className="notification-list"

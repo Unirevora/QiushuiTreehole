@@ -85,7 +85,7 @@
   display: block;
   border-radius: inherit;
   background: var(--surface-raised);
-  box-shadow: var(--panel-shadow);
+  box-shadow: var(--reading-shadow);
   transition:
     transform var(--motion-surface),
     box-shadow var(--motion-surface);

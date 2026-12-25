@@ -8,7 +8,7 @@
   aspect-ratio: 5 / 2;
   border-radius: var(--radius-md);
   background: var(--page);
-  border: 1px solid var(--sheet-divider);
+  box-shadow: var(--reading-shadow);
 }
 
 .background-preview:empty {

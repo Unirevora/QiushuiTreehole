@@ -37,7 +37,6 @@ html.qiushui-treehole-active::view-transition-new(root) {
   --positive-soft: #dce6df;
   --warning: #9a6700;
   --warning-soft: #fff8df;
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
   --focus: 0 0 0 3px color-mix(in srgb, var(--accent) 40%, transparent);
   --source-han-font:
     QiushuiBody, 'Source Han Sans SC', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', system-ui,
@@ -80,15 +79,13 @@ html.qiushui-treehole-active::view-transition-new(root) {
   --type-preference-title: var(--font-size-21);
   --type-preference-subtitle: var(--font-size-16-5);
   --leading-body: 1.72;
-  --panel-shadow: 0 8px 24px color-mix(in srgb, var(--text) 5%, transparent);
-  --chrome-fill: rgba(248, 246, 240, 0.58);
+  --chrome-fill: rgb(255 253 249 / 72%);
   --glass-panel-fill: rgba(255, 254, 250, 0.72);
-  --rail-fill: rgba(250, 247, 241, 0.66);
+  --sidebar-fill: rgb(253 250 245 / 72%);
   --popover-fill: rgba(255, 253, 249, 0.94);
   --reading-edge: rgb(61 53 47 / 0.08);
   --control-blur: 22px;
   --chrome-edge: color-mix(in srgb, var(--text) 12%, transparent);
-  --chrome-shadow: 0 12px 36px -24px rgba(54, 43, 29, 0.24);
   --glass-saturation: 0.85;
   --chrome-hover: color-mix(in srgb, var(--text) 7%, transparent);
   --tint-fill: color-mix(in srgb, var(--accent) 9%, transparent);
@@ -131,10 +128,9 @@ html.qiushui-treehole-active::view-transition-new(root) {
   --sheet-control-radius: var(--radius-md);
   --chip-radius: 999px;
   --sheet-bg: var(--surface-raised);
-  --sheet-edge: rgba(61, 53, 47, 0.1);
-  --sheet-highlight: rgba(255, 255, 255, 0.9);
   --sheet-divider: color-mix(in srgb, var(--text) 9%, transparent);
   --sheet-scrim: rgba(43, 31, 22, 0.32);
+  --sheet-blur: 18px;
 
   /* Sheet gutters. Every sheet reads the same tokens, so desktop and mobile stay in step. */
   --sheet-gutter-desktop: 22px;
@@ -176,12 +172,7 @@ html.qiushui-treehole-active::view-transition-new(root) {
   /* Layout accents. */
   --wide-vignette: rgb(29 21 16 / 0.16);
   --snow-cap-opacity: 0.94;
-  --mobile-drawer-shadow: 0 14px 34px rgba(0, 0, 0, 0.16);
 
-  --sheet-shadow:
-    inset 0 1px 0 var(--sheet-highlight), 0 0 0 1px var(--sheet-edge),
-    0 34px 84px -30px rgba(43, 31, 22, 0.42), 0 12px 30px -16px rgba(43, 31, 22, 0.22);
-  --sheet-blur: 18px;
   interpolate-size: allow-keywords;
   text-rendering: optimizeLegibility;
 }
@@ -218,19 +209,15 @@ html.qiushui-treehole-active::view-transition-new(root) {
   --positive-soft: #102b21;
   --warning: #e8bd55;
   --warning-soft: #2d2512;
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.28);
   --focus: 0 0 0 3px rgba(237, 237, 237, 0.16);
-  --chrome-fill: rgba(45, 39, 34, 0.72);
+  --chrome-fill: rgb(52 45 40 / 78%);
   --glass-panel-fill: rgba(42, 35, 31, 0.88);
-  --rail-fill: rgba(45, 39, 34, 0.82);
+  --sidebar-fill: rgba(45, 39, 34, 0.82);
   --popover-fill: rgba(45, 37, 34, 0.96);
   --reading-edge: rgb(240 231 222 / 0.09);
   --chrome-edge: rgba(0, 0, 0, 0.36);
-  --chrome-shadow: 0 12px 36px -24px rgba(0, 0, 0, 0.46);
   --snow-cap-opacity: 0.8;
   --chrome-hover: color-mix(in srgb, var(--text) 10%, transparent);
-  --sheet-edge: rgba(0, 0, 0, 0.5);
-  --sheet-highlight: rgba(255, 244, 232, 0.12);
   --sheet-divider: color-mix(in srgb, var(--text) 12%, transparent);
   --sheet-scrim: rgba(8, 6, 5, 0.58);
   --search-highlight-fill: #765d00;
@@ -245,7 +232,4 @@ html.qiushui-treehole-active::view-transition-new(root) {
   --tag-tone-3-fill: color-mix(in srgb, var(--tag-tone-3) 16%, transparent);
   --tag-tone-4: #b99ae8;
   --tag-tone-4-fill: color-mix(in srgb, var(--tag-tone-4) 16%, transparent);
-  --sheet-shadow:
-    inset 0 1px 0 var(--sheet-highlight), 0 0 0 1px var(--sheet-edge), 0 36px 90px -28px rgba(0, 0, 0, 0.72),
-    0 14px 34px -16px rgba(0, 0, 0, 0.5);
 }
