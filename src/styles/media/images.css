@@ -24,8 +24,7 @@
 .post-media-list,
 .comment-media-list {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
+  flex-direction: column;
   gap: 8px;
   width: 100%;
 }
@@ -41,4 +40,29 @@
 
 .comment-media-list {
   margin: 9px auto 0;
+}
+
+.media-row {
+  display: flex;
+  gap: 8px;
+}
+
+.media-tile {
+  --tile-ratio: 1;
+  position: relative;
+  flex: var(--tile-ratio) 1 0;
+  min-width: 0;
+  aspect-ratio: var(--tile-ratio);
+  border-radius: var(--radius-md);
+  background: var(--surface-hover);
+}
+
+.media-tile :is(.post-image, .comment-image) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  object-fit: cover;
 }

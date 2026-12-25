@@ -1,4 +1,5 @@
 import { isDemo, mockImageFiles, mockMediaFiles } from './demo';
+import { demoImage } from './demoImages';
 import { buildAuthHeaders, chapiRequest } from './transport';
 
 export async function uploadMediaImage(file: File) {
@@ -82,7 +83,7 @@ async function fetchMediaObjectUrl(
 
 export async function fetchCommentImage(mediaId: number, signal?: AbortSignal, original = false) {
     if (isDemo) {
-        const file = mockMediaFiles.get(mediaId);
+        const file = mockMediaFiles.get(mediaId) ?? demoImage(mediaId);
         return file ? URL.createObjectURL(file) : '';
     }
     const endpoint = original ? 'getMediaBinary' : 'getThumbnail';

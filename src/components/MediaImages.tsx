@@ -6,6 +6,17 @@ import { ImageLightbox } from './ImageLightbox';
 
 type Variant = 'post' | 'comment';
 
+// Leave two pairs at the end instead of a row with a single oversized tile.
+function galleryRows<T>(items: T[]) {
+    const rows: T[][] = [];
+    for (let i = 0; i < items.length;) {
+        const count = items.length - i === 4 ? 2 : 3;
+        rows.push(items.slice(i, i + count));
+        i += count;
+    }
+    return rows;
+}
+
 function Gallery({ ids, variant, legacy = false }: { ids: string; variant: Variant; legacy?: boolean }) {
     const anchor = useRef<HTMLDivElement>(null);
     const near = useNearViewport(anchor);
@@ -35,7 +46,7 @@ function Gallery({ ids, variant, legacy = false }: { ids: string; variant: Varia
                 load(id, signal),
             );
             void lease.url.then((url) => {
-                if (active && url) setSources((current) => ({ ...current, [id]: url }));
+                if (active) setSources((current) => ({ ...current, [id]: url }));
             });
             return lease;
         });
@@ -46,33 +57,51 @@ function Gallery({ ids, variant, legacy = false }: { ids: string; variant: Varia
     }, [items, legacy, near]);
 
     if (!items.length) return null;
-    const images = items
+    const slots = items.filter((item) => sources[item.id] !== '');
+    const images = slots
         .filter((item) => sources[item.id])
         .map((item) => ({ ...item, src: sources[item.id] }));
+    const thumbnail = ({ id, alt }: (typeof items)[number]) =>
+        sources[id] ? (
+            <img
+                key={id}
+                className={`${variant}-image`}
+                src={sources[id]}
+                alt={alt}
+                onLoad={(event) => {
+                    const img = event.currentTarget;
+                    const ratio = Math.max(0.7, Math.min(1.8, img.naturalWidth / img.naturalHeight));
+                    img.closest<HTMLElement>('.media-tile')?.style.setProperty('--tile-ratio', String(ratio));
+                }}
+                role="button"
+                tabIndex={0}
+                title="点击放大图片"
+                onClick={(event) => {
+                    event.stopPropagation();
+                    event.currentTarget.focus({ preventScroll: true });
+                    setSelection({ id, opener: event.currentTarget });
+                }}
+                onKeyDown={(event) => {
+                    if (event.key !== 'Enter' && event.key !== ' ') return;
+                    event.preventDefault();
+                    event.stopPropagation();
+                    event.currentTarget.click();
+                }}
+            />
+        ) : null;
     return (
         <div className={legacy ? undefined : `${variant}-media-list`} ref={anchor}>
-            {images.map(({ id, src, alt }) => (
-                <img
-                    key={id}
-                    className={`${variant}-image`}
-                    src={src}
-                    alt={alt}
-                    role="button"
-                    tabIndex={0}
-                    title="点击放大图片"
-                    onClick={(event) => {
-                        event.stopPropagation();
-                        event.currentTarget.focus({ preventScroll: true });
-                        setSelection({ id, opener: event.currentTarget });
-                    }}
-                    onKeyDown={(event) => {
-                        if (event.key !== 'Enter' && event.key !== ' ') return;
-                        event.preventDefault();
-                        event.stopPropagation();
-                        event.currentTarget.click();
-                    }}
-                />
-            ))}
+            {slots.length > 1
+                ? galleryRows(slots).map((row) => (
+                      <div className="media-row" key={row[0].id}>
+                          {row.map((item) => (
+                              <span className="media-tile" key={item.id}>
+                                  {thumbnail(item)}
+                              </span>
+                          ))}
+                      </div>
+                  ))
+                : slots.map(thumbnail)}
             {selection && (
                 <ImageLightbox
                     images={images}

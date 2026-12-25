@@ -3,6 +3,8 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fetchCommentImage, fetchHoleImage } from '../api';
 import { MediaImages } from './MediaImages';
+import { mockHoles, commentsForHole } from '../mock';
+import { demoImage } from '../api/demoImages';
 
 vi.mock('../api', () => ({
     fetchCommentImage: vi.fn(async () => 'blob:comment-image'),
@@ -34,6 +36,43 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 describe('MediaImages', () => {
+    it('keeps working single, mixed and comment galleries in the local feed', () => {
+        const posts = mockHoles.filter((hole) => hole.type === 'image');
+        const groups = posts.map((post) => post.media_ids?.split(',') ?? []);
+        expect(groups.map((group) => group.length)).toEqual(expect.arrayContaining([1, 3]));
+        const replies = posts.flatMap(commentsForHole).map((reply) => reply.media_ids?.split(',') ?? []);
+        expect(replies.some((group) => group.length === 2)).toBe(true);
+        for (const id of [...groups, ...replies].flat()) {
+            expect(demoImage(Number(id))?.size).toBeGreaterThan(0);
+        }
+    });
+
+    it.each([
+        [4, [2, 2]],
+        [5, [3, 2]],
+        [7, [3, 2, 2]],
+    ] as const)('balances %i thumbnails without a lone last tile', async (count, expected) => {
+        vi.stubGlobal('IntersectionObserver', undefined);
+        const ids = Array.from({ length: count }, (_, i) => 100 + i).join(',');
+        const { container } = render(<MediaImages mediaIds={ids} variant="post" />);
+        const thumbnails = await screen.findAllByRole('button');
+        expect(Array.from(container.querySelectorAll('.media-row'), (row) => row.children.length)).toEqual(
+            expected,
+        );
+        expect(thumbnails.map((img) => img.getAttribute('alt'))).toEqual(
+            Array.from({ length: count }, (_, i) => `树洞配图 ${i + 1}`),
+        );
+        for (const [i, ratio] of [0.1, 1.5, 5].entries()) {
+            const img = thumbnails[i];
+            Object.defineProperties(img, {
+                naturalWidth: { value: ratio * 100 },
+                naturalHeight: { value: 100 },
+            });
+            fireEvent.load(img);
+            expect(img.parentElement?.style.getPropertyValue('--tile-ratio')).toBe(['0.7', '1.5', '1.8'][i]);
+        }
+    });
+
     it('zooms without modifiers and navigates within the current group only', async () => {
         vi.stubGlobal('IntersectionObserver', undefined);
         vi.stubGlobal('URL', { revokeObjectURL: vi.fn() });

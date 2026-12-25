@@ -42,16 +42,26 @@ function reveal(img: HTMLImageElement, opener?: HTMLImageElement) {
     if (prefersReducedMotion()) return;
     const from = opener?.getBoundingClientRect();
     const to = img.getBoundingClientRect();
-    if (from && from.width && to.width) {
+    if (opener && from?.width && to.width) {
         const x = from.left + from.width / 2 - to.left - to.width / 2;
         const y = from.top + from.height / 2 - to.top - to.height / 2;
+        // Match the thumbnail's cover crop without stretching the full image.
+        const scale = Math.max(from.width / to.width, from.height / to.height);
+        const insetX = Math.max(0, (to.width - from.width / scale) / 2);
+        const insetY = Math.max(0, (to.height - from.height / scale) / 2);
+        const radius = getComputedStyle(opener).borderRadius;
         img.animate(
             [
                 {
                     translate: `${x}px ${y}px`,
-                    scale: `${from.width / to.width} ${from.height / to.height}`,
+                    scale: String(scale),
+                    clipPath: `inset(${insetY}px ${insetX}px round ${parseFloat(radius) / scale}px)`,
                 },
-                { translate: 'none', scale: 'none' },
+                {
+                    translate: 'none',
+                    scale: 'none',
+                    clipPath: `inset(0 round ${getComputedStyle(img).borderRadius})`,
+                },
             ],
             sheetTiming(img, 'resize'),
         );

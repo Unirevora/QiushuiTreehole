@@ -42,7 +42,8 @@ export const mockHoles: Hole[] = [
     {
         pid: 39403910,
         text: '接上 #39403877，绕湖散步回来，心情确实轻松了很多。',
-        type: 'text',
+        type: 'image',
+        media_ids: '1,2,3',
         timestamp: now - 3 * 60,
         likenum: 24,
         reply: 1,
@@ -144,7 +145,8 @@ export const mockHoles: Hole[] = [
     {
         pid: 39402146,
         text: '今天的晚霞很漂亮。站在理教门口看了五分钟，突然觉得这周那些没有做完的事情，也不是非要在今晚全部解决。',
-        type: 'text',
+        type: 'image',
+        media_ids: '6',
         timestamp: now - 10 * 3600,
         likenum: 156,
         reply: 21,
@@ -153,6 +155,17 @@ export const mockHoles: Hole[] = [
 ];
 
 export const mockComments: Record<number, TreeholeComment[]> = {
+    39403910: [
+        {
+            cid: 81031,
+            pid: 39403910,
+            name: 'Alice',
+            text: '也来贴两张我画的湖边晚景。',
+            media_ids: '4,5',
+            timestamp: now - 60,
+            likenum: 6,
+        },
+    ],
     39403318: [
         {
             cid: 81011,
