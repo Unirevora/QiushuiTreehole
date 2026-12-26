@@ -9,7 +9,7 @@ import type { ParsedQuery } from '../search';
 import type { FeedMode, Hole, PostingIdentity } from '../types';
 import { ICON_SIZE } from '../components/iconSizes';
 
-export interface FeedSectionProps extends FeedItemsProps {
+interface FeedSectionProps extends FeedItemsProps {
     mode: FeedMode;
     mineIdentity?: PostingIdentity;
     identitiesLoading: boolean;
@@ -42,12 +42,13 @@ export const FeedSection = memo(function FeedSection({
     const { visibleHoles } = items;
     const missingIdentity = mode === 'mine' && !mineIdentity;
     const pending = loading || (missingIdentity && identitiesLoading);
-    const blockingError = missingIdentity ? identitiesError : !holes.length ? feedError : '';
+    const noResults = !visibleHoles.length && !hasMore;
+    const blockingError = missingIdentity ? identitiesError : noResults ? feedError : '';
     const loginExpired = blockingError.includes('登录');
     let emptyMessage = null;
     if (!pending && !blockingError) {
         if (missingIdentity) emptyMessage = { title: '名帖未至', subtitle: 'No approved posting identities' };
-        else if (!visibleHoles.length) emptyMessage = feedEmptyMessage(mode, isSearching);
+        else if (noResults) emptyMessage = feedEmptyMessage(mode, isSearching);
     }
 
     return (
@@ -100,7 +101,7 @@ export const FeedSection = memo(function FeedSection({
                 ) : missingIdentity ? null : (
                     <>
                         {visibleHoles.length > 0 && <FeedItems {...items} />}
-                        {visibleHoles.length > 0 && feedError && <InlineError message={feedError} />}
+                        {feedError && <InlineError message={feedError} />}
                         {hasMore ? (
                             <div className="infinite-sentinel" ref={feedSentinelRef}>
                                 <Loading3Regular size={ICON_SIZE.heading} className="spin" />

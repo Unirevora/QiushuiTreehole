@@ -29,7 +29,7 @@ import { AuthExpiredPrompt } from './AuthExpiredPrompt';
 import type { ThemePicker } from './useTheme';
 import { ICON_SIZE } from '../components/iconSizes';
 
-export interface AppOverlaysProps {
+interface AppOverlaysProps {
     browsing: ReturnType<typeof useBrowsingPreferences>;
     sheetHole: Hole | null;
     canGoBack: boolean;
@@ -183,6 +183,7 @@ export const AppOverlays = memo(function AppOverlays({
             )}
             <NotificationCenter
                 open={notificationsOpen}
+                blocking={blocking}
                 onClose={onCloseNotifications}
                 onOpenHole={actions.openHoleDetails}
                 onCopyPid={actions.copyPid}

@@ -8,7 +8,8 @@ import {
     type FeedBranchState,
     type FeedRequestPacingState,
 } from '../feedPagination';
-import { matchesAdvancedQuery, type ParsedQuery } from '../search';
+import { createFeedFilter, mergeFeedItems } from '../features/feed/feedItemsData';
+import type { ParsedQuery } from '../search';
 import type { FeedMode, Hole } from '../types';
 
 const PAGE_SIZE = 8;
@@ -32,103 +33,88 @@ export function useFeed({
     feedViewportRef: RefObject<HTMLDivElement | null>;
 }) {
     const [holes, setHoles] = useState<Hole[]>([]);
-    const [page, setPage] = useState(1);
-    const [hasMore, setHasMore] = useState(false);
     const [loading, setLoading] = useState(true);
-    const [loadingMore, setLoadingMore] = useState(false);
-    const [feedError, setFeedError] = useState('');
+    const [pagination, setPagination] = useState({ hasMore: false, error: '' });
     const [refreshKey, setRefreshKey] = useState(0);
     const feedController = useRef<AbortController | null>(null);
     const feedSentinelRef = useRef<HTMLDivElement>(null);
-    const loadMoreAction = useRef<() => void>(() => undefined);
-    const feedBranches = useRef<Map<string, FeedBranchState>>(new Map());
+    const feedBranches = useRef<Map<string, FeedBranchState> | null>(null);
     const feedRequestPacing = useRef<FeedRequestPacingState>({});
-    const loadingMoreRef = useRef(false);
 
-    const fetchActiveFeedBatch = useCallback(
-        async (signal: AbortSignal) => {
-            const batch = await fetchNextFeedBatch({
-                branches: feedBranches.current,
-                pageSize: PAGE_SIZE,
-                signal,
-                pacing: feedRequestPacing.current,
-                request: (keyword, branchPage, branchSignal) =>
-                    fetchFeed({
-                        mode,
-                        page: branchPage,
-                        limit: PAGE_SIZE,
-                        keyword,
-                        label: selectedLabel,
-                        bookmarkId: selectedBookmark,
-                        exclusiveId: feedIdentityId,
-                        signal: branchSignal,
-                    }),
-            });
-            const itemsByPid = new Map<number, Hole>();
-            for (const { result } of batch.results) {
-                for (const hole of result.items) itemsByPid.set(hole.pid, hole);
+    const loadBatch = useCallback(
+        async (kind: 'first' | 'more') => {
+            if (kind === 'first') {
+                feedController.current?.abort();
+                feedBranches.current = createFeedBranches(activeQuery.backendQueries);
+                setLoading(true);
+                setPagination({ hasMore: false, error: '' });
+                setHoles([]);
+                setBookmarkMenuPid(null);
+            } else if (feedController.current) {
+                return;
             }
-            return {
-                items: [...itemsByPid.values()].sort(
-                    (left, right) => Number(right.timestamp) - Number(left.timestamp),
-                ),
-                total: batch.total,
-                hasMore: batch.hasMore,
-                failures: batch.failures,
-                successfulBranches: batch.results.length,
-            };
+            const controller = new AbortController();
+            feedController.current = controller;
+            const { signal } = controller;
+            try {
+                if (!feedBranches.current || (mode === 'mine' && feedIdentityId === undefined)) return;
+                const { results, failures, hasMore } = await fetchNextFeedBatch({
+                    branches: feedBranches.current,
+                    pageSize: PAGE_SIZE,
+                    signal,
+                    pacing: feedRequestPacing.current,
+                    request: (keyword, page) =>
+                        fetchFeed({
+                            mode,
+                            page,
+                            limit: PAGE_SIZE,
+                            keyword,
+                            label: selectedLabel,
+                            bookmarkId: selectedBookmark,
+                            exclusiveId: feedIdentityId,
+                            signal,
+                        }),
+                });
+                if (signal.aborted) return;
+                const incoming =
+                    results.length === 1
+                        ? results[0].result.items
+                        : results.flatMap(({ result }) => result.items);
+                // A post may have been published since the first page cleared the previous list.
+                setHoles((current) => mergeFeedItems(current, incoming));
+                setPagination({
+                    hasMore,
+                    error: describeFeedFailures(failures, kind === 'first' && !results.length),
+                });
+            } catch (error) {
+                if (signal.aborted) return;
+                const fallback = kind === 'first' ? '信息流加载失败' : '加载更多失败';
+                setPagination({ hasMore: false, error: error instanceof Error ? error.message : fallback });
+            } finally {
+                if (feedController.current === controller) {
+                    feedController.current = null;
+                    if (!signal.aborted && kind === 'first') setLoading(false);
+                }
+            }
         },
-        [feedIdentityId, mode, selectedBookmark, selectedLabel],
+        [
+            activeQuery.backendQueries,
+            feedIdentityId,
+            mode,
+            selectedBookmark,
+            selectedLabel,
+            setBookmarkMenuPid,
+        ],
     );
-
-    const loadFirstPage = useCallback(async () => {
-        feedController.current?.abort();
-        const controller = new AbortController();
-        feedController.current = controller;
-        loadingMoreRef.current = false;
-        feedBranches.current = createFeedBranches(activeQuery.backendQueries);
-        setLoading(true);
-        setLoadingMore(false);
-        setFeedError('');
-        setHoles([]);
-        setPage(1);
-        setHasMore(false);
-        setBookmarkMenuPid(null);
-        if (mode === 'mine' && feedIdentityId === undefined) {
-            setLoading(false);
-            return;
-        }
-        try {
-            const result = await fetchActiveFeedBatch(controller.signal);
-            if (controller.signal.aborted) return;
-            if (!result.successfulBranches && result.failures.length) {
-                throw new Error(describeFeedFailures(result.failures, true));
-            }
-            setHoles(result.items);
-            setHasMore(result.hasMore);
-            setFeedError(describeFeedFailures(result.failures));
-            setPage(1);
-        } catch (nextError) {
-            if ((nextError as Error).name !== 'AbortError') {
-                setFeedError(nextError instanceof Error ? nextError.message : '信息流加载失败');
-            }
-        } finally {
-            if (!controller.signal.aborted) setLoading(false);
-        }
-    }, [activeQuery.backendQueries, feedIdentityId, fetchActiveFeedBatch, mode, setBookmarkMenuPid]);
+    const loadFirstPage = useCallback(() => loadBatch('first'), [loadBatch]);
 
     useEffect(() => {
         void loadFirstPage();
         return () => feedController.current?.abort();
     }, [loadFirstPage, refreshKey]);
 
-    const visibleHoles = useMemo(() => {
-        const matchingHoles = activeQuery.hasAdvanced
-            ? holes.filter((hole) => matchesAdvancedQuery(hole.text, activeQuery))
-            : holes;
-        if (blocking.mode !== 'hide' || !blocking.words.length) return matchingHoles;
-        return matchingHoles.filter((hole) => !blocking.match(hole));
-    }, [activeQuery, blocking, holes]);
+    const filter = useMemo(() => createFeedFilter(activeQuery, blocking), [activeQuery, blocking]);
+    const visibleHoles = useMemo(() => filter(holes), [filter, holes]);
 
     const highlightTerms = useMemo(() => {
         const baseTerms = activeQuery.orQueries.flatMap((query) =>
@@ -137,60 +123,34 @@ export function useFeed({
         return [...new Set(baseTerms.filter(Boolean))];
     }, [activeQuery]);
 
-    const loadMore = async () => {
-        if (loadingMoreRef.current || !hasMore) return;
-        loadingMoreRef.current = true;
-        feedController.current?.abort();
-        const controller = new AbortController();
-        feedController.current = controller;
-        setLoadingMore(true);
-        setFeedError('');
-        const nextPage = page + 1;
-        try {
-            const result = await fetchActiveFeedBatch(controller.signal);
-            if (controller.signal.aborted) return;
-            setHoles((current) => {
-                const known = new Set(current.map((hole) => hole.pid));
-                return [...current, ...result.items.filter((hole) => !known.has(hole.pid))].sort(
-                    (left, right) => Number(right.timestamp) - Number(left.timestamp),
-                );
-            });
-            setPage(nextPage);
-            setHasMore(result.hasMore);
-            setFeedError(describeFeedFailures(result.failures));
-        } catch (nextError) {
-            if ((nextError as Error).name !== 'AbortError') {
-                setFeedError(nextError instanceof Error ? nextError.message : '加载更多失败');
-            }
-        } finally {
-            loadingMoreRef.current = false;
-            if (!controller.signal.aborted) setLoadingMore(false);
-        }
-    };
-
-    loadMoreAction.current = () => void loadMore();
-
     useEffect(() => {
         const sentinel = feedSentinelRef.current;
-        if (!sentinel || loading || loadingMore || !hasMore) return;
+        if (!sentinel || loading || !pagination.hasMore) return;
+        // Re-arm on each completed batch, even if every result was a duplicate or hidden.
+        let active = true;
         const observer = new IntersectionObserver(
-            ([entry]) => {
-                if (entry.isIntersecting) loadMoreAction.current();
+            (entries) => {
+                if (!active || !entries.at(-1)?.isIntersecting) return;
+                active = false;
+                observer.disconnect();
+                void loadBatch('more');
             },
             { root: feedViewportRef.current, rootMargin: '480px 0px' },
         );
         observer.observe(sentinel);
-        return () => observer.disconnect();
-    }, [feedViewportRef, hasMore, loading, loadingMore, page, visibleHoles.length]);
+        return () => {
+            active = false;
+            observer.disconnect();
+        };
+    }, [feedViewportRef, loadBatch, loading, pagination]);
 
     return {
         holes,
         setHoles,
-        page,
-        hasMore,
+        hasMore: pagination.hasMore,
         loading,
         setLoading,
-        feedError,
+        feedError: pagination.error,
         setRefreshKey,
         feedSentinelRef,
         visibleHoles,

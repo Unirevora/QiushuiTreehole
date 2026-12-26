@@ -1,8 +1,8 @@
 import type { FormEvent } from 'react';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { fetchBookmarks, fetchPostingIdentities, fetchTags, holeCache, toggleHolePraise } from '../api';
+import { fetchPostingIdentities, fetchTags, holeCache, toggleHolePraise } from '../api';
 import { usePostClipboard } from '../features/feed/usePostClipboard';
-import { readPreference, writePreference } from '../lib/preferences';
+import { readPreference, tryWritePreference } from '../lib/preferences';
 import { parseQuery, type ParsedQuery } from '../search';
 import type { FeedMode, Hole, PostingIdentity, TagNode } from '../types';
 import { useBlockingWords } from './useBlockingWords';
@@ -54,8 +54,8 @@ export function useAppController() {
         feedViewportRef.current?.scrollTo({ top: 0 });
     }, []);
 
-    const { themeMode, cycleTheme, themePicker } = useTheme();
     const { toast, setToast } = useToast();
+    const { themeMode, cycleTheme, themePicker } = useTheme(setToast);
     const { copyHole, copyPid } = usePostClipboard(setToast);
     const { unreadNotifications, refreshUnreadCount } = useUnreadNotifications();
     const { blocking, blockingWordsBusy, saveBlockingWords } = useBlockingWords(setToast);
@@ -63,7 +63,6 @@ export function useAppController() {
     const {
         holes,
         setHoles,
-        page,
         hasMore,
         loading,
         setLoading,
@@ -105,33 +104,20 @@ export function useAppController() {
 
     const updateHole = useCallback(
         (pid: number, updater: (hole: Hole) => Hole) => {
-            setHoles((current) =>
-                current.map((hole) => {
-                    if (hole.pid !== pid) return hole;
-                    const next = updater(hole);
-                    holeCache.write(next);
-                    return next;
-                }),
-            );
-            mapOpenHoles((hole) => {
-                if (hole.pid !== pid) return hole;
-                const next = updater(hole);
-                holeCache.write(next);
-                return next;
-            });
+            const update = (hole: Hole) => (hole.pid === pid ? updater(hole) : hole);
+            holeCache.update(pid, updater);
+            setHoles((current) => current.map(update));
+            mapOpenHoles(update);
         },
         [mapOpenHoles, setHoles],
     );
 
     const {
         bookmarkGroups,
-        setBookmarkGroups,
         bookmarkBusy,
         bookmarkDeleteTarget,
         setBookmarkDeleteTarget,
-        toggleBookmarkFor,
-        toggleBookmarkDirect,
-        createBookmarkFor,
+        changeBookmark,
         createEmptyBookmark,
         deleteBookmarkGroup,
     } = useBookmarks({
@@ -142,7 +128,6 @@ export function useAppController() {
         setHoles,
         updateHole,
         mapOpenHoles,
-        setRefreshKey,
         setToast,
     });
 
@@ -151,7 +136,7 @@ export function useAppController() {
     }, []);
 
     useEffect(() => {
-        writePreference('search-history', JSON.stringify(recentSearches));
+        tryWritePreference('search-history', JSON.stringify(recentSearches));
     }, [recentSearches]);
 
     const refreshPostingIdentities = useCallback(async () => {
@@ -167,12 +152,17 @@ export function useAppController() {
     }, []);
 
     useEffect(() => {
-        Promise.allSettled([fetchTags(), fetchBookmarks()]).then(([tagsResult, bookmarksResult]) => {
-            if (tagsResult.status === 'fulfilled') setTags(tagsResult.value);
-            if (bookmarksResult.status === 'fulfilled') setBookmarkGroups(bookmarksResult.value);
-        });
+        let active = true;
+        void fetchTags()
+            .then((next) => {
+                if (active) setTags(next);
+            })
+            .catch(() => undefined);
         void refreshPostingIdentities();
-    }, [refreshPostingIdentities, setBookmarkGroups]);
+        return () => {
+            active = false;
+        };
+    }, [refreshPostingIdentities]);
 
     useEffect(() => {
         const onKeyDown = (event: KeyboardEvent) => {
@@ -307,14 +297,18 @@ export function useAppController() {
         [setToast, updateHole],
     );
 
-    const handlePublished = useCallback((hole: Hole) => {
-        setMode('latest');
-        setSelectedBookmark(undefined);
-        setSelectedLabel(undefined);
-        setQueryInput('');
-        setActiveQuery(parseQuery(''));
-        setHoles((current) => [hole, ...current.filter((item) => item.pid !== hole.pid)]);
-    }, []);
+    const handlePublished = useCallback(
+        (hole: Hole) => {
+            setMode('latest');
+            setSelectedBookmark(undefined);
+            setSelectedLabel(undefined);
+            setQueryInput('');
+            setActiveQuery((current) => (current.source ? parseQuery('') : current));
+            setHoles((current) => [hole, ...current.filter((item) => item.pid !== hole.pid)]);
+            resetFeedScroll();
+        },
+        [resetFeedScroll, setHoles, setQueryInput],
+    );
 
     const isSearching = Boolean(activeQuery.source || selectedLabel);
 
@@ -340,7 +334,6 @@ export function useAppController() {
         mineIdentity,
         selectMineIdentity,
         holes,
-        page,
         hasMore,
         loading,
         feedError,
@@ -387,9 +380,7 @@ export function useAppController() {
         openHoleDetails,
         loadFirstPage,
         updateHole,
-        toggleBookmarkDirect,
-        toggleBookmarkFor,
-        createBookmarkFor,
+        changeBookmark,
         createEmptyBookmark,
         deleteBookmarkGroup,
         togglePraiseFor,

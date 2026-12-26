@@ -67,3 +67,19 @@ test('retains recently released object URLs up to maxCached and evicts oldest', 
 
     expect(revoke.mock.calls).toEqual([['blob:item-1']]);
 });
+
+test('releasing a failed request cannot remove its successful retry from the eviction queue', async () => {
+    const revoke = vi.fn();
+    const acquire = createMediaPool(revoke, 1);
+    const failed = acquire('a', async () => '');
+    expect(await failed.url).toBe('');
+
+    const retry = acquire('a', async () => 'blob:retry');
+    await retry.url;
+    retry.release();
+    failed.release();
+    const next = acquire('b', async () => 'blob:other');
+    await next.url;
+    next.release();
+    expect(revoke.mock.calls).toEqual([['blob:retry']]);
+});

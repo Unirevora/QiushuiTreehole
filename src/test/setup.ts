@@ -1,4 +1,3 @@
-import { cleanup } from '@testing-library/react';
 import { afterEach, vi } from 'vitest';
 
 function createMemoryStorage(): Storage {
@@ -30,6 +29,7 @@ function hasUsableStorage(target: object) {
  * focused on behaviour instead of the browser APIs the interface relies on.
  */
 if (typeof window !== 'undefined') {
+    const { cleanup } = await import('@testing-library/react');
     // Vitest runs without globals, so Testing Library cannot register its own cleanup.
     afterEach(() => cleanup());
 

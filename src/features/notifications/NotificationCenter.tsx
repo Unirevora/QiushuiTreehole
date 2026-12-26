@@ -9,6 +9,9 @@ import {
 } from 'react';
 import { fetchNotifications, markNotificationRead, markNotificationsRead } from '../../api';
 import { QuoteHeader, QuoteText } from '../feed/QuoteContent';
+import { BlockedContentBanner } from '../feed/BlockedContentBanner';
+import type { BlockingFilter } from '../../lib/blockingWords';
+import type { Hole } from '../../types';
 import { InlineError } from '../../components/InlineError';
 import { SegmentedControl } from '../../components/SegmentedControl';
 import { RichText } from '../../components/RichText';
@@ -20,14 +23,44 @@ import type { NotificationMessage, NotificationType } from '../../types';
 import { EmptyState, LoadingRows } from '../feed/FeedStates';
 import { ICON_SIZE } from '../../components/iconSizes';
 
+function NotificationQuote({
+    hole,
+    pid,
+    blocking,
+    onCopyPid,
+    onOpen,
+}: {
+    hole?: Partial<Hole>;
+    pid: number;
+    blocking: BlockingFilter;
+    onCopyPid: (pid: number) => void;
+    onOpen: (pid: number) => void;
+}) {
+    const [revealed, setRevealed] = useState<string>();
+    const word = hole && blocking.match(hole);
+    if (word && blocking.mode === 'hide') return null;
+    return (
+        <div className={`quoted-hole ${Number(hole?.kind) === 1 ? 'is-bounty' : ''}`}>
+            <QuoteHeader pid={pid} hole={hole} onCopyPid={onCopyPid} />
+            {word && revealed !== word ? (
+                <BlockedContentBanner word={word} quoted onReveal={() => setRevealed(word)} />
+            ) : (
+                hole?.text && <QuoteText text={hole.text} onPid={onOpen} />
+            )}
+        </div>
+    );
+}
+
 export function NotificationCenter({
     open,
+    blocking,
     onClose,
     onOpenHole,
     onCopyPid,
     onReadChanged,
 }: {
     open: boolean;
+    blocking: BlockingFilter;
     onClose: () => void;
     onCopyPid: (pid: number) => void;
     onOpenHole: (pid: number) => void;
@@ -57,7 +90,12 @@ export function NotificationCenter({
             const { signal } = controller;
             activeRequest.current = controller;
             if (append) setLoadingMore(true);
-            else setLoading(true);
+            else {
+                setLoading(true);
+                setMessages([]);
+                setPage(1);
+                setLastPage(1);
+            }
             setError('');
             try {
                 const result = await fetchNotifications(tab, nextPage, undefined, signal);
@@ -65,11 +103,19 @@ export function NotificationCenter({
                 setMessages((current) => (append ? [...current, ...result.items] : result.items));
                 setPage(nextPage);
                 setLastPage(result.lastPage);
-                if (tab === 'sys_msg') {
-                    await markNotificationsRead('sys_msg');
-                    if (signal.aborted) return;
-                    setMessages((current) => current.map((message) => ({ ...message, is_read: 1 })));
-                    onReadChanged();
+                if (tab === 'sys_msg' && result.items.some((message) => !message.is_read)) {
+                    void markNotificationsRead('sys_msg')
+                        .then(() => {
+                            if (!signal.aborted) {
+                                setMessages((current) =>
+                                    current.map((message) => ({ ...message, is_read: 1 })),
+                                );
+                            }
+                            onReadChanged();
+                        })
+                        .catch(() => {
+                            if (!signal.aborted) setError('系统通知标记已读失败');
+                        });
                 }
             } catch (nextError) {
                 if (!signal.aborted) {
@@ -77,7 +123,6 @@ export function NotificationCenter({
                 }
             } finally {
                 if (!signal.aborted) {
-                    activeRequest.current = null;
                     setLoading(false);
                     setLoadingMore(false);
                 }
@@ -128,21 +173,14 @@ export function NotificationCenter({
         }
     };
 
-    const openMessage = async (
+    const openMessage = (
         message: NotificationMessage,
         pid = notificationHole(message)?.pid ?? message.pid,
     ) => {
         if (!pid) return;
         if (tab === 'int_msg' && !message.is_read) {
-            try {
-                await markNotificationRead(message.id);
-                setMessages((current) =>
-                    current.map((item) => (item.id === message.id ? { ...item, is_read: 1 } : item)),
-                );
-                onReadChanged();
-            } catch {
-                // Opening the referenced post is still useful if the read receipt fails.
-            }
+            // The receipt must never delay navigation or reopen a post the user has closed.
+            void markNotificationRead(message.id).then(onReadChanged, () => undefined);
         }
         onClose();
         onOpenHole(pid);
@@ -227,6 +265,7 @@ export function NotificationCenter({
                         <InlineError message={error} />
                     ) : messages.length ? (
                         <>
+                            {error && <InlineError message={error} />}
                             {messages.map((message) => {
                                 const hole = notificationHole(message);
                                 const pid = hole?.pid ?? message.pid;
@@ -250,7 +289,7 @@ export function NotificationCenter({
                                         className={`notification-item ${message.is_read ? '' : 'unread'} ${pid ? 'clickable' : ''}`}
                                         role={pid ? 'button' : undefined}
                                         tabIndex={pid ? 0 : undefined}
-                                        onClick={() => void openMessage(message)}
+                                        onClick={() => openMessage(message)}
                                         onKeyDown={(event) => {
                                             if (
                                                 !pid ||
@@ -259,7 +298,7 @@ export function NotificationCenter({
                                             )
                                                 return;
                                             event.preventDefault();
-                                            void openMessage(message);
+                                            openMessage(message);
                                         }}
                                         key={`${tab}-${message.id}`}
                                     >
@@ -277,17 +316,13 @@ export function NotificationCenter({
                                             </p>
                                         )}
                                         {pid && (
-                                            <div
-                                                className={`quoted-hole ${Number(hole?.kind) === 1 ? 'is-bounty' : ''}`}
-                                            >
-                                                <QuoteHeader pid={pid} hole={hole} onCopyPid={onCopyPid} />
-                                                {hole?.text && (
-                                                    <QuoteText
-                                                        text={hole.text}
-                                                        onPid={(target) => void openMessage(message, target)}
-                                                    />
-                                                )}
-                                            </div>
+                                            <NotificationQuote
+                                                pid={pid}
+                                                hole={hole}
+                                                blocking={blocking}
+                                                onCopyPid={onCopyPid}
+                                                onOpen={(target) => openMessage(message, target)}
+                                            />
                                         )}
                                     </article>
                                 );

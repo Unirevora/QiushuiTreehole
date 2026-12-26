@@ -1,7 +1,7 @@
 import { type ComponentProps, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 function resizeComposer(textarea: HTMLTextAreaElement) {
-    const from = textarea.getBoundingClientRect().height;
+    const from = textarea.offsetHeight;
     const scrollTop = textarea.scrollTop;
     const limit = Number.parseFloat(getComputedStyle(textarea).maxHeight);
 
@@ -14,6 +14,35 @@ function resizeComposer(textarea: HTMLTextAreaElement) {
     textarea.style.removeProperty('transition');
     textarea.style.height = `${to}px`;
     textarea.scrollTop = scrollTop;
+}
+
+function observeComposerLayout(textarea: HTMLTextAreaElement) {
+    let width: number | undefined;
+    let frame: number | undefined;
+    let mounted = true;
+
+    // Height writes inside ResizeObserver can invalidate the same delivery cycle.
+    const scheduleResize = () => {
+        if (!mounted || frame !== undefined) return;
+        frame = requestAnimationFrame(() => {
+            frame = undefined;
+            resizeComposer(textarea);
+        });
+    };
+    const observer = new ResizeObserver(([entry]) => {
+        // Layout width determines wrapping. The sheet's animated scale only changes visual bounds.
+        if (entry.contentRect.width === width) return;
+        width = entry.contentRect.width;
+        scheduleResize();
+    });
+    observer.observe(textarea);
+    void document.fonts?.ready.then(scheduleResize);
+
+    return () => {
+        mounted = false;
+        observer.disconnect();
+        if (frame !== undefined) cancelAnimationFrame(frame);
+    };
 }
 
 export function ComposerInput({
@@ -39,23 +68,7 @@ export function ComposerInput({
 
     useEffect(() => {
         const textarea = textareaRef.current;
-        if (!textarea) return;
-        let width = textarea.getBoundingClientRect().width;
-        const observer = new ResizeObserver(() => {
-            const nextWidth = textarea.getBoundingClientRect().width;
-            if (nextWidth === width) return;
-            width = nextWidth;
-            resizeComposer(textarea);
-        });
-        observer.observe(textarea);
-        let mounted = true;
-        void document.fonts?.ready.then(() => {
-            if (mounted) resizeComposer(textarea);
-        });
-        return () => {
-            mounted = false;
-            observer.disconnect();
-        };
+        if (textarea) return observeComposerLayout(textarea);
     }, []);
 
     return (

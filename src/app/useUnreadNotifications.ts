@@ -5,7 +5,7 @@ import { fetchUnreadNotificationCount } from '../api';
 export const UNREAD_POLL_INTERVAL_MS = 90_000;
 
 export function useUnreadNotifications() {
-    const [unreadNotifications, setUnreadNotifications] = useState(0);
+    const [counts, setCounts] = useState([0, 0]);
     const latestRequest = useRef(0);
     const polling = useRef(false);
 
@@ -18,9 +18,14 @@ export function useUnreadNotifications() {
         ]);
         // A slower earlier request must not overwrite a newer count.
         if (request !== latestRequest.current) return;
-        setUnreadNotifications(
-            results.reduce((total, result) => total + (result.status === 'fulfilled' ? result.value : 0), 0),
-        );
+        setCounts((previous) => {
+            const next = results.map((result, i) =>
+                result.status === 'fulfilled' && Number.isSafeInteger(result.value) && result.value >= 0
+                    ? result.value
+                    : previous[i],
+            );
+            return next.every((value, i) => value === previous[i]) ? previous : next;
+        });
     }, []);
 
     useEffect(() => {
@@ -40,5 +45,5 @@ export function useUnreadNotifications() {
         };
     }, [refreshUnreadCount]);
 
-    return { unreadNotifications, refreshUnreadCount };
+    return { unreadNotifications: counts[0] + counts[1], refreshUnreadCount };
 }

@@ -55,7 +55,6 @@ describe('useComments', () => {
         await flush();
 
         expect(result.current.comments.map((item) => item.cid)).toEqual([1, 2]);
-        expect(result.current.total).toBe(4);
         expect(result.current.hasMore).toBe(true);
         expect(result.current.loading).toBe(false);
     });
@@ -73,6 +72,41 @@ describe('useComments', () => {
 
         expect(result.current.comments.map((item) => item.cid)).toEqual([1, 2, 3]);
         expect(result.current.hasMore).toBe(false);
+    });
+
+    it('keeps a reply published while the first page was in flight, after the older pages', async () => {
+        let resolve!: (value: ReturnType<typeof page>) => void;
+        requestComments
+            .mockReturnValueOnce(new Promise((done) => (resolve = done)))
+            .mockResolvedValueOnce(page([comment(1), comment(2), comment(2), comment(3)], 3, 2));
+        const { result } = renderComments();
+        act(() => result.current.addPublishedComment(comment(3)));
+        await act(async () => resolve(page([comment(1), comment(1)], 2, 2)));
+        expect(result.current.comments.map(({ cid }) => cid)).toEqual([1, 3]);
+        await act(async () => {
+            await result.current.loadMore();
+        });
+        expect(result.current.comments.map(({ cid }) => cid)).toEqual([1, 2, 3]);
+    });
+
+    it('retains successful pages on a failed search and retries the failed page', async () => {
+        requestComments
+            .mockResolvedValueOnce(page([comment(1)], 3, 3))
+            .mockResolvedValueOnce(page([comment(2), comment(2)], 3, 3))
+            .mockRejectedValueOnce(new Error('暂时离线'))
+            .mockResolvedValueOnce(page([comment(3)], 3, 3));
+        const { result, onNotice } = renderComments();
+        await flush();
+        await act(async () => {
+            await result.current.loadMore(() => undefined);
+        });
+        expect(onNotice).toHaveBeenCalledWith('暂时离线');
+        expect(result.current.comments.map(({ cid }) => cid)).toEqual([1, 2]);
+        await act(async () => {
+            await result.current.loadMore();
+        });
+        expect(requestComments.mock.calls.map(([, index]) => index)).toEqual([1, 2, 3, 3]);
+        expect(result.current.comments.map(({ cid }) => cid)).toEqual([1, 2, 3]);
     });
 
     it('stops paging as soon as the finder reports a match', async () => {
@@ -115,7 +149,6 @@ describe('useComments', () => {
             result.current.addPublishedComment(comment(2));
         });
         expect(result.current.comments.map((item) => item.cid)).toEqual([1, 2]);
-        expect(result.current.total).toBe(2);
 
         await act(async () => {
             result.current.setSort('desc');

@@ -8,7 +8,7 @@ import type { FeedMode, PostingIdentity } from '../types';
 import { SideTools, type SideToolsProps } from './SideTools';
 import { ICON_SIZE } from '../components/iconSizes';
 
-export interface LeftRailProps {
+interface LeftRailProps {
     mode: FeedMode;
     mobileMenuOpen: boolean;
     accountMenuOpen: boolean;

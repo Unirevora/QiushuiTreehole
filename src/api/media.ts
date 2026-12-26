@@ -1,6 +1,6 @@
 import { isDemo, mockImageFiles, mockMediaFiles } from './demo';
 import { demoImage } from './demoImages';
-import { buildAuthHeaders, chapiRequest } from './transport';
+import { chapiRequest, fetchAuthenticated } from './transport';
 
 export async function uploadMediaImage(file: File) {
     if (isDemo) {
@@ -65,20 +65,15 @@ export async function prepareUploadImage(file: File, maxBytes = 716800): Promise
     }
 }
 
-async function fetchMediaObjectUrl(
-    channel: 'api' | 'chapi',
-    path: string,
-    signal?: AbortSignal,
-    requireImageContentType = false,
-) {
-    const response = await fetch(`/${channel}${path}`, {
-        headers: buildAuthHeaders(channel),
-        credentials: 'same-origin',
-        signal,
-    });
+async function fetchMediaObjectUrl(channel: 'api' | 'chapi', path: string, signal?: AbortSignal) {
+    const response = await fetchAuthenticated(channel, path, { signal });
     if (!response.ok) return '';
-    if (requireImageContentType && !response.headers.get('content-type')?.startsWith('image/')) return '';
-    return URL.createObjectURL(await response.blob());
+    const type = response.headers.get('content-type')?.split(';', 1)[0].trim().toLowerCase();
+    // The binary media endpoint may omit the MIME type or return a generic binary stream.
+    const binary = channel === 'chapi' && (!type || type === 'application/octet-stream');
+    if (!binary && !type?.startsWith('image/')) return '';
+    const blob = await response.blob();
+    return blob.size && !signal?.aborted ? URL.createObjectURL(blob) : '';
 }
 
 export async function fetchCommentImage(mediaId: number, signal?: AbortSignal, original = false) {
@@ -95,5 +90,5 @@ export async function fetchHoleImage(pid: number, signal?: AbortSignal) {
         const file = mockImageFiles.get(pid);
         return file ? URL.createObjectURL(file) : '';
     }
-    return fetchMediaObjectUrl('api', `/pku_image/${pid}`, signal, true);
+    return fetchMediaObjectUrl('api', `/pku_image/${pid}`, signal);
 }

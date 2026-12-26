@@ -8,6 +8,12 @@ import { CommentsPanel } from './CommentsPanel';
 import { anonymousQuoteAuthors } from './quoteSource';
 import { defaultBrowsing } from '../settings/useBrowsingPreferences';
 
+// Exercise the real demo pagination without the artificial network delay.
+vi.mock(import('../../api/demo'), async (original) => ({
+    ...(await original()),
+    waitForDemo: async () => {},
+}));
+
 const hole: Hole = {
     pid: 39403318,
     text: '出两张今晚的票',
@@ -173,21 +179,26 @@ describe('CommentsPanel', () => {
         mockComments[pid] = Array.from({ length: 32 }, (_, index) => ({
             pid,
             cid: index + 1,
-            name: index === 0 || index === 16 ? 'Alice' : 'Bob',
-            text: index === 0 || index === 16 ? repeatedText : '其他评论',
+            name: index === 0 || index === 29 ? 'Alice' : 'Bob',
+            text: index === 0 || index === 29 ? repeatedText : '其他评论',
             quote: index === 31 ? { name_tag: 'Alice', text: repeatedText } : undefined,
             timestamp: index + 1,
         }));
         try {
             const { onNotice, container } = renderPanel({ ...hole, pid, reply: 32 });
             fireEvent.click(screen.getByRole('radio', { name: '最新' }));
-            fireEvent.click(await screen.findByText(repeatedText));
+            fireEvent.click(await screen.findByRole('button', { name: '定位到 Alice 的原评论' }));
             await waitFor(() => expect(onNotice).toHaveBeenCalledWith('未找到这条引用的原评论'));
             expect(container.querySelector('.is-located')).toBeNull();
         } finally {
             delete mockComments[pid];
         }
     });
+});
+
+it('does not expose an unloaded quoted nickname when nicknames are hidden', () => {
+    const author = anonymousQuoteAuthors([]);
+    expect(author({ cid: 99, name_tag: '未加载的昵称', text: '原文' })).toBe('洞友');
 });
 
 it('re-renders only the affected row when a reply is selected', async () => {

@@ -26,6 +26,8 @@ export function useDiscussionNavigation({
     // Memoized rows keep the actions below stable while still reading the latest feed.
     const holesRef = useRef(holes);
     holesRef.current = holes;
+    const blockingRef = useRef(blocking);
+    blockingRef.current = blocking;
 
     useEffect(() => {
         if (blocking.mode !== 'hide' || !blocking.words.length) return;
@@ -65,6 +67,7 @@ export function useDiscussionNavigation({
 
     const openComments = useCallback(
         (hole: Hole) => {
+            cancelDetailRequest();
             if (commentViewMode === 'modal') {
                 setSelectedHole(hole);
                 return;
@@ -76,7 +79,7 @@ export function useDiscussionNavigation({
                 return next;
             });
         },
-        [commentViewMode],
+        [commentViewMode, cancelDetailRequest],
     );
 
     const closeInlineComments = useCallback((pid: number) => {
@@ -105,6 +108,11 @@ export function useDiscussionNavigation({
                     holesRef.current.find((hole) => hole.pid === pid) ??
                     (await holeCache.load(pid, controller.signal));
                 if (controller.signal.aborted) return;
+                const filter = blockingRef.current;
+                if (filter.mode === 'hide' && filter.match(target)) {
+                    setToast('这条树洞已被屏蔽');
+                    return;
+                }
                 setDetailStack((current) =>
                     current.at(-1)?.pid === target.pid ? current : [...current, target],
                 );
@@ -130,7 +138,7 @@ export function useDiscussionNavigation({
 
     const mapOpenHoles = useCallback((update: (hole: Hole) => Hole) => {
         setSelectedHole((current) => (current ? update(current) : current));
-        setDetailStack((current) => current.map(update));
+        setDetailStack((current) => (current.length ? current.map(update) : current));
     }, []);
 
     return {

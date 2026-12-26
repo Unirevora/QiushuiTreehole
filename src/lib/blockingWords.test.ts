@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Hole } from '../types';
-import { containsBlockingWord, createBlockingFilter, findBlockingWord } from './blockingWords';
+import { createBlockingFilter } from './blockingWords';
 
 function makeHole(text: string): Hole {
     return {
@@ -17,10 +17,9 @@ function makeHole(text: string): Hole {
 describe('blockingWords', () => {
     it('matches case-insensitively and across NFKC width forms', () => {
         const hole = makeHole('推荐一个 ＡＩ 工具，GPT 很强');
-        expect(findBlockingWord(hole, ['gpt'])).toBe('gpt');
-        expect(findBlockingWord(hole.text, ['ai'])).toBe('ai');
-        expect(containsBlockingWord(hole, ['不存在', 'ai'])).toBe(true);
-        expect(findBlockingWord(hole, ['其他'])).toBeUndefined();
+        expect(createBlockingFilter(['gpt'], 'hide').match(hole)).toBe('gpt');
+        expect(createBlockingFilter(['不存在', 'ai'], 'collapse').match(hole)).toBe('ai');
+        expect(createBlockingFilter(['其他'], 'hide').match(hole)).toBeUndefined();
     });
 });
 

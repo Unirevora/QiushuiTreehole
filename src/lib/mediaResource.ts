@@ -59,15 +59,14 @@ export function createMediaPool(revoke: (url: string) => void, maxCached = 0) {
                 if (released) return;
                 released = true;
                 entry.consumers -= 1;
-                if (entry.consumers) return;
+                // A failed request may already have been replaced by a successful retry.
+                if (entry.consumers || entries.get(key) !== entry) return;
                 if (entry.source && maxCached > 0) {
-                    idleKeys.delete(key);
                     idleKeys.add(key);
                     evictOverflow();
                     return;
                 }
-                idleKeys.delete(key);
-                if (entries.get(key) === entry) entries.delete(key);
+                entries.delete(key);
                 entry.controller.abort();
                 if (entry.source) revoke(entry.source);
             },

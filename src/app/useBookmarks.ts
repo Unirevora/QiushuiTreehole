@@ -1,5 +1,5 @@
-import { type Dispatch, type SetStateAction, useCallback, useState } from 'react';
-import { createBookmark, deleteBookmark, setBookmark } from '../api';
+import { type Dispatch, type SetStateAction, useCallback, useEffect, useRef, useState } from 'react';
+import { createBookmark, deleteBookmark, fetchBookmarks, holeCache, setBookmark } from '../api';
 import { withBookmarkState, withoutBookmarkGroup } from '../lib/bookmarks';
 import type { BookmarkGroup, FeedMode, Hole } from '../types';
 
@@ -11,7 +11,6 @@ export function useBookmarks({
     setHoles,
     updateHole,
     mapOpenHoles,
-    setRefreshKey,
     setToast,
 }: {
     mode: FeedMode;
@@ -21,70 +20,86 @@ export function useBookmarks({
     setHoles: Dispatch<SetStateAction<Hole[]>>;
     updateHole: (pid: number, updater: (hole: Hole) => Hole) => void;
     mapOpenHoles: (update: (hole: Hole) => Hole) => void;
-    setRefreshKey: Dispatch<SetStateAction<number>>;
     setToast: (message: string) => void;
 }) {
     const [bookmarkGroups, setBookmarkGroups] = useState<BookmarkGroup[]>([]);
     const [bookmarkBusy, setBookmarkBusy] = useState(false);
     const [bookmarkDeleteTarget, setBookmarkDeleteTarget] = useState<BookmarkGroup | null>(null);
 
-    const toggleBookmarkFor = useCallback(
-        async (hole: Hole, group: BookmarkGroup) => {
-            const previousGroupId = hole.bookmark?.bookmark?.id ?? hole.attention_info?.bookmark_id;
-            const remove = hole.is_follow === 1 && previousGroupId === group.id;
+    const view = useRef({ mode, selectedBookmark });
+    view.current = { mode, selectedBookmark };
+
+    useEffect(() => {
+        let active = true;
+        void fetchBookmarks()
+            .then((groups) => {
+                if (!active) return;
+                // A group can be created before the initial list arrives.
+                setBookmarkGroups((current) => {
+                    const byId = new Map(groups.map((group) => [group.id, group]));
+                    for (const group of current) byId.set(group.id, group);
+                    return [...byId.values()];
+                });
+            })
+            .catch(() => undefined);
+        return () => {
+            active = false;
+        };
+    }, []);
+
+    const addGroup = useCallback(async (name: string) => {
+        const group = await createBookmark(name);
+        setBookmarkGroups((current) =>
+            current.some((item) => item.id === group.id)
+                ? current
+                : [...current, { ...group, hole_count: group.hole_count ?? 0 }],
+        );
+        return group;
+    }, []);
+
+    // Direct bookmarks, moving to a group and creating a group all use the same follow operation.
+    const changeBookmark = useCallback(
+        async (hole: Hole, destination?: BookmarkGroup | string) => {
+            const previousId = hole.bookmark?.bookmark?.id ?? hole.attention_info?.bookmark_id;
+            const followed = hole.is_follow === 1;
             setBookmarkBusy(true);
             try {
-                await setBookmark(hole.pid, group.id, remove, hole.is_follow === 1, () => {
+                const creating = typeof destination === 'string';
+                const group = creating ? await addGroup(destination) : destination;
+                const remove = followed && (!group || (!creating && previousId === group.id));
+                const nextId = remove ? undefined : group?.id;
+                await setBookmark(hole.pid, group?.id, remove, followed, () => {
+                    // Following can succeed even if assigning the new group then fails.
                     updateHole(hole.pid, (current) => withBookmarkState(current, true));
                 });
                 updateHole(hole.pid, (current) => withBookmarkState(current, !remove, group));
-                setBookmarkGroups((current) =>
-                    current.map((item) => {
-                        if (typeof item.hole_count !== 'number') return item;
-                        if (item.id === previousGroupId && (remove || previousGroupId !== group.id)) {
-                            return { ...item, hole_count: Math.max(0, item.hole_count - 1) };
-                        }
-                        if (!remove && item.id === group.id && previousGroupId !== group.id) {
-                            return { ...item, hole_count: item.hole_count + 1 };
-                        }
-                        return item;
-                    }),
-                );
-                if (mode === 'bookmarks' && (remove || (selectedBookmark && selectedBookmark !== group.id))) {
-                    setHoles((current) => current.filter((item) => item.pid !== hole.pid));
-                }
-                setToast(remove ? '已移出收藏夹' : `已保存到「${group.bookmark_name}」`);
-                setBookmarkMenuPid(null);
-            } catch (nextError) {
-                setToast(nextError instanceof Error ? nextError.message : '收藏操作失败');
-            } finally {
-                setBookmarkBusy(false);
-            }
-        },
-        [mode, selectedBookmark, setBookmarkMenuPid, setHoles, setToast, updateHole],
-    );
-
-    const toggleBookmarkDirect = useCallback(
-        async (hole: Hole) => {
-            const remove = hole.is_follow === 1;
-            const previousGroupId = hole.bookmark?.bookmark?.id ?? hole.attention_info?.bookmark_id;
-            setBookmarkBusy(true);
-            try {
-                await setBookmark(hole.pid, undefined, remove, hole.is_follow === 1);
-                updateHole(hole.pid, (current) => withBookmarkState(current, !remove));
-                if (remove && previousGroupId !== undefined) {
+                if (previousId !== nextId) {
                     setBookmarkGroups((current) =>
-                        current.map((item) =>
-                            item.id === previousGroupId && typeof item.hole_count === 'number'
-                                ? { ...item, hole_count: Math.max(0, item.hole_count - 1) }
-                                : item,
-                        ),
+                        current.map((item) => {
+                            if (typeof item.hole_count !== 'number') return item;
+                            if (item.id === previousId)
+                                return { ...item, hole_count: Math.max(0, item.hole_count - 1) };
+                            if (item.id === nextId) return { ...item, hole_count: item.hole_count + 1 };
+                            return item;
+                        }),
                     );
                 }
-                if (mode === 'bookmarks' && remove) {
+                // Navigation can finish before this write. Only remove from a currently filtered list.
+                const latest = view.current;
+                if (
+                    latest.mode === 'bookmarks' &&
+                    (remove || (latest.selectedBookmark !== undefined && latest.selectedBookmark !== nextId))
+                ) {
                     setHoles((current) => current.filter((item) => item.pid !== hole.pid));
                 }
-                setToast(remove ? '已取消收藏' : '已收藏');
+                const message = group
+                    ? remove
+                        ? '已移出收藏夹'
+                        : `${creating ? '已创建并保存' : '已保存'}到「${group.bookmark_name}」`
+                    : remove
+                      ? '已取消收藏'
+                      : '已收藏';
+                setToast(message);
                 setBookmarkMenuPid(null);
             } catch (nextError) {
                 setToast(nextError instanceof Error ? nextError.message : '收藏操作失败');
@@ -92,53 +107,14 @@ export function useBookmarks({
                 setBookmarkBusy(false);
             }
         },
-        [mode, setBookmarkMenuPid, setHoles, setToast, updateHole],
-    );
-
-    const createBookmarkFor = useCallback(
-        async (hole: Hole, name: string) => {
-            setBookmarkBusy(true);
-            try {
-                const previousGroupId = hole.bookmark?.bookmark?.id ?? hole.attention_info?.bookmark_id;
-                const group = await createBookmark(name);
-                setBookmarkGroups((current) => [...current, { ...group, hole_count: 0 }]);
-                await setBookmark(hole.pid, group.id, false, hole.is_follow === 1, () => {
-                    updateHole(hole.pid, (current) => withBookmarkState(current, true));
-                });
-                updateHole(hole.pid, (current) => withBookmarkState(current, true, group));
-                setBookmarkGroups((current) =>
-                    current.map((item) => {
-                        if (item.id === group.id) return { ...item, hole_count: 1 };
-                        if (item.id === previousGroupId && typeof item.hole_count === 'number') {
-                            return { ...item, hole_count: Math.max(0, item.hole_count - 1) };
-                        }
-                        return item;
-                    }),
-                );
-                if (mode === 'bookmarks' && selectedBookmark && selectedBookmark !== group.id) {
-                    setHoles((current) => current.filter((item) => item.pid !== hole.pid));
-                }
-                setToast(`已创建并保存到「${name}」`);
-                setBookmarkMenuPid(null);
-            } catch (nextError) {
-                setToast(nextError instanceof Error ? nextError.message : '创建收藏夹失败');
-            } finally {
-                setBookmarkBusy(false);
-            }
-        },
-        [mode, selectedBookmark, setBookmarkMenuPid, setHoles, setToast, updateHole],
+        [addGroup, setBookmarkMenuPid, setHoles, setToast, updateHole],
     );
 
     const createEmptyBookmark = useCallback(
         async (name: string) => {
             setBookmarkBusy(true);
             try {
-                const group = await createBookmark(name);
-                setBookmarkGroups((current) =>
-                    current.some((item) => item.id === group.id)
-                        ? current
-                        : [...current, { ...group, hole_count: group.hole_count ?? 0 }],
-                );
+                await addGroup(name);
                 setToast(`已创建收藏夹「${name}」`);
                 return true;
             } catch (nextError) {
@@ -148,7 +124,7 @@ export function useBookmarks({
                 setBookmarkBusy(false);
             }
         },
-        [setToast],
+        [addGroup, setToast],
     );
 
     const deleteBookmarkGroup = useCallback(async () => {
@@ -158,12 +134,11 @@ export function useBookmarks({
         try {
             await deleteBookmark(group.id);
             setBookmarkGroups((current) => current.filter((item) => item.id !== group.id));
-            setHoles((current) => current.map((hole) => withoutBookmarkGroup(hole, group.id)));
-            mapOpenHoles((hole) => withoutBookmarkGroup(hole, group.id));
-            if (selectedBookmark === group.id) {
-                setSelectedBookmark(undefined);
-                setRefreshKey((key) => key + 1);
-            }
+            const detach = (hole: Hole) => withoutBookmarkGroup(hole, group.id);
+            holeCache.updateAll(detach);
+            setHoles((current) => current.map(detach));
+            mapOpenHoles(detach);
+            setSelectedBookmark((current) => (current === group.id ? undefined : current));
             setToast(`已删除收藏夹「${group.bookmark_name}」`);
             return true;
         } catch (nextError) {
@@ -172,26 +147,14 @@ export function useBookmarks({
         } finally {
             setBookmarkBusy(false);
         }
-    }, [
-        bookmarkBusy,
-        bookmarkDeleteTarget,
-        mapOpenHoles,
-        selectedBookmark,
-        setHoles,
-        setRefreshKey,
-        setSelectedBookmark,
-        setToast,
-    ]);
+    }, [bookmarkBusy, bookmarkDeleteTarget, mapOpenHoles, setHoles, setSelectedBookmark, setToast]);
 
     return {
         bookmarkGroups,
-        setBookmarkGroups,
         bookmarkBusy,
         bookmarkDeleteTarget,
         setBookmarkDeleteTarget,
-        toggleBookmarkFor,
-        toggleBookmarkDirect,
-        createBookmarkFor,
+        changeBookmark,
         createEmptyBookmark,
         deleteBookmarkGroup,
     };

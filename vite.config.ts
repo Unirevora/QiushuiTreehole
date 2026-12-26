@@ -11,13 +11,18 @@ const updateUrl = `${repository}/releases/latest/download/QiushuiTreehole.user.j
 const emblem = readFileSync(new URL('./src/assets/PKU.svg', import.meta.url));
 const icon = `data:image/svg+xml;base64,${emblem.toString('base64')}`;
 
-export default defineConfig(({ command }) => ({
+export default defineConfig(({ command, mode }) => ({
     define: {
         __APP_VERSION__: JSON.stringify(version),
         __PUBLIC_USERSCRIPT__: JSON.stringify(isUserscript && command === 'build'),
     },
     build: {
         minify: 'oxc',
+        // The responsive test page and benchmarks are never entry points in either public build.
+        ...(mode === 'browser' &&
+            !isUserscript && {
+                rolldownOptions: { input: ['index.html', 'scripts/browser.html'] },
+            }),
     },
     plugins: [
         react(),

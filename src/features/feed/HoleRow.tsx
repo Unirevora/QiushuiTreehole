@@ -36,9 +36,11 @@ function referencedPidFor(hole: Hole) {
     if (Number.isSafeInteger(explicitPid) && explicitPid > 0 && explicitPid !== hole.pid) return explicitPid;
     const mentionPid = Number(String(hole.mention ?? '').split(',')[0]);
     if (Number.isSafeInteger(mentionPid) && mentionPid > 0 && mentionPid !== hole.pid) return mentionPid;
-    const match = hole.text.match(/(?:^|[^\d])#?(\d{5,})(?!\d)/);
+    const match = displayText(hole.text).match(/(?:^|[^\d])#?(\d{5,})(?!\d)/);
     const inferredPid = Number(match?.[1]);
-    return Number.isSafeInteger(inferredPid) && inferredPid !== hole.pid ? inferredPid : undefined;
+    return Number.isSafeInteger(inferredPid) && inferredPid > 0 && inferredPid !== hole.pid
+        ? inferredPid
+        : undefined;
 }
 
 export const HoleRow = memo(function HoleRow({
@@ -54,10 +56,8 @@ export const HoleRow = memo(function HoleRow({
     onOpenComments,
     openCommentsOnCardClick = true,
     onOpenBookmarkMenu,
-    onToggleBookmarkDirect,
+    onChangeBookmark,
     onOpenCopyMenu,
-    onToggleBookmark,
-    onCreateBookmark,
     onCopy,
     onTogglePraise,
     onReport,
@@ -80,10 +80,8 @@ export const HoleRow = memo(function HoleRow({
     onOpenComments: () => void;
     openCommentsOnCardClick?: boolean;
     onOpenBookmarkMenu: () => void;
-    onToggleBookmarkDirect: () => void;
+    onChangeBookmark: (destination?: BookmarkGroup | string) => void;
     onOpenCopyMenu: () => void;
-    onToggleBookmark: (group: BookmarkGroup) => void;
-    onCreateBookmark: (name: string) => void;
     onCopy: (includeComments: boolean) => void;
     onTogglePraise: () => void;
     onReport: (target: ReportTarget) => void;
@@ -178,10 +176,12 @@ export const HoleRow = memo(function HoleRow({
                         ))}
                     {referencedPid && (
                         <QuotedHole
+                            key={referencedPid}
                             pid={referencedPid}
-                            initialHole={hole.children ?? hole.mentionInfo}
+                            initialHole={
+                                hole.children?.pid === referencedPid ? hole.children : hole.mentionInfo
+                            }
                             onOpen={onOpenReferencedHole}
-                            onPid={onOpenReferencedHole}
                             highlightTerms={highlightTerms}
                             blocking={blocking}
                             onCopyPid={onCopyPid}
@@ -218,7 +218,7 @@ export const HoleRow = memo(function HoleRow({
                         disabled={bookmarkBusy}
                         onClick={(event) => {
                             event.stopPropagation();
-                            onToggleBookmarkDirect();
+                            onChangeBookmark();
                         }}
                     >
                         {hole.is_follow ? (
@@ -249,8 +249,8 @@ export const HoleRow = memo(function HoleRow({
                             hole={hole}
                             groups={bookmarkGroups}
                             busy={bookmarkBusy}
-                            onSelect={onToggleBookmark}
-                            onCreate={onCreateBookmark}
+                            onSelect={onChangeBookmark}
+                            onCreate={onChangeBookmark}
                         />
                     )}
                 </div>

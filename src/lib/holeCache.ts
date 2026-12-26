@@ -1,60 +1,73 @@
 import type { Hole } from '../types';
+import { createTtlCache } from './ttlCache';
 
-const HOLE_CACHE_TTL_MS = 30_000;
-const HOLE_CACHE_LIMIT = 48;
+type Edit = (hole: Hole) => Hole;
 type PendingHole = {
     result: Promise<Hole>;
     controller: AbortController;
     consumers: number;
+    resolve: (hole: Hole) => void;
+    edits: Edit[];
 };
 
 export function createHoleCache(
     loader: (pid: number, signal?: AbortSignal) => Promise<Hole>,
     now: () => number = Date.now,
 ) {
-    const cached = new Map<number, { hole: Hole; at: number }>();
+    const cached = createTtlCache<number, Hole>(48, 30_000, now);
     const pending = new Map<number, PendingHole>();
 
-    function read(pid: number): Hole | undefined {
-        const entry = cached.get(pid);
-        if (!entry) return undefined;
-        if (now() - entry.at >= HOLE_CACHE_TTL_MS) {
-            cached.delete(pid);
-            return undefined;
-        }
-        return entry.hole;
+    function store(pid: number, hole: Hole) {
+        const entry = pending.get(pid);
+        const next = entry?.edits.reduce((current, edit) => edit(current), hole) ?? hole;
+        cached.write(pid, next);
+        if (!entry) return;
+        pending.delete(pid);
+        entry.resolve(next);
     }
 
     function write(hole: Hole) {
-        cached.delete(hole.pid);
-        cached.set(hole.pid, { hole, at: now() });
-        if (cached.size > HOLE_CACHE_LIMIT) {
-            const oldest = cached.keys().next();
-            if (!oldest.done) cached.delete(oldest.value);
-        }
+        // An embedded post can satisfy readers before the detail request finishes.
+        const request = pending.get(hole.pid);
+        store(hole.pid, hole);
+        request?.controller.abort();
+    }
+
+    function update(pid: number, edit: Edit) {
+        cached.update(pid, edit);
+        pending.get(pid)?.edits.push(edit);
+    }
+
+    function updateAll(edit: Edit) {
+        for (const pid of cached.keys()) cached.update(pid, edit);
+        for (const entry of pending.values()) entry.edits.push(edit);
+    }
+
+    function startLoad(pid: number): PendingHole {
+        const controller = new AbortController();
+        let resolve!: (hole: Hole) => void;
+        const result = new Promise<Hole>((accept, reject) => {
+            resolve = accept;
+            loader(pid, controller.signal)
+                .then((hole) => {
+                    if (controller.signal.aborted) return reject(controller.signal.reason);
+                    store(pid, hole);
+                })
+                .catch(reject);
+        }).finally(() => {
+            if (pending.get(pid) === entry) pending.delete(pid);
+        });
+        const entry: PendingHole = { result, controller, consumers: 0, resolve, edits: [] };
+        pending.set(pid, entry);
+        return entry;
     }
 
     function load(pid: number, signal?: AbortSignal): Promise<Hole> {
         if (signal?.aborted) return Promise.reject(new DOMException('Aborted', 'AbortError'));
-        const hit = read(pid);
+        const hit = cached.read(pid);
         if (hit) return Promise.resolve(hit);
 
-        let inflight = pending.get(pid);
-        if (!inflight) {
-            const controller = new AbortController();
-            const result = loader(pid, controller.signal)
-                .then((hole) => {
-                    if (!controller.signal.aborted) write(hole);
-                    return hole;
-                })
-                .finally(() => {
-                    if (pending.get(pid) === inflight) pending.delete(pid);
-                });
-            inflight = { result, controller, consumers: 0 };
-            pending.set(pid, inflight);
-        }
-
-        const entry = inflight;
+        const entry = pending.get(pid) ?? startLoad(pid);
         entry.consumers += 1;
         if (!signal) return entry.result;
         return new Promise<Hole>((resolve, reject) => {
@@ -79,5 +92,5 @@ export function createHoleCache(
         });
     }
 
-    return { read, write, load };
+    return { read: cached.read, write, update, updateAll, load };
 }

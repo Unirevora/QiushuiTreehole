@@ -1,5 +1,5 @@
-import { useState } from 'react';
 // @vitest-environment jsdom
+import { useState } from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
 import { BrowsingDialog } from './BrowsingDialog';
@@ -52,6 +52,23 @@ it('keeps browsing changes local until save and uses the existing comment switch
 it('falls back to the original feed for malformed stored preferences', () => {
     localStorage.setItem('qiushui-treehole-browsing', '{');
     expect(readBrowsingPreferences()).toEqual(defaultBrowsing);
+});
+
+it('keeps the previous layout and editable draft if saving the comment mode fails', () => {
+    const toggle = vi.fn().mockImplementationOnce(() => {
+        throw new Error('Storage disabled');
+    });
+    render(<Preview toggle={toggle} />);
+    const click = (text: string) => fireEvent.click(screen.getByText(text));
+    click('打开');
+    click('相册');
+    click('在树洞下展开评论');
+    click('保存');
+    expect(screen.getByRole('alert')).toBeTruthy();
+    expect(localStorage.getItem('qiushui-treehole-browsing')).toBeNull();
+    click('保存');
+    expect(readBrowsingPreferences().imageLayout).toBe('album');
+    expect(toggle).toHaveBeenCalledTimes(2);
 });
 
 it('keeps existing feed choices when adding thread preferences', () => {

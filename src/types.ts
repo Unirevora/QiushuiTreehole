@@ -42,7 +42,7 @@ export interface PostingIdentity {
     audit_status?: string;
 }
 
-export interface IdentityInfo {
+interface IdentityInfo {
     department?: string;
     gender?: string;
     level?: string;

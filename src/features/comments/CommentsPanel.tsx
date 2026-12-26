@@ -146,7 +146,7 @@ export function CommentsPanel({
         async ({ cid, quote }: TreeholeComment) => {
             if (!quote || locatingCid !== null || loadingMore) return;
             const findSource = createQuoteSourceFinder(cid, quote);
-            let source = findSource(comments);
+            let source = findSource(comments, hasMore);
             if (source === undefined && hasMore) {
                 setLocatingCid(cid);
                 try {

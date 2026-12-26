@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
 
-export interface ScoreTone {
+interface ScoreTone {
     hue: number;
 }
 

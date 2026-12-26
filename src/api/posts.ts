@@ -5,12 +5,11 @@ import { isDemo, waitForDemo } from './demo';
 import { unwrapPage, type ApiPage } from './pagination';
 import { chapiRequest } from './transport';
 
-export interface FeedRequest {
+interface FeedRequest {
     mode: FeedMode;
     page: number;
     limit: number;
     keyword?: string;
-    pid?: number;
     label?: number;
     bookmarkId?: number;
     exclusiveId?: number;
@@ -40,7 +39,7 @@ export async function fetchFeed(options: FeedRequest): Promise<PageResult<Hole>>
     }
     if (isDemo) {
         await waitForDemo(options.signal);
-        let items = [...mockHoles];
+        let items = mockHoles;
         if (options.mode === 'bookmarks') items = items.filter((hole) => hole.is_follow);
         if (options.mode === 'bounty') items = items.filter((hole) => hole.kind === 1);
         if (options.mode === 'mine')
@@ -48,7 +47,6 @@ export async function fetchFeed(options: FeedRequest): Promise<PageResult<Hole>>
         if (options.bookmarkId) {
             items = items.filter((hole) => hole.bookmark?.bookmark?.id === options.bookmarkId);
         }
-        if (options.pid) items = items.filter((hole) => hole.pid === options.pid);
         if (options.keyword) {
             const keyword = options.keyword.replace(/^#/, '').toLocaleLowerCase();
             items = items.filter(
@@ -66,11 +64,6 @@ export async function fetchFeed(options: FeedRequest): Promise<PageResult<Hole>>
             total: items.length,
             lastPage: Math.max(1, Math.ceil(items.length / options.limit)),
         };
-    }
-
-    if (options.pid) {
-        const hole = await fetchHole(options.pid, options.signal);
-        return { items: [hole], total: 1, lastPage: 1 };
     }
 
     const query = new URLSearchParams({
@@ -108,7 +101,7 @@ export async function fetchFeed(options: FeedRequest): Promise<PageResult<Hole>>
     };
 }
 
-export async function fetchHole(pid: number, signal?: AbortSignal): Promise<Hole> {
+async function fetchHole(pid: number, signal?: AbortSignal): Promise<Hole> {
     if (isDemo) {
         await waitForDemo(signal);
         const hole = mockHoles.find((item) => item.pid === pid);

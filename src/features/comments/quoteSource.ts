@@ -12,7 +12,7 @@ export function anonymousQuoteAuthors(comments: readonly TreeholeComment[]) {
         byName.set(label, previous && previous !== anonymous ? '洞友' : anonymous);
     }
     return (quote: NonNullable<TreeholeComment['quote']>) =>
-        (quote.cid ? byId.get(quote.cid) : undefined) ?? byName.get(quote.name_tag);
+        (quote.cid ? byId.get(quote.cid) : byName.get(quote.name_tag)) ?? '洞友';
 }
 
 /** A legacy text quote is valid only when its author/text pair is unambiguous across pages. */

@@ -5,9 +5,7 @@ export interface ParsedQuery {
     orQueries: string[];
     excludes: string[];
     normalizedExcludes: string[];
-    backendQuery: string;
     backendQueries: string[];
-    pid?: number;
 }
 
 export function normalizeSearchText(value: unknown) {
@@ -60,7 +58,6 @@ export function parseQuery(source: string): ParsedQuery {
     );
     const baseQuery = orQueries.join(' | ');
     const excludedTerms = uniqueTerms(excludes);
-    const directPid = orQueries.length === 1 ? orQueries[0].match(/^#?(\d+)$/) : null;
     const backendQueries = orQueries.length
         ? orQueries.map((query) => query.match(/^#?(\d+)$/)?.[1] ?? query)
         : [''];
@@ -75,9 +72,7 @@ export function parseQuery(source: string): ParsedQuery {
         // A typed PID remains a keyword search so the API can return both the
         // original hole and holes that reference it. Exact navigation is handled
         // separately by the UI.
-        backendQuery: backendQueries[0],
-        backendQueries,
-        pid: directPid ? Number(directPid[1]) : undefined,
+        backendQueries: [...new Set(backendQueries)],
     };
 }
 

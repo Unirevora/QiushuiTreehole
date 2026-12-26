@@ -1,10 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import {
-    createFeedBranches,
-    describeFeedFailures,
-    fetchNextFeedBatch,
-    waitForRequestInterval,
-} from './feedPagination';
+import { createFeedBranches, describeFeedFailures, fetchNextFeedBatch } from './feedPagination';
 
 interface Item {
     pid: number;
@@ -123,18 +118,62 @@ describe('fetchNextFeedBatch', () => {
 
         expect(first.results.map((result) => result.keyword)).toEqual(['healthy']);
         expect(first.failures).toEqual([{ keyword: 'broken', page: 1, message: 'temporary failure' }]);
+        expect(second.failures).toEqual(first.failures);
         expect(second.results.map((result) => [result.keyword, result.page])).toEqual([['healthy', 2]]);
         expect(calls).toEqual(['broken:1', 'healthy:1', 'healthy:2']);
         expect(second.hasMore).toBe(false);
     });
 
+    it('does not advance an aborted branch or overwrite pacing if transport ignores cancellation', async () => {
+        const controller = new AbortController();
+        const branches = createFeedBranches(['old']);
+        const pacing = { lastRequestFinishedAt: 10 };
+        const result = fetchNextFeedBatch({
+            branches,
+            pageSize: 8,
+            signal: controller.signal,
+            pacing,
+            now: () => 1_000,
+            request: async () => {
+                controller.abort();
+                return { items: [{ pid: 1 }], total: 1, lastPage: 1 };
+            },
+        });
+
+        await expect(result).rejects.toMatchObject({ name: 'AbortError' });
+        expect(branches.get('old')).toMatchObject({ nextPage: 1, exhausted: false });
+        expect(pacing.lastRequestFinishedAt).toBe(10);
+    });
+
+    it('stops retrying failed branches even if transport gives no error message', async () => {
+        const result = await fetchNextFeedBatch({
+            branches: createFeedBranches(['empty']),
+            pageSize: 8,
+            signal: new AbortController().signal,
+            request: async () => {
+                throw new Error();
+            },
+        });
+        expect(result.hasMore).toBe(false);
+        expect(result.failures).toEqual([{ keyword: 'empty', page: 1, message: '请求失败' }]);
+    });
+
     it('cancels an interval wait when the search is aborted', async () => {
         const controller = new AbortController();
-        const waiting = waitForRequestInterval(200, controller.signal);
+        const request = vi.fn();
+        const waiting = fetchNextFeedBatch({
+            branches: createFeedBranches(['old']),
+            pageSize: 8,
+            signal: controller.signal,
+            request,
+            pacing: { lastRequestFinishedAt: 10 },
+            now: () => 10,
+        });
 
         controller.abort();
 
         await expect(waiting).rejects.toMatchObject({ name: 'AbortError' });
+        expect(request).not.toHaveBeenCalled();
     });
 
     it('distinguishes partial failures from a fully failed first batch', () => {

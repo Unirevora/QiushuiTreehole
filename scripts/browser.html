@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>秋水 · 内置浏览器验收</title>
+    <style>
+      body {
+        margin: 0;
+        background: #e6e3de;
+        color: #302d2a;
+        font: 14px system-ui;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 16px;
+        background: #fffaf5;
+        flex-wrap: wrap;
+      }
+      button,
+      a {
+        font: inherit;
+        color: inherit;
+      }
+      button {
+        border: 0;
+        border-radius: 6px;
+        background: #eee9e3;
+        padding: 6px 12px;
+        cursor: pointer;
+      }
+      button[aria-pressed='true'] {
+        background: #a43125;
+        color: white;
+      }
+      output {
+        margin-left: auto;
+        font-variant-numeric: tabular-nums;
+      }
+      pre {
+        margin: 0;
+        padding: 12px;
+        font-size: 13px;
+        line-height: 1.6;
+        overflow: auto;
+      }
+      main {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        justify-items: center;
+        overflow: hidden;
+      }
+      iframe {
+        display: block;
+        border: 0;
+        transform-origin: top center;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <strong>秋水 · 本地验收</strong>
+      <button data-size="1440,900">桌面 1440</button>
+      <button data-size="900,900">平板 900</button>
+      <button data-size="390,844">手机 390</button>
+      <button id="benchmark">运行性能基准</button>
+      <a href="/">原尺寸</a>
+      <output aria-live="polite">等待首屏</output>
+    </header>
+    <pre hidden></pre>
+    <main><iframe title="秋水本地演示" src="/"></iframe></main>
+    <script type="module" src="/src/test/browser.ts"></script>
+  </body>
+</html>

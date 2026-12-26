@@ -16,11 +16,11 @@ function compileWords(words: readonly string[]) {
 /** One rule set per preferences snapshot. Hole objects are shared by the feed, cards and discussion view. */
 export function createBlockingFilter(words: string[], mode: BlockingWordMode) {
     const find = compileWords(words);
-    const matches = new WeakMap<Hole, { text: string; word?: string }>();
+    const matches = new WeakMap<Partial<Hole>, { text?: string; word?: string }>();
     return {
         words,
         mode,
-        match(hole: Hole) {
+        match(hole: Partial<Hole>) {
             if (!words.length) return undefined;
             const previous = matches.get(hole);
             if (previous && previous.text === hole.text) return previous.word;
@@ -31,13 +31,3 @@ export function createBlockingFilter(words: string[], mode: BlockingWordMode) {
     };
 }
 export type BlockingFilter = ReturnType<typeof createBlockingFilter>;
-
-export function findBlockingWord(holeOrText: unknown, words: readonly string[]) {
-    const text =
-        holeOrText && typeof holeOrText === 'object' && 'text' in holeOrText ? holeOrText.text : holeOrText;
-    return compileWords(words)(text);
-}
-
-export function containsBlockingWord(hole: Hole, words: readonly string[]) {
-    return Boolean(findBlockingWord(hole, words));
-}

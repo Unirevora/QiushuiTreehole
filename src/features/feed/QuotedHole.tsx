@@ -10,7 +10,6 @@ export function QuotedHole({
     pid,
     initialHole,
     onOpen,
-    onPid,
     highlightTerms,
     blocking,
     onCopyPid,
@@ -18,26 +17,26 @@ export function QuotedHole({
     pid: number;
     initialHole?: Hole;
     onOpen: (pid: number) => void;
-    onPid: (pid: number) => void;
     highlightTerms?: readonly string[];
     blocking: BlockingFilter;
     onCopyPid: (pid: number) => void;
 }) {
-    const [hole, setHole] = useState<Hole | undefined>(() =>
-        initialHole?.pid === pid ? initialHole : holeCache.read(pid),
+    const [hole, setHole] = useState<Hole | undefined>(
+        () => holeCache.read(pid) ?? (initialHole?.pid === pid ? initialHole : undefined),
     );
     const [showBlockedContent, setShowBlockedContent] = useState(false);
     const blockedWord = hole && blocking.match(hole);
 
     useEffect(() => {
-        if (initialHole?.pid === pid) {
-            holeCache.write(initialHole);
-            setHole(initialHole);
-            return;
-        }
+        // A local edit may be newer than the snapshot embedded in the quoting post.
         const cached = holeCache.read(pid);
         if (cached) {
             setHole(cached);
+            return;
+        }
+        if (initialHole?.pid === pid) {
+            holeCache.write(initialHole);
+            setHole(initialHole);
             return;
         }
         const controller = new AbortController();
@@ -80,7 +79,7 @@ export function QuotedHole({
                 />
             ) : (
                 <>
-                    <QuoteText text={hole.text} onPid={onPid} highlightTerms={highlightTerms} />
+                    <QuoteText text={hole.text} onPid={onOpen} highlightTerms={highlightTerms} />
                     {hole.type === 'image' && <PostImage pid={hole.pid} />}
                 </>
             )}

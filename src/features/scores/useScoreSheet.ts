@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { fetchScoreSheet, type ScoreSheetResult } from '../../api/scores';
 import type { ScoreSheet } from '../../lib/scores';
 
-export type ScoreSheetStatus = 'idle' | 'loading' | 'ready' | 'verification' | 'error';
+type ScoreSheetStatus = 'idle' | 'loading' | 'ready' | 'verification' | 'error';
 
 /**
  * 成绩按需读取：打开面板时才请求，关闭即清空，不在页面里保留任何成绩数据。

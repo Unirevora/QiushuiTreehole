@@ -65,11 +65,13 @@
 ```sh
 bun install --frozen-lockfile
 bun run dev
-bun run check
-bun run build:userscript
+bun run verify
+bun run test:browser
 ```
 
-`bun run test` 会运行应用与发版脚本的全部测试。组件测试使用 jsdom 与 Testing Library，在测试文件首行用 `// @vitest-environment jsdom` 声明环境，浏览器 API 的替身集中在 `src/test/setup.ts`。提交前可用 `bun run format` 整理格式，用 `bun run check` 一次检查格式、Lint 和测试。
+`bun run check` 检查格式、Lint、类型和全部 Vitest 测试。`bun run verify` 还会构建验收页和用户脚本，并校验安装包。单独运行 `bun run test` 可验证应用和发布脚本。
+
+浏览器测试只用 Codex 内置浏览器。运行 `bun run test:browser` 后打开 [验收页](http://127.0.0.1:5178/scripts/browser.html)，切换屏宽、检查交互或运行性能基准。验收步骤与用例见 [测试指南](./docs/TESTING.md)，项目协作约定见 [AGENTS.md](./AGENTS.md)。
 
 构建产物为 `dist/QiushuiTreehole.user.js`。发布流程、发布演练和故障恢复见 [发版说明](./docs/RELEASE.md)。
 

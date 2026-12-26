@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { checkReleaseUpdate } from '../../lib/releaseUpdate';
 
-export type ReleaseUpdateState = {
+type ReleaseUpdateState = {
     status: 'checking' | 'failed' | 'ready';
     version?: string;
     installUrl?: string;

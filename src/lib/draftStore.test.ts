@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
     clearComposerDraft,
     parseComposerDraft,
@@ -57,9 +57,35 @@ describe('composer draft storage', () => {
         expect(storage.entries.has('qiushui-treehole-composer-draft')).toBe(false);
     });
 
+    it('never restores a legacy draft after publishing or clearing a draft', () => {
+        const key = 'treehole-art-composer-draft';
+        const legacy = JSON.stringify({ text: '旧草稿' });
+        const storage = createStorage({ [key]: legacy });
+        expect(readComposerDraft(storage).text).toBe('旧草稿');
+        writeComposerDraft({ text: '更新的草稿', identityTypes: [] }, storage);
+        clearComposerDraft(storage);
+        expect(readComposerDraft(storage).text).toBe('');
+        expect(storage.getItem(key)).toBe(legacy);
+    });
+
+    it('does not break typing, unmounting or a successful post when storage throws', () => {
+        const fail = () => {
+            throw new Error('Storage disabled');
+        };
+        const blocked = { getItem: fail, setItem: fail, removeItem: fail };
+        expect(readComposerDraft(blocked)).toEqual({ text: '', identityTypes: [] });
+        expect(() => writeComposerDraft({ text: '草稿', identityTypes: [] }, blocked)).not.toThrow();
+        expect(() => clearComposerDraft(blocked)).not.toThrow();
+    });
+
     it('reads an empty draft when storage is unavailable', () => {
-        expect(readComposerDraft(undefined)).toEqual({ text: '', identityTypes: [] });
-        expect(() => writeComposerDraft({ text: '草稿', identityTypes: [] }, undefined)).not.toThrow();
-        expect(() => clearComposerDraft(undefined)).not.toThrow();
+        vi.stubGlobal('localStorage', undefined);
+        try {
+            expect(readComposerDraft()).toEqual({ text: '', identityTypes: [] });
+            expect(() => writeComposerDraft({ text: '草稿', identityTypes: [] })).not.toThrow();
+            expect(() => clearComposerDraft()).not.toThrow();
+        } finally {
+            vi.unstubAllGlobals();
+        }
     });
 });

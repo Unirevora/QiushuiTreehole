@@ -59,6 +59,17 @@ describe('useUnreadNotifications', () => {
         expect(countUnread).toHaveBeenCalledTimes(2);
     });
 
+    it('keeps the last known count for a category when its refresh fails', async () => {
+        const { result } = renderHook(() => useUnreadNotifications());
+        await flush();
+        countUnread.mockRejectedValueOnce(new Error('离线')).mockResolvedValueOnce(4);
+        await act(result.current.refreshUnreadCount);
+        expect(result.current.unreadNotifications).toBe(6);
+        countUnread.mockResolvedValueOnce(NaN).mockResolvedValueOnce(-1);
+        await act(result.current.refreshUnreadCount);
+        expect(result.current.unreadNotifications).toBe(6);
+    });
+
     it('ignores a slower earlier response', async () => {
         let releaseFirst = () => undefined as void;
         countUnread.mockImplementationOnce(

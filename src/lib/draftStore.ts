@@ -1,6 +1,6 @@
-import { readPreference, removePreference, writePreference } from './preferences';
+import { readPreference, tryRemovePreference, tryWritePreference } from './preferences';
 
-export interface ComposerDraft {
+interface ComposerDraft {
     text: string;
     exclusiveId?: number;
     identityTypes: number[];
@@ -13,10 +13,6 @@ const MAX_DRAFT_TEXT = 5000;
 const MAX_IDENTITY_TYPES = 8;
 
 export const emptyComposerDraft: ComposerDraft = { text: '', identityTypes: [] };
-
-function defaultStorage(): DraftStorage | undefined {
-    return typeof localStorage === 'undefined' ? undefined : localStorage;
-}
 
 function normalizeIdentityTypes(value: unknown): number[] {
     if (!Array.isArray(value)) return [];
@@ -47,27 +43,22 @@ export function parseComposerDraft(raw: string | null | undefined): ComposerDraf
     };
 }
 
-export function isEmptyComposerDraft(draft: ComposerDraft) {
+function isEmptyComposerDraft(draft: ComposerDraft) {
     return !draft.text && draft.exclusiveId === undefined && !draft.identityTypes.length;
 }
 
-export function readComposerDraft(storage: DraftStorage | undefined = defaultStorage()): ComposerDraft {
-    if (!storage) return { ...emptyComposerDraft };
+export function readComposerDraft(storage?: DraftStorage): ComposerDraft {
     return parseComposerDraft(readPreference('composer-draft', storage));
 }
 
-export function writeComposerDraft(
-    draft: ComposerDraft,
-    storage: DraftStorage | undefined = defaultStorage(),
-) {
-    if (!storage) return;
+export function writeComposerDraft(draft: ComposerDraft, storage?: DraftStorage) {
     if (isEmptyComposerDraft(draft)) {
         clearComposerDraft(storage);
         return;
     }
-    writePreference('composer-draft', JSON.stringify(draft), storage);
+    tryWritePreference('composer-draft', JSON.stringify(draft), storage);
 }
 
-export function clearComposerDraft(storage: DraftStorage | undefined = defaultStorage()) {
-    if (storage) removePreference('composer-draft', storage);
+export function clearComposerDraft(storage?: DraftStorage) {
+    tryRemovePreference('composer-draft', storage);
 }

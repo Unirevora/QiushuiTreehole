@@ -35,6 +35,28 @@ function ColorPreview() {
     );
 }
 
+test('unavailable storage permits a temporary theme but keeps failed preference saves open', async () => {
+    const fail = () => {
+        throw new Error('Storage disabled');
+    };
+    vi.stubGlobal('localStorage', { getItem: fail, setItem: fail });
+    const onNotice = vi.fn();
+    const theme = renderHook(() => useTheme(onNotice));
+    expect(theme.result.current.themeMode).toBe('system');
+    act(() => theme.result.current.cycleTheme());
+    expect(theme.result.current.themeMode).toBe('dark');
+    expect(onNotice).toHaveBeenCalledOnce();
+    theme.unmount();
+
+    const view = render(<ColorPreview />);
+    await act(async () => {});
+    fireEvent.click(view.getByText('未名蓝'));
+    fireEvent.click(view.getByText('保存'));
+    expect(view.getByRole('alert').textContent).toContain('未能保存偏好');
+    expect(view.getByRole('dialog').hasAttribute('open')).toBe(true);
+    expect(document.documentElement.style.getPropertyValue('--custom-dark-accent')).toBe('#9fb0c3');
+});
+
 test('theme previews are reversible and invalid hex input cannot be saved', async () => {
     const view = render(<ColorPreview />);
     await act(async () => {});
@@ -85,6 +107,25 @@ test('moon modes preview live, cancel reverts, and the backdrop saves the chosen
     fireEvent.pointerDown(dialog);
     fireEvent.click(dialog);
     expect(localStorage.getItem(key)).toBe('dark');
+});
+
+test('a failed color write rolls back the mode and cancel still restores the original appearance', async () => {
+    const key = 'qiushui-treehole-theme';
+    localStorage.setItem(key, 'light');
+    const view = render(<ColorPreview />);
+    await act(async () => {});
+    fireEvent.click(view.getByText('月之暗面'));
+    fireEvent.click(view.getByText('未名蓝'));
+    const set = localStorage.setItem.bind(localStorage);
+    vi.spyOn(localStorage, 'setItem').mockImplementation((name, value) => {
+        if (name === 'qiushui-treehole-theme-color') throw new Error('Quota exceeded');
+        set(name, value);
+    });
+    fireEvent.click(view.getByText('保存'));
+    expect(view.getByRole('alert')).toBeTruthy();
+    expect(localStorage.getItem(key)).toBe('light');
+    fireEvent.click(view.getByText('取消'));
+    expect(document.documentElement.dataset.treeholeTheme).toBe('light');
 });
 
 test('legacy colors apply immediately while typography previews can be discarded or saved', async () => {
@@ -146,6 +187,30 @@ function openBackground(background: string | null = null) {
     );
     return { ...view, onChange, onEffectsChange };
 }
+
+test('retries image and effect changes together when either storage backend fails', async () => {
+    const view = openBackground('blob:current');
+    fireEvent.click(view.getByText('移除背景'));
+    fireEvent.change(view.getByLabelText('背景模糊'), { target: { value: '8' } });
+    const save = () =>
+        act(async () => {
+            fireEvent.click(view.getByText('保存'));
+        });
+    vi.spyOn(localStorage, 'setItem').mockImplementationOnce(() => {
+        throw new Error('Quota exceeded');
+    });
+    await save();
+    expect(view.getByRole('alert')).toBeTruthy();
+    expect(saveCustomBackgroundBlob).not.toHaveBeenCalled();
+    vi.mocked(saveCustomBackgroundBlob).mockRejectedValueOnce(new Error('Image refused'));
+    await save();
+    expect(view.onChange).not.toHaveBeenCalled();
+    expect(view.onEffectsChange).not.toHaveBeenCalled();
+    expect(localStorage.getItem('qiushui-background-effects')).toBeNull();
+    await save();
+    expect(view.onChange).toHaveBeenCalledWith(null);
+    expect(readBackgroundEffects().backgroundBlur).toBe(8);
+});
 
 test('the preview shows the current image and keeps file controls outside it', () => {
     const view = openBackground('blob:current');

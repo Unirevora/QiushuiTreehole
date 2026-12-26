@@ -1,4 +1,6 @@
-export interface ApiEnvelope<T> {
+type Channel = 'api' | 'chapi';
+
+interface ApiEnvelope<T> {
     success?: boolean;
     code?: number;
     message?: string;
@@ -13,10 +15,25 @@ function notifyAuthExpired() {
     window.dispatchEvent(new CustomEvent(AUTH_EXPIRED_EVENT));
 }
 
-export function readCookie(name: string) {
+export function readCookie(name: string, cookies = document.cookie) {
     const prefix = `${encodeURIComponent(name)}=`;
-    const item = document.cookie.split('; ').find((part) => part.startsWith(prefix));
-    return item ? decodeURIComponent(item.slice(prefix.length)) : '';
+    // Called for every comment participation snapshot. Avoid allocating a full cookie list.
+    let start = 0;
+    while (start < cookies.length) {
+        const end = cookies.indexOf(';', start);
+        if (cookies.startsWith(prefix, start)) {
+            const raw = cookies.slice(start + prefix.length, end < 0 ? undefined : end);
+            try {
+                return raw.includes('%') ? decodeURIComponent(raw) : raw;
+            } catch {
+                return '';
+            }
+        }
+        if (end < 0) break;
+        start = end + 1;
+        while (cookies[start] === ' ' || cookies[start] === '\t') start++;
+    }
+    return '';
 }
 
 export function getDeviceUuid() {
@@ -28,20 +45,14 @@ export function getDeviceUuid() {
     return uuid;
 }
 
-export function buildAuthHeaders(
-    channel: 'api' | 'chapi',
-    initHeaders?: HeadersInit,
-    body?: BodyInit | null,
-) {
+function buildAuthHeaders(channel: Channel, initHeaders?: HeadersInit, body?: BodyInit | null) {
     const headers = new Headers(initHeaders);
-    const token =
-        channel === 'chapi'
-            ? localStorage.getItem('token') || readCookie('pku_token')
-            : readCookie('pku_token');
+    const cookies = document.cookie;
+    const token = (channel === 'chapi' && localStorage.getItem('token')) || readCookie('pku_token', cookies);
     if (token) headers.set('Authorization', `Bearer ${token}`);
     headers.set('Uuid', getDeviceUuid());
     if (channel === 'chapi') {
-        const xsrfToken = readCookie('XSRF-TOKEN');
+        const xsrfToken = readCookie('XSRF-TOKEN', cookies);
         if (xsrfToken) headers.set('X-XSRF-TOKEN', xsrfToken);
         headers.set('userAgent', 'pku_web');
     }
@@ -51,22 +62,16 @@ export function buildAuthHeaders(
     return headers;
 }
 
-function handleBusinessRedirect(code?: number) {
-    const routes: Record<number, string> = {
-        40002: '/verification',
-        40008: '/verification_user',
-        40088: '/verification_user?type=1',
-        40009: '/verification_slide_h5?computer=1',
-        40099: '/verification_slide_h5?type=1&computer=1',
-        40010: '/agreement?computer=1',
-    };
-    if (code && routes[code]) {
-        window.location.assign(routes[code]);
-        throw new Error('正在前往安全验证');
-    }
-}
+const verificationRoutes: Record<number, string> = {
+    40002: '/verification',
+    40008: '/verification_user',
+    40088: '/verification_user?type=1',
+    40009: '/verification_slide_h5?computer=1',
+    40099: '/verification_slide_h5?type=1&computer=1',
+    40010: '/agreement?computer=1',
+};
 
-async function fetchEnvelope<T>(channel: 'api' | 'chapi', path: string, init: RequestInit = {}) {
+export async function fetchAuthenticated(channel: Channel, path: string, init: RequestInit = {}) {
     const response = await fetch(`/${channel}${path}`, {
         ...init,
         headers: buildAuthHeaders(channel, init.headers, init.body),
@@ -79,20 +84,33 @@ async function fetchEnvelope<T>(channel: 'api' | 'chapi', path: string, init: Re
         error.name = 'AuthError';
         throw error;
     }
+    return response;
+}
+
+async function fetchEnvelope<T>(channel: Channel, path: string, init: RequestInit) {
+    const response = await fetchAuthenticated(channel, path, init);
     if (!response.ok) throw new Error(`请求失败 (${response.status})`);
 
     let result: ApiEnvelope<T>;
     try {
         result = (await response.json()) as ApiEnvelope<T>;
-    } catch {
+    } catch (error) {
+        if (init.signal?.aborted || (error as Error)?.name === 'AbortError') throw error;
+        throw new Error('服务器返回了无效响应');
+    }
+    if (!result || typeof result !== 'object' || Array.isArray(result)) {
         throw new Error('服务器返回了无效响应');
     }
 
-    handleBusinessRedirect(result.code);
+    const route = result.code && verificationRoutes[result.code];
+    if (route) {
+        window.location.assign(route);
+        throw new Error('正在前往安全验证');
+    }
     return result;
 }
 
-function unwrapEnvelope<T>(channel: 'api' | 'chapi', result: ApiEnvelope<T>) {
+function unwrapEnvelope<T>(channel: Channel, result: ApiEnvelope<T>) {
     if (result.success === false || (channel === 'chapi' && result.code && result.code !== 20000)) {
         throw new Error(result.message || '请求未成功');
     }

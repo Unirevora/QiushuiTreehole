@@ -1,7 +1,5 @@
 import type { CSSProperties } from 'react';
-
-// This key predates the namespaced preferences and is also read by older installations.
-const storageKey = 'qiushui-background-effects';
+import { readPreference } from './preferences';
 
 export const backgroundEffectLimits = {
     controlBlur: 40,
@@ -31,7 +29,7 @@ function readEffect(key: SliderEffect, value: unknown) {
 
 export function readBackgroundEffects(): BackgroundEffects {
     try {
-        const stored = JSON.parse(localStorage.getItem(storageKey) ?? 'null');
+        const stored = JSON.parse(readPreference('background-effects') ?? 'null');
         return {
             controlBlur: readEffect('controlBlur', stored?.controlBlur),
             controlFade: readEffect('controlFade', stored?.controlFade),
@@ -47,10 +45,6 @@ export function readBackgroundEffects(): BackgroundEffects {
     } catch {
         return defaultBackgroundEffects;
     }
-}
-
-export function writeBackgroundEffects(effects: BackgroundEffects) {
-    localStorage.setItem(storageKey, JSON.stringify(effects));
 }
 
 /** Shared by the live background and the settings preview. */

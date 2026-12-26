@@ -2,7 +2,7 @@ import { useEffect, useRef, type RefObject } from 'react';
 import { useFocusTrap } from './focusTrap';
 
 /** Marks `<body>` while a layer is open, so the page behind it stops scrolling. */
-export function useBodyClass(className: string, active: boolean) {
+function useBodyClass(className: string, active: boolean) {
     useEffect(() => {
         if (!active) return;
         document.body.classList.add(className);

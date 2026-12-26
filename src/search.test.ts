@@ -6,17 +6,15 @@ describe('parseQuery', () => {
         const query = parseQuery('人工智能 machine learning 北大 -:广告');
         expect(query.baseQuery).toBe('人工智能 machine learning 北大');
         expect(query.excludes).toEqual(['广告']);
-        expect(query.backendQuery).toBe('人工智能 machine learning 北大');
+        expect(query.backendQueries).toEqual(['人工智能 machine learning 北大']);
     });
 
     it('supports an exclusion-only query', () => {
-        expect(parseQuery('-:求购').backendQuery).toBe('');
+        expect(parseQuery('-:求购').backendQueries).toEqual(['']);
     });
 
-    it('recognizes direct pid searches', () => {
-        const query = parseQuery('#39403877');
-        expect(query.pid).toBe(39403877);
-        expect(query.backendQuery).toBe('39403877');
+    it('searches identical hole numbers only once with or without the hash', () => {
+        expect(parseQuery('#39403877 | 39403877').backendQueries).toEqual(['39403877']);
     });
 
     it('splits OR searches with a pipe and normalizes each backend query', () => {
@@ -26,7 +24,6 @@ describe('parseQuery', () => {
         expect(query.baseQuery).toBe('人工智能 | machine learning | #39403877');
         expect(query.excludes).toEqual(['广告']);
         expect(query.hasAdvanced).toBe(true);
-        expect(query.pid).toBeUndefined();
     });
 
     it('ignores empty and duplicate OR branches', () => {

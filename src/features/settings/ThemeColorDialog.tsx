@@ -77,10 +77,7 @@ export function ThemeColorDialog({
                     selectPreset(defaultColor);
                     themePicker.preview('system');
                 },
-                onSave: () => {
-                    themePicker.save();
-                    onChange(color);
-                },
+                onSave: () => themePicker.save(() => onChange(color)),
             }}
         >
             <div className="preference-stack">

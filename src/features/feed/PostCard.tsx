@@ -4,10 +4,8 @@ import type { PostActions } from './postActions';
 
 type WiredAction =
     | 'onOpenBookmarkMenu'
-    | 'onToggleBookmarkDirect'
+    | 'onChangeBookmark'
     | 'onOpenCopyMenu'
-    | 'onToggleBookmark'
-    | 'onCreateBookmark'
     | 'onCopy'
     | 'onTogglePraise'
     | 'onCopyPid'
@@ -18,14 +16,12 @@ export type PostCardProps = Omit<ComponentProps<typeof HoleRow>, WiredAction> & 
 };
 
 /** Collects the stable controller callbacks a memoized card needs, so rows keep their identity. */
-export function usePostActions<T extends PostActions>(controller: T): PostActions {
+export function usePostActions(controller: PostActions): PostActions {
     const {
         setBookmarkMenuPid,
         setCopyMenuPid,
         copyHole,
-        toggleBookmarkDirect,
-        toggleBookmarkFor,
-        createBookmarkFor,
+        changeBookmark,
         togglePraiseFor,
         copyPid,
         openHoleDetails,
@@ -35,9 +31,7 @@ export function usePostActions<T extends PostActions>(controller: T): PostAction
             setBookmarkMenuPid,
             setCopyMenuPid,
             copyHole,
-            toggleBookmarkDirect,
-            toggleBookmarkFor,
-            createBookmarkFor,
+            changeBookmark,
             togglePraiseFor,
             copyPid,
             openHoleDetails,
@@ -45,12 +39,10 @@ export function usePostActions<T extends PostActions>(controller: T): PostAction
         [
             copyHole,
             copyPid,
-            createBookmarkFor,
+            changeBookmark,
             openHoleDetails,
             setBookmarkMenuPid,
             setCopyMenuPid,
-            toggleBookmarkDirect,
-            toggleBookmarkFor,
             togglePraiseFor,
         ],
     );
@@ -72,10 +64,8 @@ export function PostCard({ actions, ...row }: PostCardProps) {
                 actions.setCopyMenuPid(null);
                 actions.setBookmarkMenuPid((current) => (current === hole.pid ? null : hole.pid));
             },
-            onToggleBookmarkDirect: () => void actions.toggleBookmarkDirect(hole),
-            onToggleBookmark: (group: Parameters<PostActions['toggleBookmarkFor']>[1]) =>
-                void actions.toggleBookmarkFor(hole, group),
-            onCreateBookmark: (name: string) => void actions.createBookmarkFor(hole, name),
+            onChangeBookmark: (destination?: Parameters<PostActions['changeBookmark']>[1]) =>
+                void actions.changeBookmark(hole, destination),
             onTogglePraise: () => void actions.togglePraiseFor(hole),
             onCopyPid: (pid: number) => void actions.copyPid(pid),
             onOpenReferencedHole: (pid: number) => void actions.openHoleDetails(pid, hole),

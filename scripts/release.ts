@@ -84,6 +84,7 @@ async function ensureChangelogDraft(targetVersion: string): Promise<{
     const exists = await file.exists();
     const changelog = exists ? await file.text() : '';
 
+    if (dryRun) return { changelog, created: false };
     const updated = createChangelogDraft(targetVersion, changelog, localDate());
     if (updated === undefined) {
         return { changelog, created: false };
@@ -99,29 +100,6 @@ async function advanceVersion(): Promise<string> {
     packageJson.version = nextVersion;
     await Bun.write(packageJsonPath, `${JSON.stringify(packageJson, null, 2)}\n`);
     return nextVersion;
-}
-
-async function validateArtifact(path: string): Promise<void> {
-    const artifact = Bun.file(path);
-    if (!(await artifact.exists())) {
-        throw new Error(`构建产物不存在：${path}`);
-    }
-
-    const content = await artifact.text();
-    const builtVersion = content.match(/^\/\/ @version\s+(\S+)$/m)?.[1];
-    if (builtVersion !== version) {
-        throw new Error(`产物版本不一致：package.json=${version}，userscript=${builtVersion || '未找到'}`);
-    }
-    const updateUrlMatch = content.match(/^\/\/ @updateURL\s+(\S+)$/m);
-    const downloadUrlMatch = content.match(/^\/\/ @downloadURL\s+(\S+)$/m);
-    if (updateUrlMatch?.[1] !== updateUrl || downloadUrlMatch?.[1] !== updateUrl) {
-        throw new Error(
-            `产物更新地址不符合预期：应为 ${updateUrl}，实际 updateURL=${updateUrlMatch?.[1] || '未找到'}，downloadURL=${downloadUrlMatch?.[1] || '未找到'}`,
-        );
-    }
-    if (!content.includes('正文和评论')) {
-        throw new Error(`${path} 缺少复制正文和评论功能`);
-    }
 }
 
 async function validateGitHubRelease(): Promise<{
@@ -197,11 +175,9 @@ async function main(): Promise<void> {
     }
 
     console.log(`[Release] 秋水 v${version}（${tag}）`);
-    console.log('[检查] 检查格式、Lint 和测试');
-    await run(['bun', 'run', 'check']);
-    console.log('[构建] 生成用户脚本');
-    await run(['bun', 'run', 'build:userscript']);
-    await validateArtifact(artifactPath);
+    console.log('[检查] 执行静态检查、测试、双构建和用户脚本校验');
+    // A Windows installation may expose only bun.cmd on PATH. Reuse this Bun executable.
+    await run([process.execPath, 'run', 'verify']);
 
     if (dryRun) {
         console.log(`[演练完成] 将创建 GitHub Release ${tag}`);
@@ -222,7 +198,7 @@ async function main(): Promise<void> {
 
 main().catch((error: unknown) => {
     const message = error instanceof Error ? error.message : String(error);
-    console.error(`\n[发布失败] ${message}`);
-    console.error('若已创建 GitHub 草稿，修复问题后可直接重新运行同一命令续发。');
+    console.error(`\n[${dryRun ? '演练失败' : '发布失败'}] ${message}`);
+    if (!dryRun) console.error('若已创建 GitHub 草稿，修复问题后可直接重新运行同一命令续发。');
     process.exit(1);
 });

@@ -1,6 +1,4 @@
-import { StrictMode } from 'react';
-import { createRoot } from 'react-dom/client';
-import App from './App';
+import { mountApp } from './mount';
 import styles from './styles.css?inline';
 import favicon from './assets/favicon.svg?raw';
 import headingFontLicense from './assets/fonts/source-han-serif-OFL.txt?raw';
@@ -54,7 +52,6 @@ function startQiushuiTreehole() {
             officialPageObserver?.disconnect();
             removeMatches(document);
         }
-        document.documentElement.classList.add('qiushui-treehole-active');
         document.querySelectorAll('link[rel~="icon"]').forEach((icon) => icon.remove());
         const icon = document.createElement('link');
         icon.rel = 'icon';
@@ -73,11 +70,7 @@ function startQiushuiTreehole() {
             root.id = 'qiushui-treehole-root';
             (document.body ?? document.documentElement).appendChild(root);
         }
-        createRoot(root).render(
-            <StrictMode>
-                <App />
-            </StrictMode>,
-        );
+        mountApp(root);
     }
 
     if (document.readyState === 'loading') {

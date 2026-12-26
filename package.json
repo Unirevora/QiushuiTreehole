@@ -1,7 +1,7 @@
 {
   "name": "qiushui-treehole",
   "private": true,
-  "version": "1.2.1",
+  "version": "1.2.2",
   "license": "GPL-3.0 license",
   "packageManager": "bun@1.2.20",
   "type": "module",
@@ -12,10 +12,15 @@
     "build:userscript": "tsc -b && QIUSHUI_TREEHOLE=1 vite build",
     "release": "bun scripts/release.ts",
     "test": "vitest run",
+    "build:browser": "QIUSHUI_TREEHOLE=0 vite build --mode browser --outDir dist-web",
+    "test:browser": "bun run build:browser && echo http://127.0.0.1:5178/scripts/browser.html && vite preview --outDir dist-web --host 127.0.0.1 --port 5178 --strictPort",
+    "bench": "bun src/test/benchmark.ts",
+    "typecheck": "tsc -b",
     "lint": "eslint src scripts vite.config.ts eslint.config.mjs --max-warnings 0",
     "format": "prettier --write src scripts config vite.config.ts eslint.config.mjs package.json tsconfig.json index.html .prettierrc.json",
     "format:check": "prettier --check src scripts config vite.config.ts eslint.config.mjs package.json tsconfig.json index.html .prettierrc.json",
-    "check": "bun run format:check && bun run lint && bun run test",
+    "check": "bun run format:check && bun run lint && bun run typecheck && bun run test",
+    "verify": "bun run check && bun run build:browser && QIUSHUI_TREEHOLE=1 vite build && bun scripts/verify-artifact.ts",
     "preview": "vite preview"
   },
   "dependencies": {

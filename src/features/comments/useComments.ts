@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { fetchComments, setBestAnswer } from '../../api';
 import type { DiscussionCache } from '../../lib/discussionCache';
 import type { Hole, TreeholeComment } from '../../types';
+import { mergeCommentPages } from './commentPages';
 
 export function useComments({
     hole,
@@ -16,16 +17,21 @@ export function useComments({
 }) {
     const [sort, setSort] = useState<'asc' | 'desc'>('asc');
     const [initial] = useState(() => cache?.read(hole.pid, 'asc'));
-    const [comments, setComments] = useState<TreeholeComment[]>(() => initial?.items ?? []);
+    const [loaded, setLoaded] = useState<TreeholeComment[]>(() => initial?.items ?? []);
+    const [published, setPublished] = useState<TreeholeComment[]>([]);
+    const revision = useRef(0);
+    const comments = useMemo(() => {
+        if (!published.length) return loaded;
+        return sort === 'asc'
+            ? mergeCommentPages(loaded, [published])
+            : mergeCommentPages([...published].reverse(), [loaded]);
+    }, [loaded, published, sort]);
     const [page, setPage] = useState(1);
     const [lastPage, setLastPage] = useState(initial?.lastPage ?? 1);
-    const [total, setTotal] = useState(initial?.total ?? hole.reply);
     const [loading, setLoading] = useState(!initial);
     const [loadingMore, setLoadingMore] = useState(false);
     const [error, setError] = useState('');
     const [settingBestCid, setSettingBestCid] = useState<number | null>(null);
-    const sortRef = useRef(sort);
-    sortRef.current = sort;
     const requestController = useRef<AbortController | null>(null);
     const parsedRewardCost = Number(hole.reward_cost);
     const rewardCost =
@@ -38,24 +44,26 @@ export function useComments({
         abortRequest();
         setError('');
         setPage(1);
+        setPublished([]);
         setLoadingMore(false);
         const remembered = cache?.read(hole.pid, sort);
         if (remembered) {
-            setComments(remembered.items);
-            setTotal(remembered.total);
+            setLoaded(remembered.items);
             setLastPage(remembered.lastPage);
             setLoading(false);
             return abortRequest;
         }
         const controller = new AbortController();
+        const atStart = revision.current;
         requestController.current = controller;
         setLoading(true);
+        setLoaded([]);
         fetchComments(hole, 1, sort, controller.signal)
             .then((result) => {
                 if (controller.signal.aborted) return;
-                cache?.write(hole.pid, sort, result);
-                setComments(result.items);
-                setTotal(result.total);
+                const items = mergeCommentPages([], [result.items]);
+                if (revision.current === atStart) cache?.write(hole.pid, sort, { ...result, items });
+                setLoaded(items);
                 setLastPage(result.lastPage);
             })
             .catch((nextError: Error) => {
@@ -69,18 +77,20 @@ export function useComments({
     }, [cache, hole.pid, sort]);
 
     const handleSetBest = async (comment: TreeholeComment) => {
-        if (!canSelectBest || Number(comment.is_lz) !== 0 || settingBestCid !== null) return;
+        if (!canSelectBest || Number(comment.is_lz) !== 0 || settingBestCid !== null) return false;
         setSettingBestCid(comment.cid);
         try {
             await setBestAnswer(comment.cid);
             cache?.invalidate(hole.pid);
-            setComments((current) =>
+            setLoaded((current) =>
                 current.map((item) => ({ ...item, reward_good: item.cid === comment.cid ? 1 : 0 })),
             );
             onBestAnswerSelected();
             onNotice('已指定最佳答案，悬赏树叶将发放给该洞友');
+            return true;
         } catch (nextError) {
             onNotice(nextError instanceof Error ? nextError.message : '指定最佳答案失败');
+            return false;
         } finally {
             setSettingBestCid(null);
         }
@@ -95,51 +105,55 @@ export function useComments({
             const controller = new AbortController();
             requestController.current = controller;
             setLoadingMore(true);
+            // A quote lookup can span many pages. Publish once, including any successful
+            // pages before an error, so React never renders every intermediate prefix.
+            const incoming: TreeholeComment[][] = [];
+            let through = page;
+            let finalPage = lastPage;
             try {
-                let nextPage = page + 1;
-                let finalPage = lastPage;
                 do {
                     const { items, lastPage: availablePages } = await fetchComments(
                         hole,
-                        nextPage,
+                        through + 1,
                         sort,
                         controller.signal,
                     );
                     if (controller.signal.aborted) return;
-                    setComments((current) => {
-                        const known = new Set(current.map((comment) => comment.cid));
-                        return [...current, ...items.filter((comment) => !known.has(comment.cid))];
-                    });
-                    setPage(nextPage);
-                    setLastPage(availablePages);
-                    const found = find?.(items, nextPage < availablePages);
-                    if (found !== undefined) return found;
-                    nextPage += 1;
+                    incoming.push(items);
+                    through++;
                     finalPage = availablePages;
-                } while (find && nextPage <= finalPage);
+                    const found = find?.(items, through < finalPage);
+                    if (found !== undefined) return found;
+                } while (find && through < finalPage);
                 return null;
             } catch (nextError) {
                 if (!controller.signal.aborted && (nextError as Error).name !== 'AbortError') {
                     onNotice(nextError instanceof Error ? nextError.message : '评论加载失败');
                 }
             } finally {
-                if (!controller.signal.aborted) setLoadingMore(false);
+                if (!controller.signal.aborted) {
+                    if (through > page) {
+                        setLoaded((current) => mergeCommentPages(current, incoming));
+                        setPage(through);
+                        setLastPage(finalPage);
+                    }
+                    setLoadingMore(false);
+                }
             }
         },
         [loading, loadingMore, page, lastPage, hole, sort, onNotice],
     );
 
     const addPublishedComment = (comment: TreeholeComment) => {
+        revision.current++;
         cache?.invalidate(hole.pid);
-        setComments((current) => (sortRef.current === 'asc' ? [...current, comment] : [comment, ...current]));
-        setTotal((current) => current + 1);
+        setPublished((current) => mergeCommentPages(current, [[comment]]));
     };
 
     return {
         sort,
         setSort,
         comments,
-        total,
         loading,
         error,
         loadingMore,

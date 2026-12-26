@@ -3,6 +3,8 @@ const STORE_NAME = 'assets';
 const BACKGROUND_KEY = 'custom-background';
 const LEGACY_STORAGE_KEY = 'qiushui-custom-background';
 const LEGACY_DATA_URL_PATTERN = /^data:image\/(webp|jpeg);base64,/;
+// A newer fallback must win over stale IndexedDB data, even when the user cleared the image.
+const PENDING_PREFIX = 'pending:';
 
 function openAssetDb(): Promise<IDBDatabase> {
     return new Promise((resolve, reject) => {
@@ -29,6 +31,7 @@ async function readDbAsset(key: string): Promise<Blob | null> {
             const req = tx.objectStore(STORE_NAME).get(key);
             req.onsuccess = () => resolve(req.result instanceof Blob ? req.result : null);
             req.onerror = () => reject(req.error ?? new Error('Failed to read background'));
+            tx.onabort = () => reject(tx.error ?? new Error('Background read aborted'));
         });
     } finally {
         db.close();
@@ -44,7 +47,7 @@ async function writeDbAsset(key: string, value: Blob | null): Promise<void> {
             if (value === null) store.delete(key);
             else store.put(value, key);
             tx.oncomplete = () => resolve();
-            tx.onerror = () => reject(tx.error ?? new Error('Failed to write background'));
+            tx.onerror = tx.onabort = () => reject(tx.error ?? new Error('Failed to write background'));
         });
     } finally {
         db.close();
@@ -70,48 +73,53 @@ function blobToDataUrl(blob: Blob): Promise<string> {
     });
 }
 
-export async function loadCustomBackgroundUrl(): Promise<string | null> {
-    let legacyDataUrl: string | null = null;
+function readFallback() {
     try {
         const stored = localStorage.getItem(LEGACY_STORAGE_KEY);
-        if (stored && LEGACY_DATA_URL_PATTERN.test(stored)) legacyDataUrl = stored;
+        if (!stored) return;
+        const pending = stored.startsWith(PENDING_PREFIX);
+        const url = pending ? stored.slice(PENDING_PREFIX.length) : stored;
+        if (LEGACY_DATA_URL_PATTERN.test(url) || (pending && !url)) return { pending, url, stored };
     } catch {
-        // Ignore storage read errors.
+        // IndexedDB may still be available.
     }
+}
 
+function clearFallback(expected?: string) {
     try {
-        const storedBlob = await readDbAsset(BACKGROUND_KEY);
-        if (storedBlob) return URL.createObjectURL(storedBlob);
-        if (legacyDataUrl) {
-            const blob = dataUrlToBlob(legacyDataUrl);
-            await writeDbAsset(BACKGROUND_KEY, blob);
-            try {
-                localStorage.removeItem(LEGACY_STORAGE_KEY);
-            } catch {
-                // Ignore cleanup error.
-            }
-            return URL.createObjectURL(blob);
-        }
-        return null;
+        if (expected === undefined || localStorage.getItem(LEGACY_STORAGE_KEY) === expected)
+            localStorage.removeItem(LEGACY_STORAGE_KEY);
     } catch {
-        return legacyDataUrl;
+        // The IndexedDB write already succeeded.
+    }
+}
+
+export async function loadCustomBackgroundUrl(): Promise<string | null> {
+    const fallback = readFallback();
+    try {
+        if (typeof indexedDB === 'undefined') return fallback?.url || null;
+        if (!fallback?.pending) {
+            const storedBlob = await readDbAsset(BACKGROUND_KEY);
+            if (storedBlob) return URL.createObjectURL(storedBlob);
+            if (!fallback) return null;
+        }
+        const blob = fallback.url ? dataUrlToBlob(fallback.url) : null;
+        await writeDbAsset(BACKGROUND_KEY, blob);
+        clearFallback(fallback.stored);
+        return blob ? URL.createObjectURL(blob) : null;
+    } catch {
+        return fallback?.url || null;
     }
 }
 
 export async function saveCustomBackgroundBlob(blob: Blob | null): Promise<string | null> {
     try {
-        localStorage.removeItem(LEGACY_STORAGE_KEY);
-    } catch {
-        // Ignore cleanup error.
-    }
-
-    try {
         await writeDbAsset(BACKGROUND_KEY, blob);
-        return blob ? URL.createObjectURL(blob) : null;
     } catch {
-        if (!blob) return null;
-        const dataUrl = await blobToDataUrl(blob);
-        localStorage.setItem(LEGACY_STORAGE_KEY, dataUrl);
-        return dataUrl;
+        const dataUrl = blob ? await blobToDataUrl(blob) : '';
+        localStorage.setItem(LEGACY_STORAGE_KEY, PENDING_PREFIX + dataUrl);
+        return dataUrl || null;
     }
+    clearFallback();
+    return blob ? URL.createObjectURL(blob) : null;
 }

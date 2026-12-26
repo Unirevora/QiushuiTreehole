@@ -1,17 +1,15 @@
+import { delay } from './lib/abortableDelay';
 import type { PageResult } from './types';
 
-export const FEED_BRANCH_REQUEST_INTERVAL_MS = 200;
+const FEED_BRANCH_REQUEST_INTERVAL_MS = 200;
 
 export interface FeedBranchState {
-    keyword: string;
     nextPage: number;
-    lastPage?: number;
-    total?: number;
     exhausted: boolean;
     error?: string;
 }
 
-export interface FeedBranchFailure {
+interface FeedBranchFailure {
     keyword: string;
     page: number;
     message: string;
@@ -21,55 +19,26 @@ export interface FeedRequestPacingState {
     lastRequestFinishedAt?: number;
 }
 
-export interface FeedBranchResult<T> {
+interface FeedBranchResult<T> {
     keyword: string;
     page: number;
     result: PageResult<T>;
 }
 
-export interface FeedBatchResult<T> {
+interface FeedBatchResult<T> {
     results: FeedBranchResult<T>[];
     failures: FeedBranchFailure[];
-    total: number;
     hasMore: boolean;
 }
 
 export function createFeedBranches(keywords: string[]) {
     return new Map<string, FeedBranchState>(
-        keywords.map((keyword) => [
-            keyword,
-            {
-                keyword,
-                nextPage: 1,
-                exhausted: false,
-            },
-        ]),
+        keywords.map((keyword) => [keyword, { nextPage: 1, exhausted: false }]),
     );
 }
 
-function abortError() {
-    const error = new Error('请求已取消');
-    error.name = 'AbortError';
-    return error;
-}
-
-export function waitForRequestInterval(milliseconds: number, signal: AbortSignal) {
-    if (signal.aborted) return Promise.reject(abortError());
-    return new Promise<void>((resolve, reject) => {
-        const onAbort = () => {
-            clearTimeout(timer);
-            reject(abortError());
-        };
-        const timer = setTimeout(() => {
-            signal.removeEventListener('abort', onAbort);
-            resolve();
-        }, milliseconds);
-        signal.addEventListener('abort', onAbort, { once: true });
-    });
-}
-
 function errorMessage(error: unknown) {
-    return error instanceof Error ? error.message : String(error || '请求失败');
+    return (error instanceof Error ? error.message : String(error ?? '')) || '请求失败';
 }
 
 export async function fetchNextFeedBatch<T>({
@@ -78,7 +47,7 @@ export async function fetchNextFeedBatch<T>({
     signal,
     request,
     intervalMs = FEED_BRANCH_REQUEST_INTERVAL_MS,
-    wait = waitForRequestInterval,
+    wait = delay,
     pacing = {},
     now = Date.now,
 }: {
@@ -91,49 +60,43 @@ export async function fetchNextFeedBatch<T>({
     pacing?: FeedRequestPacingState;
     now?: () => number;
 }): Promise<FeedBatchResult<T>> {
-    const requestable = [...branches.values()].filter((branch) => !branch.exhausted && !branch.error);
     const results: FeedBranchResult<T>[] = [];
+    const failures: FeedBranchFailure[] = [];
+    let hasMore = false;
 
-    for (const branch of requestable) {
+    for (const [keyword, branch] of branches) {
+        const page = branch.nextPage;
+        if (branch.exhausted) continue;
+        if (branch.error) {
+            failures.push({ keyword, page, message: branch.error });
+            continue;
+        }
         if (pacing.lastRequestFinishedAt !== undefined && intervalMs > 0) {
             const remainingInterval = pacing.lastRequestFinishedAt + intervalMs - now();
             if (remainingInterval > 0) await wait(remainingInterval, signal);
         }
-        if (signal.aborted) throw abortError();
+        if (signal.aborted) throw new DOMException('Aborted', 'AbortError');
 
-        const page = branch.nextPage;
         try {
-            const result = await request(branch.keyword, page, signal);
+            const result = await request(keyword, page, signal);
+            if (signal.aborted) throw new DOMException('Aborted', 'AbortError');
             const lastPage = Number.isFinite(result.lastPage)
                 ? Math.max(1, Math.floor(result.lastPage))
                 : page;
-            branch.lastPage = lastPage;
-            branch.total = result.total;
             branch.nextPage = page + 1;
             branch.exhausted = page >= lastPage || result.items.length < pageSize;
-            results.push({ keyword: branch.keyword, page, result });
+            if (!branch.exhausted) hasMore = true;
+            results.push({ keyword, page, result });
         } catch (error) {
-            if ((error as Error)?.name === 'AbortError' || signal.aborted) throw error;
+            if (signal.aborted || (error as Error)?.name === 'AbortError') throw error;
             branch.error = errorMessage(error);
+            failures.push({ keyword, page, message: branch.error });
         } finally {
-            pacing.lastRequestFinishedAt = now();
+            if (!signal.aborted) pacing.lastRequestFinishedAt = now();
         }
     }
 
-    const failures = [...branches.values()]
-        .filter((branch): branch is FeedBranchState & { error: string } => Boolean(branch.error))
-        .map((branch) => ({
-            keyword: branch.keyword,
-            page: branch.nextPage,
-            message: branch.error,
-        }));
-
-    return {
-        results,
-        failures,
-        total: [...branches.values()].reduce((sum, branch) => sum + (branch.total ?? 0), 0),
-        hasMore: [...branches.values()].some((branch) => !branch.exhausted && !branch.error),
-    };
+    return { results, failures, hasMore };
 }
 
 export function describeFeedFailures(failures: FeedBranchFailure[], allFailed = false) {

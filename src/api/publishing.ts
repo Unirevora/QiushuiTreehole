@@ -45,7 +45,7 @@ export async function publishHole(
                   }
                 : undefined,
         };
-        mockHoles.unshift(hole);
+        mockHoles.unshift({ ...hole });
         if (image) mockImageFiles.set(hole.pid, image);
         return hole;
     }

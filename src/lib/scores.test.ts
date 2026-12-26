@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { formatDepartments, formatScore, formatTeacher, gradePointOf, normalizeScoreSheet } from './scores';
+import { normalizeScoreSheet } from './scores';
 
 const undergraduate = {
     success: true,
@@ -85,13 +85,18 @@ test('shows grade points for every enrolment year and for graduate students', ()
 });
 
 test('computes grade points and semester GPA with the official formula', () => {
-    expect(gradePointOf('100')).toBe(4);
-    expect(gradePointOf('60')).toBe(1);
-    expect(gradePointOf('92')).toBeCloseTo(3.88, 3);
-    expect(gradePointOf('59')).toBeNull();
-    expect(gradePointOf('合格')).toBeNull();
-    expect(gradePointOf('A-')).toBe(3.7);
-    expect(gradePointOf('F')).toBeNull();
+    const results = normalizeScoreSheet({
+        cjxx: ['100', '60', '92', '59', '合格', 'A-', 'F'].map((xqcj) => ({ xqcj })),
+    });
+    expect(results.semesters[0].courses.map((course) => course.gradePointValue)).toEqual([
+        4,
+        1,
+        3.88,
+        null,
+        null,
+        3.7,
+        null,
+    ]);
 
     const sheet = normalizeScoreSheet({
         cjxx: [
@@ -117,13 +122,10 @@ test('reads graduate fields and tolerates missing terms', () => {
 });
 
 test('translates official grade codes without converting numbers', () => {
-    expect(formatScore('合格')).toBe('通过');
-    expect(formatScore('不合格')).toBe('未通过');
-    expect(formatScore('缓考')).toBe('缓考');
-    expect(formatScore('W')).toBe('退课');
-    expect(formatScore('88')).toBe('88');
-    expect(formatTeacher('')).toBe('');
-    expect(formatTeacher('王老师')).toBe('王老师');
-    expect(formatDepartments('1001-张三$数学科学学院$')).toBe('数学科学学院');
-    expect(formatDepartments('王老师')).toBe('');
+    const sheet = normalizeScoreSheet({
+        cjxx: ['合格', '不合格', '缓考', 'W', '88'].map((xqcj) => ({ xqcj, skjsxm: '王老师' })),
+    });
+    const { courses } = sheet.semesters[0];
+    expect(courses.map((course) => course.score)).toEqual(['通过', '未通过', '缓考', '退课', '88']);
+    expect(courses[0]).toMatchObject({ teacher: '王老师', department: '' });
 });

@@ -7,11 +7,11 @@ import {
     backgroundEffectLimits,
     backgroundStyle,
     defaultBackgroundEffects,
-    writeBackgroundEffects,
     type BackgroundEffects,
 } from '../../lib/backgroundEffects';
 import { saveCustomBackgroundBlob } from '../../lib/backgroundStore';
 import { useMotionSettings } from '../../lib/motion';
+import { stagePreference } from '../../lib/preferences';
 import { useSheetHeight } from '../../lib/useSheetHeight';
 import { PreferenceSlider } from './PreferenceSlider';
 import { SettingsDialog } from './SettingsDialog';
@@ -93,6 +93,10 @@ export function BackgroundDialog({
             pendingFile.current = null;
             setProcessing(false);
         }
+        const undoEffects =
+            reset || nextEffects !== effects
+                ? stagePreference('background-effects', JSON.stringify(nextEffects))
+                : undefined;
         setSaving(true);
         setError('');
         try {
@@ -100,12 +104,12 @@ export function BackgroundDialog({
                 onChange(await saveCustomBackgroundBlob(image));
                 setDraftImage(undefined);
             }
-            if (reset || nextEffects !== effects) {
-                writeBackgroundEffects(nextEffects);
-                onEffectsChange(nextEffects);
-            }
+            if (undoEffects) onEffectsChange(nextEffects);
             if (reset) setDraftEffects(nextEffects);
             return true;
+        } catch (error) {
+            undoEffects?.();
+            throw error;
         } finally {
             setSaving(false);
         }

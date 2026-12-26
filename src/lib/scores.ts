@@ -5,7 +5,7 @@
  * 不受年级限制：官方页面只是对 2025 级及之后、研究生隐藏了同一套结果。
  */
 
-export interface RawScoreCourse {
+interface RawScoreCourse {
     kch?: string;
     kcmc?: string;
     kclb?: string;
@@ -176,15 +176,6 @@ function parseScore(raw: string | number | undefined): ParsedScore {
     };
 }
 
-/** 官方课程绩点：百分制按 `4 - 3(100 - x)² / 1600` 换算，等级制查表，其余为无绩点。 */
-export function gradePointOf(raw: string | number | undefined) {
-    return parseScore(raw).gradePoint;
-}
-
-export function formatScore(raw: string | number | undefined) {
-    return parseScore(raw).text;
-}
-
 /** 官方教师字段形如 `工号-姓名$单位$...`，多名教师以逗号分隔。 */
 function teacherFields(raw: string | number | undefined) {
     const source = text(raw);
@@ -200,14 +191,6 @@ function teacherFields(raw: string | number | undefined) {
         if (department && !departments.includes(department)) departments.push(department);
     }
     return { teacher: names.join('、'), department: departments.join('、') };
-}
-
-export function formatTeacher(raw: string | number | undefined) {
-    return teacherFields(raw).teacher;
-}
-
-export function formatDepartments(raw: string | number | undefined) {
-    return teacherFields(raw).department;
 }
 
 function toCourse(payload: RawScorePayload, raw: RawScoreCourse, index: number): ScoreCourse {

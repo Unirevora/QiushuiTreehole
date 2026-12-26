@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
-import { readPreference, writePreference } from '../../lib/preferences';
+import { readPreference, stagePreference } from '../../lib/preferences';
 import type { CommentViewMode } from '../../types';
 
 export type ThreadPreferences = {
@@ -47,8 +47,13 @@ export function useBrowsingPreferences(
     const [preferences, setPreferences] = useState(readBrowsingPreferences);
     const save = useCallback(
         (next: BrowsingPreferences, mode: CommentViewMode) => {
-            if (preferences !== next) writePreference('browsing', JSON.stringify(next));
-            if (commentViewMode !== mode) changeCommentView(mode);
+            const undo = preferences !== next ? stagePreference('browsing', JSON.stringify(next)) : undefined;
+            try {
+                if (commentViewMode !== mode) changeCommentView(mode);
+            } catch (error) {
+                undo?.();
+                throw error;
+            }
             setPreferences(next);
         },
         [preferences, commentViewMode, changeCommentView],

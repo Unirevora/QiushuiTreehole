@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useMediaQuery } from '../lib/useMediaQuery';
 import { prefersReducedMotion } from '../lib/motion';
-import { readPreference, writePreference } from '../lib/preferences';
+import { readPreference, stagePreference, tryWritePreference } from '../lib/preferences';
 import type { ThemeMode } from '../types';
 
-export function useTheme() {
+export function useTheme(onNotice?: (message: string) => void) {
     const [themeMode, setThemeMode] = useState<ThemeMode>(() => {
         const stored = readPreference('theme');
         return stored === 'light' || stored === 'dark' || stored === 'system' ? stored : 'system';
@@ -35,29 +35,32 @@ export function useTheme() {
         }
     }, [next, draft]);
 
-    const saveMode = useCallback(
-        (mode: ThemeMode) => {
-            if (mode === themeMode) return;
-            writePreference('theme', mode);
-            setThemeMode(mode);
-        },
-        [themeMode],
-    );
-
     const cycleTheme = useCallback(() => {
-        if (themeMode === 'system') saveMode(systemIsDark ? 'light' : 'dark');
-        else if (themeMode === 'light') saveMode(systemIsDark ? 'dark' : 'system');
-        else saveMode(systemIsDark ? 'system' : 'light');
-    }, [systemIsDark, themeMode, saveMode]);
+        const system = systemIsDark ? 'dark' : 'light';
+        const opposite = systemIsDark ? 'light' : 'dark';
+        const mode = themeMode === 'system' ? opposite : themeMode === opposite ? system : 'system';
+        if (!tryWritePreference('theme', mode)) onNotice?.('浏览器无法保存外观，本次切换仅在当前页面生效');
+        setThemeMode(mode);
+    }, [systemIsDark, themeMode, onNotice]);
 
     const themePicker = useMemo(
         () => ({
             selected: next,
             preview: setDraft,
-            save: () => saveMode(requested),
+            save: (saveColor: () => void) => {
+                if (requested === themeMode) return saveColor();
+                const undo = stagePreference('theme', requested);
+                try {
+                    saveColor();
+                } catch (error) {
+                    undo();
+                    throw error;
+                }
+                setThemeMode(requested);
+            },
             cancel: () => setDraft(undefined),
         }),
-        [next, requested, saveMode],
+        [next, requested, themeMode],
     );
 
     return { themeMode, cycleTheme, themePicker };

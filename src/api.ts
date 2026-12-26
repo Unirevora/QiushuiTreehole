@@ -1,5 +1,5 @@
 export { isDemo } from './api/demo';
-export { AUTH_EXPIRED_EVENT, getDeviceUuid } from './api/transport';
+export { AUTH_EXPIRED_EVENT } from './api/transport';
 export {
     authorizeIdentityLabels,
     fetchPostingIdentities,
@@ -8,8 +8,7 @@ export {
     redirectToTreeholeLogin,
 } from './api/account';
 export type { TreeholeAccount } from './api/account';
-export { fetchFeed, fetchHole, holeCache, toggleHolePraise } from './api/posts';
-export type { FeedRequest } from './api/posts';
+export { fetchFeed, holeCache, toggleHolePraise } from './api/posts';
 export { fetchComments, setBestAnswer } from './api/comments';
 export { fetchReportReasons, reportContent } from './api/reporting';
 export type { ReportTarget } from './api/reporting';

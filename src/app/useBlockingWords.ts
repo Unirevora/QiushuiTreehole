@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { fetchBlockingWords, updateBlockingWords } from '../api';
-import { readPreference, writePreference } from '../lib/preferences';
+import { readPreference, stagePreference } from '../lib/preferences';
 import { createBlockingFilter } from '../lib/blockingWords';
 import type { BlockingWordMode } from '../types';
 
@@ -28,31 +28,36 @@ export function useBlockingWords(setToast: (message: string) => void) {
         };
     }, []);
 
-    const saveBlockingWords = async (words: string[], nextMode: BlockingWordMode) => {
-        const normalizedWords = [...new Set(words.map((word) => word.trim()).filter(Boolean))];
-        const changed =
-            normalizedWords.length !== blockingWords.length ||
-            normalizedWords.some((word, index) => word !== blockingWords[index]);
-        if (!changed && blockingWordMode === nextMode) return true;
-        setBlockingWordsBusy(true);
-        try {
+    const saveBlockingWords = useCallback(
+        async (words: string[], nextMode: BlockingWordMode) => {
+            const normalizedWords = [...new Set(words.map((word) => word.trim()).filter(Boolean))];
+            const changed =
+                normalizedWords.length !== blockingWords.length ||
+                normalizedWords.some((word, index) => word !== blockingWords[index]);
+            if (!changed && blockingWordMode === nextMode) return true;
+            const undoMode =
+                blockingWordMode !== nextMode ? stagePreference('blocking-word-mode', nextMode) : undefined;
+            setBlockingWordsBusy(true);
+            try {
+                if (changed) await updateBlockingWords(normalizedWords);
+            } catch (error) {
+                undoMode?.();
+                throw error;
+            } finally {
+                setBlockingWordsBusy(false);
+            }
             if (changed) {
-                await updateBlockingWords(normalizedWords);
                 saved.current = true;
                 setBlockingWords(normalizedWords);
             }
-            if (blockingWordMode !== nextMode) {
-                writePreference('blocking-word-mode', nextMode);
-                setBlockingWordMode(nextMode);
-            }
+            if (undoMode) setBlockingWordMode(nextMode);
             setToast(
                 nextMode === 'hide' ? '屏蔽词已更新，将彻底隐藏匹配内容' : '屏蔽词已更新，将折叠匹配内容',
             );
             return true;
-        } finally {
-            setBlockingWordsBusy(false);
-        }
-    };
+        },
+        [blockingWords, blockingWordMode, setToast],
+    );
 
     return {
         blocking,
