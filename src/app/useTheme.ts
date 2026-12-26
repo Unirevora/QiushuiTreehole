@@ -45,7 +45,9 @@ export function useTheme(onNotice?: (message: string) => void) {
 
     const themePicker = useMemo(
         () => ({
-            selected: next,
+            selected: requested,
+            effective: next,
+            changed: requested !== themeMode,
             preview: setDraft,
             save: (saveColor: () => void) => {
                 if (requested === themeMode) return saveColor();

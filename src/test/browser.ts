@@ -16,9 +16,41 @@ function resize() {
     requestAnimationFrame(checkLayout);
 }
 
+// Measure the actual cascade in the preview, including narrow-screen overrides.
+function checkPreferenceLayout(dialog: HTMLElement) {
+    const rules = [
+        ['.preference-fieldset legend, .preference-label', 16.5],
+        ['.preference-choice > span, .preference-slider > label, .toggle-switch, .theme-recent > span', 14],
+        [
+            '.segmented-option, .slider-value input, .slider-value > span, .preference-switch-list small, .preference-help',
+            12,
+        ],
+        ['footer button', 13],
+    ] as const;
+    let count = 0;
+    for (const [selector, expected] of rules) {
+        for (const item of dialog.querySelectorAll<HTMLElement>(selector)) {
+            if (!item.offsetWidth || item.closest('[inert]')) continue;
+            const actual = getComputedStyle(item).fontSize;
+            if (parseFloat(actual) !== expected)
+                return `字号异常 · ${item.className || item.tagName} ${actual} / ${expected}px`;
+            count++;
+        }
+    }
+    const content = dialog.querySelector<HTMLElement>('.settings-content')!;
+    if (content.scrollWidth > content.clientWidth + 1) return '偏好内容横向溢出';
+    return `${dialog.querySelector('h2')?.textContent} · ${count} 项字号通过`;
+}
+
 function checkLayout() {
     const doc = preview.contentDocument;
-    if (!doc?.querySelector('.feed .hole-row')) return;
+    if (!doc) return;
+    const dialog = doc.querySelector<HTMLElement>('.preferences-dialog[data-editable][open]');
+    if (dialog) {
+        layoutStatus.textContent = checkPreferenceLayout(dialog);
+        return;
+    }
+    if (!doc.querySelector('.feed .hole-row')) return;
     const root = doc.documentElement;
     const columns = ['.left-rail', '.main-column', '.right-rail'].filter(
         (selector) => doc.querySelector<HTMLElement>(selector)?.offsetWidth,
@@ -41,9 +73,16 @@ const timeout = window.setTimeout(() => {
     layoutStatus.textContent = '未能在 10 秒内加载演示帖子';
 }, 10000);
 const waitForFeed = window.setInterval(() => {
-    if (!preview.contentDocument?.querySelector('.feed .hole-row')) return;
+    const doc = preview.contentDocument;
+    if (!doc?.querySelector('.feed .hole-row')) return;
     clearInterval(waitForFeed);
     clearTimeout(timeout);
+    let frame = 0;
+    const changes = new MutationObserver(() => {
+        cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(checkLayout);
+    });
+    changes.observe(doc.body, { childList: true, subtree: true, attributeFilter: ['open', 'inert'] });
     checkLayout();
 }, 100);
 

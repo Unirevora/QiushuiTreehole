@@ -1,13 +1,18 @@
-import { useId, type CSSProperties } from 'react';
-import { SegmentedControl } from '../../components/SegmentedControl';
-import { defaultTypography, readingSize, type Typography } from '../../lib/typography';
+import { useState } from 'react';
+import {
+    defaultTypography,
+    readingSize,
+    readingFonts,
+    lineSpacing,
+    letterSpacing,
+    type Typography,
+} from '../../lib/typography';
 import { PreferenceSlider } from './PreferenceSlider';
+import { PreferencePreview } from './PreferencePreview';
+import { PreferenceChoices } from './PreferenceChoices';
 import { SettingsDialog } from './SettingsDialog';
 
-const fonts = [
-    { value: 'source-han', label: '思源黑体' },
-    { value: 'browser', label: '浏览器默认' },
-] as const;
+const fonts = Object.entries(readingFonts) as [Typography['font'], string][];
 
 export function TypographyDialog({
     typography,
@@ -20,73 +25,84 @@ export function TypographyDialog({
     onSave: (typography: Typography) => void;
     onClose: () => void;
 }) {
-    const fontGroup = useId();
+    const [initial] = useState(typography);
+    const dirty = (Object.keys(initial) as (keyof Typography)[]).some(
+        (key) => initial[key] !== typography[key],
+    );
+    const update = (change: Partial<Typography>) => onPreview({ ...typography, ...change });
     return (
         <SettingsDialog
-            title="字体与字号"
+            title="阅读排版"
             titleId="typography-title"
-            closeLabel="关闭字体与字号"
+            closeLabel="关闭阅读排版"
             onClose={onClose}
             saveActions={{
-                onReset: () => {
-                    onPreview(defaultTypography);
-                    onSave(defaultTypography);
-                },
-                onSave: () => {
-                    onSave(typography);
-                },
+                dirty,
+                onReset: () => onPreview(defaultTypography),
+                onSave: () => onSave(typography),
             }}
         >
-            <div className="preference-stack">
-                <div
-                    role="group"
-                    aria-label="正文预览"
-                    className="typography-preview"
-                    data-body-font={typography.font}
-                    style={{ '--reading-size': `${typography.size}px` } as CSSProperties}
-                >
-                    万卷诗书堪用世，一塔湖图总故乡。
-                    <br />
-                    Where my heart finds peace, there is my home.
-                </div>
-                <fieldset className="preference-fieldset">
-                    <legend>正文字体</legend>
-                    <SegmentedControl className="segmented-equal">
-                        {fonts.map(({ value, label }) => (
-                            <label key={value}>
-                                <input
-                                    className="visually-hidden"
-                                    type="radio"
-                                    name={fontGroup}
-                                    checked={typography.font === value}
-                                    onChange={() => onPreview({ ...typography, font: value })}
-                                />
-                                <span className="segmented-option">{label}</span>
-                            </label>
-                        ))}
-                    </SegmentedControl>
-                </fieldset>
-                <div
-                    className="typography-size"
-                    style={
-                        {
-                            '--default-position':
-                                (readingSize.default - readingSize.min) / (readingSize.max - readingSize.min),
-                        } as CSSProperties
-                    }
-                >
+            <div className="preference-stack reading-settings">
+                <PreferencePreview variant="reading" />
+                <PreferenceChoices
+                    label="正文字体"
+                    value={typography.font}
+                    options={fonts}
+                    onChange={(font) => update({ font })}
+                />
+                <PreferenceChoices
+                    label="正文字重"
+                    value={typography.weight}
+                    options={[
+                        ['regular', '常规'],
+                        ['medium', '中等'],
+                        ['semibold', '半粗'],
+                    ]}
+                    onChange={(weight) => update({ weight })}
+                />
+                <fieldset className="preference-fieldset reading-sliders">
+                    <legend>字号与间距</legend>
                     <PreferenceSlider
                         label="正文字号"
                         min={readingSize.min}
                         max={readingSize.max}
+                        defaultValue={readingSize.default}
                         value={typography.size}
                         unit=" px"
-                        onChange={(size) => onPreview({ ...typography, size })}
+                        onChange={(size) => update({ size })}
                     />
-                    <span className="typography-default-mark" aria-hidden="true">
-                        默认
-                    </span>
-                </div>
+                    <PreferenceSlider
+                        label="行距"
+                        min={lineSpacing.min}
+                        max={lineSpacing.max}
+                        step={lineSpacing.step}
+                        defaultValue={lineSpacing.default}
+                        value={typography.lineHeight}
+                        unit=" 倍"
+                        onChange={(lineHeight) => update({ lineHeight })}
+                    />
+                    <PreferenceSlider
+                        label="字距"
+                        min={letterSpacing.min}
+                        max={letterSpacing.max}
+                        step={letterSpacing.step}
+                        defaultValue={letterSpacing.default}
+                        value={typography.tracking}
+                        unit=" em"
+                        onChange={(tracking) => update({ tracking })}
+                    />
+                    <p className="preference-help">点击数值可直接输入，双击滑杆恢复该项默认值。</p>
+                </fieldset>
+                <PreferenceChoices
+                    label="信息流宽度"
+                    value={typography.width}
+                    options={[
+                        ['compact', '紧凑'],
+                        ['standard', '标准'],
+                        ['wide', '宽阔'],
+                    ]}
+                    onChange={(width) => update({ width })}
+                />
             </div>
         </SettingsDialog>
     );

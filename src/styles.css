@@ -32,6 +32,9 @@
 @import './styles/comments/thread.css';
 @import './styles/comments/replies.css';
 @import './styles/settings/dialog.css';
+@import './styles/settings/preview.css';
+@import './styles/settings/browsing.css';
+@import './styles/settings/reading.css';
 @import './styles/settings/preference-slider.css';
 @import './styles/settings/theme-color.css';
 @import './styles/settings/report.css';

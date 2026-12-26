@@ -1,22 +1,34 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { fetchComments, setBestAnswer } from '../../api';
 import type { DiscussionCache } from '../../lib/discussionCache';
+import { readPreference, tryWritePreference } from '../../lib/preferences';
 import type { Hole, TreeholeComment } from '../../types';
+import type { ThreadPreferences } from '../settings/useBrowsingPreferences';
 import { mergeCommentPages } from './commentPages';
 
 export function useComments({
     hole,
     cache,
+    defaultSort = 'asc',
     onBestAnswerSelected,
     onNotice,
 }: {
     hole: Hole;
     cache?: DiscussionCache;
+    defaultSort?: ThreadPreferences['defaultSort'];
     onBestAnswerSelected: () => void;
     onNotice: (message: string) => void;
 }) {
-    const [sort, setSort] = useState<'asc' | 'desc'>('asc');
-    const [initial] = useState(() => cache?.read(hole.pid, 'asc'));
+    const [sort, selectSort] = useState<'asc' | 'desc'>(() =>
+        defaultSort === 'last' ? (readPreference('comment-sort') === 'desc' ? 'desc' : 'asc') : defaultSort,
+    );
+    const setSort = (next: 'asc' | 'desc') => {
+        selectSort(next);
+        if (defaultSort === 'last' && !tryWritePreference('comment-sort', next)) {
+            onNotice('无法记住评论排序，仅本次生效');
+        }
+    };
+    const [initial] = useState(() => cache?.read(hole.pid, sort));
     const [loaded, setLoaded] = useState<TreeholeComment[]>(() => initial?.items ?? []);
     const [published, setPublished] = useState<TreeholeComment[]>([]);
     const revision = useRef(0);

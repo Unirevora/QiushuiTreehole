@@ -20,12 +20,12 @@ export function mergeFeedItems(current: Hole[], incoming: readonly Hole[]) {
     return newestFirst(current[current.length - 1], batch[0]) <= 0 ? merged : merged.sort(newestFirst);
 }
 
-/** The two predicates only read text. Reuse each slot across appends and likes, even with new objects. */
+/** Cache text exclusions across appends and likes. Local rules can change on a tag or reward edit. */
 export function createFeedFilter(query: ParsedQuery, blocking: BlockingFilter) {
-    const hideBlocked = blocking.mode === 'hide' && blocking.words.length > 0;
+    const hideBlocked = blocking.hasHiddenRules;
     if (!query.normalizedExcludes.length) {
         return hideBlocked
-            ? (holes: Hole[]) => holes.filter((hole) => !blocking.match(hole))
+            ? (holes: Hole[]) => holes.filter((hole) => !blocking.hides(hole))
             : (holes: Hole[]) => holes;
     }
 
@@ -36,11 +36,10 @@ export function createFeedFilter(query: ParsedQuery, blocking: BlockingFilter) {
             const hole = holes[i];
             let slot = slots[i];
             if (!slot || slot.text !== hole.text) {
-                const include =
-                    matchesAdvancedQuery(hole.text, query) && (!hideBlocked || !blocking.match(hole));
+                const include = matchesAdvancedQuery(hole.text, query);
                 slot = slots[i] = { text: hole.text, include };
             }
-            if (slot.include) visible.push(hole);
+            if (slot.include && (!hideBlocked || !blocking.hides(hole))) visible.push(hole);
         }
         slots.length = holes.length;
         return visible;

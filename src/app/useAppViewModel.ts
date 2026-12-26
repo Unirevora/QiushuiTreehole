@@ -13,7 +13,9 @@ import type { AppController } from './useAppController';
 export function useAppViewModel(controller: AppController) {
     const {
         mode,
+        themeMode,
         commentViewMode,
+        blockingStatus,
         setMobileMenuOpen,
         setSelectedLabel,
         bookmarkGroups,
@@ -46,7 +48,7 @@ export function useAppViewModel(controller: AppController) {
     const appearance = useAppearancePreferences();
     const browsing = useBrowsingPreferences(commentViewMode, controller.changeCommentView);
     const { imageLayout } = browsing.preferences;
-    const { background, backgroundEffects, snowing, themeColor, savedReadingSize, setTypographyPreview } =
+    const { background, backgroundEffects, snowing, savedThemeColor, savedTypography, setTypographyPreview } =
         appearance;
     const { updateAvailable } = useReleaseUpdate();
     const [scoresOpen, setScoresOpen] = useState(false);
@@ -144,6 +146,23 @@ export function useAppViewModel(controller: AppController) {
         [setMobileMenuOpen],
     );
 
+    const { hiddenTags, hideImageOnly, hideCompletedBounties, paused } = blocking.local;
+    const localRules = hiddenTags.length + Number(hideImageOnly) + Number(hideCompletedBounties);
+    const filterSummary = paused
+        ? '已暂停'
+        : blockingStatus === 'failed'
+          ? '同步失败'
+          : blockingStatus === 'loading'
+            ? '同步中'
+            : localRules
+              ? `${localRules + blocking.words.length} 条规则`
+              : blocking.words.length
+                ? `${blocking.words.length} 个屏蔽词`
+                : '未设置';
+    const backgroundLabel =
+        [background ? '自定义' : '', !backgroundEffects.animations ? '无动画' : snowing ? '飘雪' : '']
+            .filter(Boolean)
+            .join(' · ') || '默认';
     const sideTools = useMemo<Omit<SideToolsProps, 'tagMenuPlacement'>>(
         () => ({
             mode,
@@ -152,16 +171,12 @@ export function useAppViewModel(controller: AppController) {
             bookmarkBusy,
             tags,
             selectedLabel,
-            blockingWordsCount: blocking.words.length,
-            backgroundLabel: !backgroundEffects.animations
-                ? '无动画'
-                : snowing
-                  ? '下雪'
-                  : background
-                    ? '已设置'
-                    : '默认',
-            themeColor,
-            readingSize: savedReadingSize,
+            filterSummary,
+            commentViewMode,
+            themeMode,
+            backgroundLabel,
+            themeColor: savedThemeColor,
+            typography: savedTypography,
             updateAvailable,
             onSwitchBookmarks: switchBookmarks,
             onCreateBookmark: createEmptyBookmark,
@@ -171,10 +186,10 @@ export function useAppViewModel(controller: AppController) {
             imageLayout,
         }),
         [
-            background,
-            backgroundEffects.animations,
-            snowing,
-            blocking.words.length,
+            backgroundLabel,
+            filterSummary,
+            commentViewMode,
+            themeMode,
             bookmarkBusy,
             bookmarkGroups,
             createEmptyBookmark,
@@ -187,8 +202,8 @@ export function useAppViewModel(controller: AppController) {
             selectedLabel,
             switchBookmarks,
             tags,
-            themeColor,
-            savedReadingSize,
+            savedThemeColor,
+            savedTypography,
             updateAvailable,
         ],
     );

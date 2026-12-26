@@ -63,4 +63,23 @@ describe('createFeedFilter', () => {
         expect(filter([])).toEqual([]);
         expect(filter(posts)).toEqual([posts[0], posts[2]]);
     });
+
+    it('checks non-text rules again even when all exclusion slots are cached', () => {
+        const blocking = createBlockingFilter([], 'collapse', {
+            hiddenTags: [{ id: 5, tag_name: '同城' }],
+            hideCompletedBounties: true,
+            hideImageOnly: true,
+        });
+        const filter = createFeedFilter(parseQuery('-:book'), blocking);
+        const plain = [post(1), post(2), post(3)];
+        expect(filter(plain)).toEqual(plain);
+        expect(
+            filter([
+                { ...plain[0], type: 'image' },
+                { ...plain[1], label_info: { id: 5, tag_name: '同城' } },
+                { ...plain[2], kind: 1, has_reward_good: 1 },
+            ]),
+        ).toEqual([]);
+        expect(filter(plain)).toEqual(plain);
+    });
 });

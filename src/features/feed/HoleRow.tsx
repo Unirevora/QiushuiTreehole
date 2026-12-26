@@ -16,7 +16,7 @@ import { BountyBanner } from '../../components/BountyBanner';
 import { BlockedContentBanner } from './BlockedContentBanner';
 import { DropdownCaret } from '../../components/DropdownCaret';
 import { IdentityBadges, NamedIdentity } from '../../components/IdentityBadges';
-import { ExpandableRichText } from '../../components/RichText';
+import { ExpandableRichText, RichText } from '../../components/RichText';
 import { MediaImages, PostImage } from '../../components/MediaImages';
 import { hasCommented, subscribeToCommentParticipation } from '../../lib/commentParticipation';
 import { displayText } from '../../normalize';
@@ -89,7 +89,7 @@ export const HoleRow = memo(function HoleRow({
     onOpenReferencedHole: (pid: number) => void;
     highlightTerms?: readonly string[];
     blocking: BlockingFilter;
-    collapsedLines?: number;
+    collapsedLines?: number | 'full';
     className?: string;
 }) {
     const blockedWord = blocking.match(hole);
@@ -118,12 +118,19 @@ export const HoleRow = memo(function HoleRow({
     const hasRewardCost = Number.isFinite(rewardCost) && rewardCost > 0;
     const bountyResolved = Number(hole.has_reward_good) === 1;
 
-    if (blockedWord && blocking.mode === 'hide') return null;
+    if (blocking.hides(hole)) return null;
 
     return (
         <article
             className={`hole-row ${isBounty ? 'is-bounty' : ''} ${bountyResolved ? 'is-bounty-resolved' : ''}${className ? ` ${className}` : ''}`}
-            onClick={openCommentsOnCardClick ? onOpenComments : undefined}
+            data-click-opens={openCommentsOnCardClick || undefined}
+            onClick={
+                openCommentsOnCardClick
+                    ? () => {
+                          if (window.getSelection()?.isCollapsed !== false) onOpenComments();
+                      }
+                    : undefined
+            }
         >
             <div className="hole-meta">
                 <button
@@ -161,13 +168,23 @@ export const HoleRow = memo(function HoleRow({
                 <BlockedContentBanner word={blockedWord} onReveal={() => setShowBlockedContent(true)} />
             ) : (
                 <>
-                    <ExpandableRichText
-                        text={hole.text}
-                        onPid={onOpenReferencedHole}
-                        highlightTerms={highlightTerms}
-                        className="hole-text"
-                        collapsedLines={collapsedLines}
-                    />
+                    {collapsedLines === 'full' ? (
+                        <div className="hole-text">
+                            <RichText
+                                text={hole.text}
+                                onPid={onOpenReferencedHole}
+                                highlightTerms={highlightTerms}
+                            />
+                        </div>
+                    ) : (
+                        <ExpandableRichText
+                            text={hole.text}
+                            onPid={onOpenReferencedHole}
+                            highlightTerms={highlightTerms}
+                            className="hole-text"
+                            collapsedLines={collapsedLines}
+                        />
+                    )}
                     {hole.type === 'image' &&
                         (hole.media_ids ? (
                             <MediaImages mediaIds={hole.media_ids} variant="post" album={album} />

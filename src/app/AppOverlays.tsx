@@ -24,7 +24,9 @@ import { ThemeColorDialog } from '../features/settings/ThemeColorDialog';
 import { TypographyDialog } from '../features/settings/TypographyDialog';
 import type { Typography } from '../lib/typography';
 import type { DiscussionCache } from '../lib/discussionCache';
-import type { BlockingWordMode, BookmarkGroup, Hole, PostingIdentity } from '../types';
+import type { BookmarkGroup, Hole, PostingIdentity, TagNode } from '../types';
+import type { ThemeColors } from '../lib/themeColor';
+import type { useBlockingWords, BlockingStatus } from './useBlockingWords';
 import { AuthExpiredPrompt } from './AuthExpiredPrompt';
 import type { ThemePicker } from './useTheme';
 import { ICON_SIZE } from '../components/iconSizes';
@@ -55,7 +57,11 @@ interface AppOverlaysProps {
     onOpenPreference: (page: PreferencePage) => void;
     onClosePreference: () => void;
     blockingWordsBusy: boolean;
-    onSaveBlockingWords: (words: string[], mode: BlockingWordMode) => Promise<boolean>;
+    blockingStatus: BlockingStatus;
+    retryBlockingWords: () => void;
+    filterHoles: Hole[];
+    filterTags: TagNode[];
+    onSaveBlockingWords: ReturnType<typeof useBlockingWords>['saveBlockingWords'];
     background: string | null;
     backgroundEffects: BackgroundEffects;
     onBackgroundChange: (url: string | null) => void;
@@ -64,9 +70,9 @@ interface AppOverlaysProps {
     typography: Typography;
     onSaveTypography: (typography: Typography) => void;
     onPreviewTypography: (typography: Typography) => void;
-    themeColor: string | null;
-    onThemeColorChange: (color: string | null) => void;
-    onThemePreview: (color: string | null) => void;
+    themeColor: ThemeColors;
+    onThemeColorChange: (color: ThemeColors) => void;
+    onThemePreview: (color: ThemeColors) => void;
     reportTarget: ReportTarget | null;
     onCloseReport: () => void;
     onReported: () => void;
@@ -105,6 +111,10 @@ export const AppOverlays = memo(function AppOverlays({
     onOpenPreference,
     onClosePreference,
     blockingWordsBusy,
+    blockingStatus,
+    retryBlockingWords,
+    filterHoles,
+    filterTags,
     onSaveBlockingWords,
     background,
     backgroundEffects,
@@ -172,9 +182,10 @@ export const AppOverlays = memo(function AppOverlays({
                         onCommentPublished={() =>
                             onUpdateHole(sheetHole.pid, (hole) => ({ ...hole, reply: hole.reply + 1 }))
                         }
-                        onBestAnswerSelected={() =>
-                            onUpdateHole(sheetHole.pid, (hole) => ({ ...hole, has_reward_good: 1 }))
-                        }
+                        onBestAnswerSelected={() => {
+                            blocking.recordCompletedBounty?.(sheetHole.pid);
+                            onUpdateHole(sheetHole.pid, (hole) => ({ ...hole, has_reward_good: 1 }));
+                        }}
                         onNotice={onNotice}
                         onReport={onReport}
                         onPid={(pid) => void actions.openHoleDetails(pid, sheetHole)}
@@ -195,8 +206,11 @@ export const AppOverlays = memo(function AppOverlays({
                 >
                     {preference === 'blocking' && (
                         <BlockingWordsDialog
-                            words={blocking.words}
-                            mode={blocking.mode}
+                            blocking={blocking}
+                            holes={filterHoles}
+                            tags={filterTags}
+                            status={blockingStatus}
+                            onRetry={retryBlockingWords}
                             busy={blockingWordsBusy}
                             onClose={onClosePreference}
                             onSave={onSaveBlockingWords}

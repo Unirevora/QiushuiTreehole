@@ -4,10 +4,10 @@ import { useMediaQuery } from './useMediaQuery';
 const reducedMotionQuery = '(prefers-reduced-motion: reduce)';
 
 /** Resolve saved settings and the dialog draft in exactly the same way. */
-export function useMotionSettings({ animations, snowfall }: BackgroundEffects) {
+export function useMotionSettings({ animations, snowfall, snowDensity }: BackgroundEffects) {
     const systemReducedMotion = useMediaQuery(reducedMotionQuery);
     const reducedMotion = systemReducedMotion || !animations;
-    return { systemReducedMotion, reducedMotion, snowing: snowfall && !reducedMotion };
+    return { systemReducedMotion, reducedMotion, snowing: snowfall && snowDensity > 0 && !reducedMotion };
 }
 
 export function prefersReducedMotion() {

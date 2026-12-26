@@ -75,6 +75,7 @@ describe('CommentsPanel', () => {
         const { container } = renderPanel(
             { ...hole, pid: 39403877, reply: 3 },
             {
+                ...defaultBrowsing.thread,
                 highlightOwner: false,
                 showNicknames: false,
                 showActions: false,

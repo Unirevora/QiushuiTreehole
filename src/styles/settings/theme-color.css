@@ -17,7 +17,7 @@
   isolation: isolate;
   overflow: hidden;
   display: grid;
-  gap: var(--space-6);
+  gap: var(--space-2);
   padding: var(--space-4);
   color: var(--preview-ink);
 }
@@ -77,6 +77,49 @@
   grid-template-columns: repeat(6, 1fr);
   gap: var(--space-3) var(--space-1);
   padding-block: var(--space-2) var(--space-1);
+}
+
+.theme-separate .toggle-switch {
+  padding-block: 2px;
+}
+
+.theme-recent {
+  display: flex;
+  align-items: center;
+  color: var(--text-secondary);
+  gap: 2px;
+}
+
+.theme-recent > span {
+  margin-inline-end: var(--space-2);
+}
+
+.theme-recent button {
+  display: grid;
+  place-items: center;
+  height: var(--control-size);
+  width: var(--control-size);
+  padding: 0;
+  border: none;
+  background: transparent;
+  border-radius: 50%;
+}
+
+.theme-recent button span {
+  width: 21px;
+  height: 21px;
+  border-radius: 50%;
+  border: 1px solid var(--chrome-edge);
+}
+
+.theme-recent button:is(:hover, [aria-pressed='true']) span {
+  box-shadow:
+    0 0 0 2px var(--surface-raised),
+    0 0 0 3px var(--accent);
+}
+
+.theme-contrast-note {
+  margin: calc(-1 * var(--space-2)) 0 0;
 }
 
 .theme-color-presets label {

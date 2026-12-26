@@ -58,7 +58,8 @@ export function useAppController() {
     const { themeMode, cycleTheme, themePicker } = useTheme(setToast);
     const { copyHole, copyPid } = usePostClipboard(setToast);
     const { unreadNotifications, refreshUnreadCount } = useUnreadNotifications();
-    const { blocking, blockingWordsBusy, saveBlockingWords } = useBlockingWords(setToast);
+    const { blocking, blockingStatus, retryBlockingWords, blockingWordsBusy, saveBlockingWords } =
+        useBlockingWords(setToast);
 
     const {
         holes,
@@ -352,6 +353,8 @@ export function useAppController() {
         bookmarkDeleteTarget,
         setBookmarkDeleteTarget,
         blockingWordsBusy,
+        blockingStatus,
+        retryBlockingWords,
         notificationsOpen,
         setNotificationsOpen,
         unreadNotifications,

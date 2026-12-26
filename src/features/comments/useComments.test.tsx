@@ -2,6 +2,8 @@
 import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fetchComments, setBestAnswer } from '../../api';
+import { createDiscussionCache } from '../../lib/discussionCache';
+import { readPreference } from '../../lib/preferences';
 import type { Hole, TreeholeComment } from '../../types';
 import { useComments } from './useComments';
 
@@ -138,6 +140,34 @@ describe('useComments', () => {
         await flush();
 
         expect(requestComments).toHaveBeenLastCalledWith(hole, 1, 'desc', expect.any(AbortSignal));
+    });
+
+    it('remembers only explicit choices in last-order mode and restores the matching cache', async () => {
+        const cache = createDiscussionCache();
+        cache.write(hole.pid, 'asc', page([comment(1)], 2, 2));
+        cache.write(hole.pid, 'desc', page([comment(2)], 2, 2));
+        const renderOrder = (defaultSort: 'last' | 'asc' | 'desc') =>
+            renderHook(() =>
+                useComments({
+                    hole,
+                    cache,
+                    defaultSort,
+                    onBestAnswerSelected: vi.fn(),
+                    onNotice: vi.fn(),
+                }),
+            );
+        const newest = renderOrder('desc');
+        expect(newest.result.current.comments[0].cid).toBe(2);
+        act(() => newest.result.current.setSort('asc'));
+        expect(readPreference('comment-sort')).toBeNull();
+        newest.unmount();
+        const first = renderOrder('last');
+        expect(first.result.current.sort).toBe('asc');
+        act(() => first.result.current.setSort('desc'));
+        first.unmount();
+        expect(renderOrder('last').result.current.comments[0].cid).toBe(2);
+        expect(renderOrder('asc').result.current.comments[0].cid).toBe(1);
+        expect(requestComments).not.toHaveBeenCalled();
     });
 
     it('places a published comment at the end of the default order and at the front of the newest order', async () => {

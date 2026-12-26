@@ -1,0 +1,68 @@
+/* Keep the preview in reach when the last controls scroll into view. Leave short screens room for editing. */
+@media (min-height: 680px) {
+  .settings-content:has(.pinned-preview) {
+    scroll-padding-block-start: 210px;
+  }
+
+  .pinned-preview {
+    position: sticky;
+    z-index: 6;
+    top: -18px;
+    margin: -18px -12px -12px;
+    padding: 18px 12px 12px;
+    background: var(--sheet-bg);
+  }
+}
+
+.reading-sample {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--reading-shadow);
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.reading-sample small {
+  display: block;
+  margin-bottom: var(--space-1);
+  font-size: var(--type-caption);
+  color: var(--text-tertiary);
+}
+
+.sample-tag,
+.sample-theme-text mark {
+  display: inline-block;
+  padding: 1px 5px;
+  margin-left: var(--space-2);
+  color: var(--accent);
+  background: var(--tint-fill);
+  border-radius: var(--radius-xs);
+}
+
+.sample-theme-text {
+  font-size: var(--type-control);
+  color: var(--preview-accent);
+}
+
+.sample-theme-text mark {
+  color: var(--preview-accent);
+  background: color-mix(in srgb, var(--preview-accent) 12%, transparent);
+}
+
+.sample-quote.quoted-hole {
+  --quote-color: var(--accent);
+  margin-top: var(--space-2);
+  cursor: default;
+}
+
+.sample-response {
+  margin-top: var(--space-2);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--sheet-divider);
+}
+
+.sample-response b {
+  margin-right: var(--space-2);
+  color: var(--accent);
+}

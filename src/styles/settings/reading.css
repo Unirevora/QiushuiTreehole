@@ -1,0 +1,115 @@
+/* Reading preferences never set font metrics for the navigation or dialog controls. */
+[data-body-font='sans'] {
+  --reading-font: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', system-ui, sans-serif;
+}
+
+[data-body-font='serif'] {
+  --reading-font: 'Songti SC', SimSun, 'Noto Serif CJK SC', 'Source Han Serif SC', serif;
+}
+
+:where(#root, #qiushui-treehole-root)
+  :is(
+    .hole-text,
+    .quoted-hole-text,
+    .quote-text,
+    .sample-body,
+    .sample-quote,
+    .composer > textarea,
+    .comment-main p,
+    .notification-item > p
+  ) {
+  font-family: var(--reading-font, var(--body-font));
+  font-weight: var(--reading-weight, var(--weight-regular));
+}
+
+:is(#root, #qiushui-treehole-root)
+  :is(
+    .hole-text,
+    .quoted-hole-text,
+    .quote-text,
+    .sample-body,
+    .sample-quote,
+    .composer > textarea,
+    .comment-main p,
+    .notification-item > p
+  ),
+:is(#root, #qiushui-treehole-root)
+  :is(.hole-text, .quoted-hole-text, .quote-text, .comment-main p, .notification-item > p)
+  * {
+  letter-spacing: var(--reading-tracking, 0);
+}
+
+.reading-sample .sample-body {
+  font-size: var(--reading-size);
+  line-height: var(--leading-body);
+}
+
+.reading-sample .sample-quote {
+  line-height: var(--leading-body);
+}
+
+@media (min-width: 761px) {
+  [data-feed-width='compact'] .main-column {
+    --feed-width: max(68%, min(100%, 480px));
+  }
+
+  [data-feed-width='wide'] .main-column {
+    --feed-width: 100%;
+  }
+
+  [data-feed-width='wide'] .feed .hole-text {
+    max-inline-size: none;
+  }
+}
+
+@media (max-width: 760px) {
+  [data-feed-width='compact'] .main-column {
+    --feed-width: calc(100% - 16px);
+  }
+
+  [data-feed-width='wide'] .main-column {
+    --feed-width: calc(100% + 8px);
+  }
+
+  [data-feed-width='wide'] :is(.feed-heading, .query-summary, .feed) {
+    margin-inline: -4px;
+  }
+}
+
+.reading-sliders .preference-slider {
+  grid-template-columns: 4em minmax(0, 1fr) 5.8ch;
+  padding: 0;
+}
+
+.reading-sliders .slider-track {
+  grid-area: 1 / 2;
+}
+
+.reading-sliders .preference-help {
+  margin: var(--space-1) 0 0;
+}
+
+@media (max-width: 420px) {
+  .reading-settings .segmented > label {
+    min-width: 0;
+  }
+}
+
+@media (max-width: 349px) {
+  .reading-settings .segmented:has(> label:nth-child(4)) {
+    flex-wrap: wrap;
+    border-radius: var(--radius-md);
+  }
+
+  .reading-settings .segmented:has(> label:nth-child(4)) > label {
+    flex-basis: 50%;
+  }
+
+  .reading-settings .segmented:has(> label:nth-child(4))::after {
+    display: none;
+  }
+
+  .reading-settings .segmented input:checked + .segmented-option {
+    background: var(--control-fill);
+  }
+}

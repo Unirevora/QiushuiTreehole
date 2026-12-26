@@ -76,7 +76,7 @@ export function createMediaPool(revoke: (url: string) => void, maxCached = 0) {
 
 export const acquireMedia = createMediaPool((url) => URL.revokeObjectURL(url), 24);
 
-export function usePreviewUrl(file?: File) {
+export function usePreviewUrl(file?: Blob | null) {
     const [url, setUrl] = useState('');
     useLayoutEffect(() => {
         const source = file ? URL.createObjectURL(file) : '';

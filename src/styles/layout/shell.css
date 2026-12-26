@@ -28,6 +28,7 @@
   width: calc(100% + 3 * var(--background-blur));
   height: calc(100% + 3 * var(--background-blur));
   object-fit: cover;
+  object-position: var(--background-position, 50% 50%);
   opacity: var(--background-opacity);
   filter: blur(var(--background-blur)) saturate(0.95);
 }

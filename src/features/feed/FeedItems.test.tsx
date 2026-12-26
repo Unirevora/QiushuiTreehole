@@ -1,7 +1,11 @@
 // @vitest-environment jsdom
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { holeCache } from '../../api';
+import { fetchComments, holeCache, setBestAnswer } from '../../api';
+import { FeedSection } from '../../app/FeedSection';
+import { useBlockingWords } from '../../app/useBlockingWords';
+import { ManualImageLoading } from '../../components/MediaImages';
+import { parseQuery } from '../../search';
 import { createBlockingFilter } from '../../lib/blockingWords';
 import { createDiscussionCache } from '../../lib/discussionCache';
 import type { Hole } from '../../types';
@@ -10,6 +14,9 @@ import { FeedItems, type FeedItemsProps } from './FeedItems';
 
 vi.mock('../../api', () => ({
     holeCache: { read: vi.fn(), write: vi.fn(), load: vi.fn() },
+    fetchBlockingWords: vi.fn(async () => []),
+    fetchComments: vi.fn(),
+    setBestAnswer: vi.fn(),
 }));
 
 const hole: Hole = { pid: 3, text: '帖子', timestamp: 10, type: 'text', reply: 0, likenum: 0, is_follow: 0 };
@@ -48,6 +55,92 @@ function props(): FeedItemsProps {
 }
 
 describe('FeedItems', () => {
+    it('hides a mounted stale quote only after its bounty answer has been accepted', async () => {
+        localStorage.setItem('qiushui-treehole-content-filter', '{"hideCompletedBounties":true}');
+        const bounty: Hole = { ...hole, pid: 42, kind: 1, islz: 1, reply: 1, text: '求助' };
+        const source = { ...hole, children_pid: bounty.pid, children: bounty };
+        vi.mocked(holeCache.read).mockReturnValue(bounty);
+        vi.mocked(fetchComments).mockResolvedValueOnce({
+            items: [{ pid: bounty.pid, cid: 5, timestamp: 1, is_lz: 0, text: '解答' }],
+            total: 1,
+            lastPage: 1,
+        });
+        let accept!: () => void;
+        vi.mocked(setBestAnswer).mockReturnValueOnce(
+            new Promise<void>((resolve) => {
+                accept = resolve;
+            }),
+        );
+        const items = props();
+        function Feed() {
+            const { blocking } = useBlockingWords(items.onNotice);
+            return (
+                <FeedItems
+                    {...items}
+                    blocking={blocking}
+                    commentViewMode="inline"
+                    expandedCommentPids={new Set([bounty.pid])}
+                    visibleHoles={[source, bounty].filter((item) => !blocking.hides(item))}
+                />
+            );
+        }
+        render(<Feed />);
+        fireEvent.click(await screen.findByRole('button', { name: '设为最佳答案' }));
+        fireEvent.click(screen.getByRole('button', { name: '确认采纳' }));
+        expect(screen.getAllByText('求助')).toHaveLength(2);
+        await act(async () => accept());
+        expect(screen.queryByText('求助')).toBeNull();
+        expect(screen.getByText('帖子')).toBeTruthy();
+        expect(items.onUpdateHole).toHaveBeenCalledWith(42, expect.any(Function));
+    });
+
+    it('continues automatic loading when a whole page is filtered', () => {
+        const items = {
+            ...props(),
+            visibleHoles: [],
+            holes: [hole],
+            mode: 'latest' as const,
+            identitiesLoading: false,
+            identitiesError: '',
+            activeQuery: parseQuery('-:帖子'),
+            hasMore: true,
+            loading: false,
+            feedError: '',
+            isSearching: true,
+            feedSentinelRef: { current: null },
+            onRetry: vi.fn(),
+        };
+        const { rerender } = render(<FeedSection {...items} />);
+        expect(items.feedSentinelRef.current).toBe(screen.getByText('正在继续查找'));
+        rerender(<FeedSection {...items} hasMore={false} />);
+        expect(items.feedSentinelRef.current).toBeNull();
+        expect(screen.getByText('寻而未见')).toBeTruthy();
+    });
+
+    it('supports full posts and button-only comments while preserving links and actions', () => {
+        const items = props();
+        const { rerender, container } = render(
+            <FeedItems
+                {...items}
+                browsing={{ ...defaultBrowsing, collapsedLines: 'full', openCommentsOnCardClick: false }}
+            />,
+        );
+        expect(container.querySelector('.expandable-rich-text')).toBeNull();
+        fireEvent.click(screen.getByText('帖子'));
+        expect(items.onOpenComments).not.toHaveBeenCalled();
+        fireEvent.click(screen.getByText('评论'));
+        expect(items.onOpenComments).toHaveBeenCalledExactlyOnceWith(hole);
+        rerender(<FeedItems {...items} browsing={{ ...defaultBrowsing, collapsedLines: 4 }} />);
+        expect(
+            screen
+                .getByText('帖子')
+                .closest<HTMLElement>('.hole-text')
+                ?.style.getPropertyValue('--collapsed-lines'),
+        ).toBe('4');
+        fireEvent.click(screen.getByText('帖子'));
+        expect(items.onOpenComments).toHaveBeenCalledTimes(2);
+    });
+
     it('routes direct, existing and new bookmark destinations without opening the discussion', () => {
         const items = props();
         const { rerender } = render(<FeedItems {...items} />);
@@ -82,10 +175,15 @@ describe('FeedItems', () => {
 
     it('opens the cached reference and never replaces it with an embedded older copy', () => {
         const items = props();
-        const current = { ...hole, pid: 1, text: '新正文' };
+        const current = { ...hole, pid: 1, text: '新正文', type: 'image' as const, media_ids: '40,41' };
         const source = { ...hole, children_pid: 1, children: { ...current, text: '旧正文' } };
         vi.mocked(holeCache.read).mockReturnValue(current);
-        render(<FeedItems {...items} visibleHoles={[source]} />);
+        render(
+            <ManualImageLoading value>
+                <FeedItems {...items} visibleHoles={[source]} />
+            </ManualImageLoading>,
+        );
+        expect(screen.getByRole('button', { name: '点击加载 2 张图片' })).toBeTruthy();
         expect(holeCache.write).not.toHaveBeenCalled();
         expect(holeCache.load).not.toHaveBeenCalled();
         fireEvent.click(screen.getByText('新正文'));

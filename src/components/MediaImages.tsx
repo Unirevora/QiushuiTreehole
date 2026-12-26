@@ -1,9 +1,12 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { fetchCommentImage, fetchHoleImage } from '../api';
 import { acquireMedia } from '../lib/mediaResource';
 import { useNearViewport } from '../lib/useNearViewport';
 import { ImageLightbox } from './ImageLightbox';
+import { PicRegular, Loading3Regular } from './icons';
+import { ICON_SIZE } from './iconSizes';
 
+export const ManualImageLoading = createContext(false);
 type Variant = 'post' | 'comment';
 
 // Leave two pairs at the end instead of a row with a single oversized tile.
@@ -49,10 +52,8 @@ function AlbumCover({
 
 type GalleryProps = { ids: string; variant: Variant; legacy?: boolean; album?: boolean };
 function Gallery({ ids, variant, legacy = false, album = false }: GalleryProps) {
-    const anchor = useRef<HTMLDivElement>(null);
-    const near = useNearViewport(anchor);
-    const [sources, setSources] = useState<Record<number, string>>({});
-    const [selection, setSelection] = useState<Selection>();
+    const manual = useContext(ManualImageLoading);
+    const [attempt, setAttempt] = useState(0);
     const items = useMemo(
         () =>
             ids
@@ -67,9 +68,66 @@ function Gallery({ ids, variant, legacy = false, album = false }: GalleryProps) 
                 })),
         [ids, variant, legacy],
     );
+    if (!items.length) return null;
+    const request = () => setAttempt((current) => current + 1);
+    if (manual && !attempt) return <LoadImages onClick={request} label={`点击加载 ${items.length} 张图片`} />;
+    return (
+        <ImageGrid
+            key={attempt}
+            items={items}
+            variant={variant}
+            legacy={legacy}
+            album={album}
+            manual={manual}
+            retry={request}
+        />
+    );
+}
+
+function LoadImages({ label, onClick }: { label: string; onClick?: () => void }) {
+    return (
+        <button
+            type="button"
+            className="load-more load-images"
+            disabled={!onClick}
+            onClick={(event) => {
+                event.stopPropagation();
+                onClick?.();
+            }}
+        >
+            {onClick ? (
+                <PicRegular size={ICON_SIZE.action} />
+            ) : (
+                <Loading3Regular className="spin" size={ICON_SIZE.action} />
+            )}
+            {label}
+        </button>
+    );
+}
+
+function ImageGrid({
+    items,
+    variant,
+    legacy,
+    album,
+    manual,
+    retry,
+}: {
+    items: { id: number; alt: string }[];
+    variant: Variant;
+    legacy: boolean;
+    album: boolean;
+    manual: boolean;
+    retry: () => void;
+}) {
+    const anchor = useRef<HTMLDivElement>(null);
+    const near = useNearViewport(anchor);
+    const [sources, setSources] = useState<Record<number, string>>({});
+    const [selection, setSelection] = useState<Selection>();
+    const loadNow = manual || near;
 
     useEffect(() => {
-        if (!near) return;
+        if (!loadNow) return;
         let active = true;
         const load = legacy ? fetchHoleImage : fetchCommentImage;
         const leases = items.map(({ id }) => {
@@ -85,13 +143,14 @@ function Gallery({ ids, variant, legacy = false, album = false }: GalleryProps) 
             active = false;
             leases.forEach((lease) => lease.release());
         };
-    }, [items, legacy, near]);
+    }, [items, legacy, loadNow]);
 
-    if (!items.length) return null;
     const slots = items.filter((item) => sources[item.id] !== '');
     const images = slots
         .filter((item) => sources[item.id])
         .map((item) => ({ ...item, src: sources[item.id] }));
+    if (manual && !slots.length) return <LoadImages label="图片加载失败，重试" onClick={retry} />;
+    if (manual && !images.length) return <LoadImages label="正在加载图片" />;
     const thumbnail = ({ id, alt }: (typeof items)[number]) =>
         sources[id] ? (
             <img

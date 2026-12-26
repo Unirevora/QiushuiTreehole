@@ -22,7 +22,8 @@
   }
 
   .hole-row {
-    padding: 10px 16px 8px;
+    padding-inline: 16px;
+    padding-block: var(--feed-post-padding, 10px 8px);
   }
 
   .hole-actions {

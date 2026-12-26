@@ -98,6 +98,48 @@
   gap: 5px;
 }
 
+.side-settings-button:not([data-page='about']) small {
+  font-size: var(--type-caption);
+  font-variant-numeric: tabular-nums;
+}
+
+.side-settings-button:is([data-page='blocking'], [data-page='typography']) {
+  position: relative;
+  margin-bottom: var(--space-2);
+}
+
+.side-settings-button:is([data-page='blocking'], [data-page='typography'])::after {
+  position: absolute;
+  inset: auto 10px -5px;
+  height: 1px;
+  background: var(--sheet-divider);
+  content: '';
+}
+
+@media (min-width: 761px) and (max-width: 1060px) {
+  .side-settings-button .summary-extra {
+    display: none;
+  }
+  .side-settings-section .side-options button:not([data-page='about']) {
+    padding-inline: 5px;
+  }
+  .side-settings-button:not([data-page='about']) small {
+    max-width: 7em;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 760px) {
+  .side-settings-section .side-settings-button:not([data-page='about']) {
+    min-height: 42px;
+  }
+  .side-settings-button:not([data-page='about']) small {
+    font-size: var(--type-control);
+  }
+}
+
 .side-update-badge {
   display: inline-grid;
   place-items: center;

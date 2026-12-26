@@ -1,3 +1,8 @@
+.load-more.load-images {
+  margin: var(--space-2) 0 0;
+  color: var(--accent);
+}
+
 .post-image,
 .comment-image {
   --image-limit: 520px;

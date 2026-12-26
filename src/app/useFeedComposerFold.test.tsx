@@ -4,9 +4,9 @@ import { useRef } from 'react';
 import { expect, it } from 'vitest';
 import { useFeedComposerFold } from './useFeedComposerFold';
 
-function Feed() {
+function Feed({ show = true }: { show?: boolean }) {
     const viewport = useRef<HTMLDivElement>(null);
-    const { collapsed, frame, editor, openComposer } = useFeedComposerFold(viewport);
+    const { collapsed, frame, editor, openComposer } = useFeedComposerFold(viewport, show);
     return (
         <>
             <div ref={frame}>
@@ -21,6 +21,21 @@ function Feed() {
         </>
     );
 }
+
+it('keeps a hidden composer folded at the top and preserves the draft when toggled', () => {
+    const { getByRole, rerender } = render(<Feed show={false} />);
+    const viewport = getByRole('feed');
+    fireEvent.wheel(viewport, { deltaY: -20 });
+    fireEvent.scroll(viewport);
+    fireEvent.click(getByRole('button'));
+    expect(document.activeElement).toBe(getByRole('textbox'));
+    fireEvent.change(getByRole('textbox'), { target: { value: '未发送' } });
+    rerender(<Feed show />);
+    rerender(<Feed show={false} />);
+    expect(getByRole('button')).toBeTruthy();
+    rerender(<Feed show />);
+    expect((getByRole('textbox') as HTMLTextAreaElement).value).toBe('未发送');
+});
 
 it('keeps the fold gesture separate from scrolling and focuses the reopened editor', () => {
     const { getByRole } = render(<Feed />);

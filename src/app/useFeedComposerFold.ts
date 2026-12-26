@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 
-export function useFeedComposerFold(scrollRef: RefObject<HTMLDivElement | null>) {
-    const [collapsed, setCollapsed] = useState(false);
+export function useFeedComposerFold(scrollRef: RefObject<HTMLDivElement | null>, showComposer = true) {
+    const [collapsed, setCollapsed] = useState(!showComposer);
     const frame = useRef<HTMLDivElement>(null);
     const editor = useRef<HTMLDivElement>(null);
     const focusEditor = useRef(false);
     const composerHeight = useRef(0);
-    const folded = useRef(false);
+    const folded = useRef(!showComposer);
     const settledAt = useRef(0);
 
     // The composer folds and unfolds as one transition. The heading and the publish
@@ -22,6 +22,10 @@ export function useFeedComposerFold(scrollRef: RefObject<HTMLDivElement | null>)
         node.style.height = `${next ? 0 : composerHeight.current}px`;
         setCollapsed(next);
     }, []);
+
+    useLayoutEffect(() => {
+        setFold(!showComposer || Boolean(scrollRef.current?.scrollTop));
+    }, [showComposer, scrollRef, setFold]);
 
     useEffect(() => {
         const node = editor.current;
@@ -50,7 +54,7 @@ export function useFeedComposerFold(scrollRef: RefObject<HTMLDivElement | null>)
                 setFold(true);
                 return true;
             }
-            if (delta < 0 && folded.current && viewport.scrollTop === 0) {
+            if (showComposer && delta < 0 && folded.current && viewport.scrollTop === 0) {
                 setFold(false);
                 return true;
             }
@@ -97,7 +101,8 @@ export function useFeedComposerFold(scrollRef: RefObject<HTMLDivElement | null>)
             const offset = viewport.scrollTop;
             updateEdge(offset);
             if (offset > 0 && !folded.current) setFold(true);
-            if (offset === 0 && folded.current && performance.now() >= settledAt.current) setFold(false);
+            if (showComposer && offset === 0 && folded.current && performance.now() >= settledAt.current)
+                setFold(false);
         };
         window.addEventListener('resize', measureEdge);
         window.visualViewport?.addEventListener('resize', measureEdge);
@@ -116,7 +121,7 @@ export function useFeedComposerFold(scrollRef: RefObject<HTMLDivElement | null>)
             viewport.removeAttribute('data-past-start');
             viewport.style.removeProperty('--feed-edge-progress');
         };
-    }, [scrollRef, setFold]);
+    }, [scrollRef, setFold, showComposer]);
 
     useLayoutEffect(() => {
         if (collapsed || !focusEditor.current) return;
@@ -128,5 +133,5 @@ export function useFeedComposerFold(scrollRef: RefObject<HTMLDivElement | null>)
         focusEditor.current = true;
         setFold(false);
     };
-    return { collapsed, frame, editor, openComposer };
+    return { collapsed, frame, editor, openComposer, closeComposer: () => setFold(true) };
 }

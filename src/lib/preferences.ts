@@ -1,12 +1,15 @@
 type Preference =
     | 'theme'
     | 'theme-color'
+    | 'recent-theme-colors'
     | 'background-effects'
     | 'typography'
     | 'comment-view'
+    | 'comment-sort'
     | 'browsing'
     | 'search-history'
     | 'blocking-word-mode'
+    | 'content-filter'
     | 'blocking-words'
     | 'composer-draft';
 

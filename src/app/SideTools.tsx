@@ -3,8 +3,9 @@ import { preferencePages, type PreferencePage } from '../features/settings/prefe
 import { memo } from 'react';
 import { SideBookmarkMenu } from '../features/bookmarks/BookmarkDialogs';
 import { SideTagMenu } from '../features/tags/TagMenus';
-import { themeColorPresets } from '../lib/themeColor';
-import type { BookmarkGroup, FeedMode, TagNode } from '../types';
+import { themeColorPresets, type ThemeColors } from '../lib/themeColor';
+import { readingFonts, type Typography } from '../lib/typography';
+import type { BookmarkGroup, FeedMode, TagNode, CommentViewMode, ThemeMode } from '../types';
 import { ICON_SIZE } from '../components/iconSizes';
 import type { BrowsingPreferences } from '../features/settings/useBrowsingPreferences';
 
@@ -17,11 +18,13 @@ export interface SideToolsProps {
     bookmarkBusy: boolean;
     tags: TagNode[];
     selectedLabel?: number;
-    blockingWordsCount: number;
+    filterSummary: string;
+    commentViewMode: CommentViewMode;
+    themeMode: ThemeMode;
     imageLayout: BrowsingPreferences['imageLayout'];
     backgroundLabel: string;
-    themeColor: string | null;
-    readingSize: number;
+    themeColor: ThemeColors;
+    typography: Typography;
     updateAvailable: boolean;
     onSwitchBookmarks: (id?: number) => void;
     onCreateBookmark: (name: string) => Promise<boolean>;
@@ -38,25 +41,47 @@ export const SideTools = memo(function SideTools({
     bookmarkBusy,
     tags,
     selectedLabel,
-    blockingWordsCount,
+    filterSummary,
+    commentViewMode,
+    themeMode,
     imageLayout,
     backgroundLabel,
     themeColor,
-    readingSize,
+    typography,
     updateAvailable,
     onSwitchBookmarks,
     onCreateBookmark,
     onRequestDeleteBookmark,
     onSelectTag,
 }: SideToolsProps) {
+    const themeName = themeColor.separate
+        ? '分色'
+        : (themeColorPresets.find(
+              (preset) => preset.color === (themeColor.light ?? themeColorPresets[0].color),
+          )?.name ?? '自定义');
+    const appearance = { system: '自动', dark: '深色', light: '浅色' }[themeMode];
+    const layout = imageLayout === 'album' ? '相册' : '平铺';
     const summaries = {
-        blocking: blockingWordsCount ? `设置了 ${blockingWordsCount} 个` : '未设置',
-        browsing: imageLayout === 'album' ? '相册' : '平铺',
+        browsing: (
+            <>
+                {commentViewMode === 'inline' ? '行内' : '悬浮'}
+                <span className="summary-extra"> · {layout}</span>
+            </>
+        ),
+        blocking: filterSummary,
+        theme: (
+            <>
+                {themeName}
+                <span className="summary-extra"> · {appearance}</span>
+            </>
+        ),
         background: backgroundLabel,
-        theme:
-            themeColorPresets.find((preset) => preset.color === (themeColor ?? themeColorPresets[0].color))
-                ?.name ?? '自定义',
-        typography: `${readingSize} px`,
+        typography: (
+            <>
+                <span className="summary-extra">{readingFonts[typography.font]} · </span>
+                {typography.size} px
+            </>
+        ),
         about: (
             <>
                 v{__APP_VERSION__}
@@ -104,6 +129,7 @@ export const SideTools = memo(function SideTools({
                             key={id}
                             type="button"
                             className="side-settings-button"
+                            data-page={id}
                             aria-haspopup="dialog"
                             onClick={() => onOpenPreference(id)}
                         >

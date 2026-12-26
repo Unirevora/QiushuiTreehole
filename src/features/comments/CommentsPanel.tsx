@@ -68,7 +68,7 @@ export function CommentsPanel({
         settingBestCid,
         handleSetBest,
         addPublishedComment,
-    } = useComments({ hole, cache, onBestAnswerSelected, onNotice });
+    } = useComments({ hole, cache, defaultSort: thread.defaultSort, onBestAnswerSelected, onNotice });
     const [authorFilter, setAuthorFilter] = useState<string | null>(null);
     const [authorChip, setAuthorChip] = useState<{ comment: TreeholeComment; color: string } | null>(null);
     const authorLabel = authorChip
@@ -228,7 +228,7 @@ export function CommentsPanel({
                                     checked={sort === option}
                                     onChange={() => setSort(option)}
                                 />
-                                <span className="segmented-option">{option === 'asc' ? '默认' : '最新'}</span>
+                                <span className="segmented-option">{option === 'asc' ? '最早' : '最新'}</span>
                             </label>
                         ))}
                     </SegmentedControl>

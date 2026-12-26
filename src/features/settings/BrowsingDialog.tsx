@@ -1,12 +1,13 @@
 import { useState } from 'react';
-import { SegmentedControl } from '../../components/SegmentedControl';
 import { ToggleSwitch } from '../../components/ToggleSwitch';
+import { PreferenceChoices } from './PreferenceChoices';
 import { SettingsDialog } from './SettingsDialog';
 import { defaultBrowsing, type useBrowsingPreferences } from './useBrowsingPreferences';
 
-const layouts = [
-    { value: 'tiles', label: '平铺' },
-    { value: 'album', label: '相册' },
+const feedOptions = [
+    ['showComposer', '显示首页发帖框', '关闭后仍可点刷新旁的加号发帖'],
+    ['showBackToTop', '显示「回到顶部」按钮'],
+    ['showTags', '显示树洞标签'],
 ] as const;
 
 const threadOptions = [
@@ -23,6 +24,8 @@ export function BrowsingDialog({
 }: ReturnType<typeof useBrowsingPreferences> & { close: () => void }) {
     const [draft, setDraft] = useState(preferences);
     const [inline, setInline] = useState(commentViewMode === 'inline');
+    const mode = inline ? 'inline' : 'modal';
+    const changed = JSON.stringify(preferences) !== JSON.stringify(draft);
     return (
         <SettingsDialog
             title="浏览与交互"
@@ -30,56 +33,89 @@ export function BrowsingDialog({
             closeLabel="关闭浏览与交互"
             onClose={close}
             saveActions={{
+                dirty: changed || mode !== commentViewMode,
                 onReset: () => {
                     setDraft(defaultBrowsing);
                     setInline(false);
                 },
-                onSave: () => save(draft, inline ? 'inline' : 'modal'),
+                onSave: () => save(changed ? draft : preferences, mode),
             }}
         >
-            <div className="preference-stack">
-                <fieldset className="preference-fieldset">
-                    <legend>首页图片样式</legend>
-                    <SegmentedControl className="segmented-equal">
-                        {layouts.map(({ value, label }) => (
-                            <label key={value}>
-                                <input
-                                    className="visually-hidden"
-                                    type="radio"
-                                    name="image-layout"
-                                    checked={draft.imageLayout === value}
-                                    onChange={() => setDraft({ ...draft, imageLayout: value })}
-                                />
-                                <span className="segmented-option">{label}</span>
-                            </label>
-                        ))}
-                    </SegmentedControl>
-                </fieldset>
+            <div className="preference-stack browsing-settings">
                 <fieldset className="preference-fieldset">
                     <legend>首页信息流</legend>
                     <div className="preference-switch-list">
-                        <ToggleSwitch checked={inline} onChange={setInline}>
-                            <span>
-                                在树洞下展开评论<small>关闭后，评论在悬浮窗口中打开</small>
-                            </span>
-                        </ToggleSwitch>
-                        <ToggleSwitch
-                            checked={draft.showBackToTop}
-                            onChange={(showBackToTop) => setDraft({ ...draft, showBackToTop })}
-                        >
-                            显示「回到顶部」按钮
-                        </ToggleSwitch>
-                        <ToggleSwitch
-                            checked={draft.showTags}
-                            onChange={(showTags) => setDraft({ ...draft, showTags })}
-                        >
-                            显示树洞标签
-                        </ToggleSwitch>
+                        <PreferenceChoices
+                            compact
+                            label="信息流密度"
+                            value={draft.density}
+                            options={[
+                                ['compact', '紧凑'],
+                                ['standard', '标准'],
+                                ['relaxed', '舒展'],
+                            ]}
+                            onChange={(density) => setDraft({ ...draft, density })}
+                        />
+                        <PreferenceChoices
+                            compact
+                            label="长文折叠"
+                            value={draft.collapsedLines}
+                            options={[
+                                [4, '4 行'],
+                                [8, '8 行'],
+                                [12, '12 行'],
+                                ['full', '全文'],
+                            ]}
+                            onChange={(collapsedLines) => setDraft({ ...draft, collapsedLines })}
+                        />
+                        {feedOptions.map(([key, title, help]) => (
+                            <ToggleSwitch
+                                key={key}
+                                checked={draft[key]}
+                                onChange={(checked) => setDraft({ ...draft, [key]: checked })}
+                            >
+                                <span>
+                                    {title}
+                                    {help && <small>{help}</small>}
+                                </span>
+                            </ToggleSwitch>
+                        ))}
                     </div>
                 </fieldset>
                 <fieldset className="preference-fieldset">
-                    <legend>树洞内</legend>
+                    <legend>评论</legend>
                     <div className="preference-switch-list">
+                        <PreferenceChoices
+                            compact
+                            label="展示方式"
+                            value={inline}
+                            options={[
+                                [false, '悬浮窗口'],
+                                [true, '行内展开'],
+                            ]}
+                            onChange={setInline}
+                        />
+                        <PreferenceChoices
+                            compact
+                            label="默认排序"
+                            value={draft.thread.defaultSort}
+                            options={[
+                                ['asc', '最早'],
+                                ['desc', '最新'],
+                                ['last', '记住上次'],
+                            ]}
+                            onChange={(defaultSort) =>
+                                setDraft({ ...draft, thread: { ...draft.thread, defaultSort } })
+                            }
+                        />
+                        <ToggleSwitch
+                            checked={draft.openCommentsOnCardClick}
+                            onChange={(openCommentsOnCardClick) =>
+                                setDraft({ ...draft, openCommentsOnCardClick })
+                            }
+                        >
+                            点击正文打开评论
+                        </ToggleSwitch>
                         {threadOptions.map(([key, label]) => (
                             <ToggleSwitch
                                 key={key}
@@ -91,6 +127,29 @@ export function BrowsingDialog({
                                 {label}
                             </ToggleSwitch>
                         ))}
+                    </div>
+                </fieldset>
+                <fieldset className="preference-fieldset">
+                    <legend>图片与加载</legend>
+                    <div className="preference-switch-list">
+                        <PreferenceChoices
+                            compact
+                            label="首页图片样式"
+                            value={draft.imageLayout}
+                            options={[
+                                ['tiles', '平铺'],
+                                ['album', '相册'],
+                            ]}
+                            onChange={(imageLayout) => setDraft({ ...draft, imageLayout })}
+                        />
+                        <ToggleSwitch
+                            checked={draft.manualImages}
+                            onChange={(manualImages) => setDraft({ ...draft, manualImages })}
+                        >
+                            <span>
+                                点击后加载图片<small>节省流量，适用于树洞、引用和评论配图</small>
+                            </span>
+                        </ToggleSwitch>
                     </div>
                 </fieldset>
             </div>

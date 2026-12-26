@@ -18,6 +18,8 @@ type SaveActions = {
     onReset?: PreferenceAction;
     busy?: boolean;
     disabled?: boolean;
+    dirty?: boolean;
+    requireExplicitSave?: boolean;
     failureMessage?: string;
 };
 
@@ -54,6 +56,7 @@ export function SettingsDialog({
     const ref = dialogRef ?? localRef;
     const startedInside = useRef(false);
     const [failed, setFailed] = useState(false);
+    const pending = useRef(false);
     const navigation = useContext(PreferenceNavigation);
     const previousHeight = navigation?.previousHeight;
     const disabled = saveActions?.busy || saveActions?.disabled;
@@ -67,6 +70,8 @@ export function SettingsDialog({
 
     // Keep failed drafts in the modal, where a page-level toast is obscured by the backdrop.
     const runAction = async (action?: PreferenceAction, done?: () => void) => {
+        if (pending.current) return;
+        pending.current = true;
         setFailed(false);
         try {
             const result = action?.();
@@ -77,12 +82,16 @@ export function SettingsDialog({
         } catch {
             setFailed(true);
             return;
+        } finally {
+            pending.current = false;
         }
         done?.();
     };
 
     const save = (next?: PreferencePage) => {
-        if (!disabled) void runAction(saveActions?.onSave, () => finish(next));
+        if (disabled || pending.current) return;
+        if (saveActions?.dirty === false) return finish(next);
+        void runAction(saveActions?.onSave, () => finish(next));
     };
 
     useLayoutEffect(() => {
@@ -114,6 +123,8 @@ export function SettingsDialog({
             role={role}
             aria-labelledby={titleId}
             aria-describedby={descriptionId}
+            data-editable={saveActions ? '' : undefined}
+            data-dirty={saveActions?.dirty || undefined}
             onClose={onClose}
             onCancel={(event) => {
                 if (!dismissible) event.preventDefault();
@@ -124,7 +135,7 @@ export function SettingsDialog({
             onClick={(event) => {
                 if (!dismissible || event.target !== event.currentTarget || startedInside.current) return;
                 if (!saveActions) event.currentTarget.close();
-                else save();
+                else if (!saveActions.requireExplicitSave) save();
             }}
         >
             <header>
@@ -135,7 +146,7 @@ export function SettingsDialog({
                         value={navigation.page}
                         options={destinations}
                         onChange={save}
-                        disabled={disabled}
+                        disabled={disabled || saveActions?.requireExplicitSave}
                     />
                 ) : (
                     <h2 id={titleId}>{title}</h2>

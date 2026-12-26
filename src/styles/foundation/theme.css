@@ -22,8 +22,9 @@ html.qiushui-treehole-active::view-transition-new(root) {
   --custom-emblem: var(--custom-light-accent, transparent);
   --active-icon: var(--accent);
   --primary-action: var(--custom-primary-action, var(--default-light-action));
-  --primary-action-hover: var(--custom-primary-hover, #982d22);
-  --primary-action-pressed: var(--custom-primary-pressed, #7b241c);
+  --primary-action-hover: var(--custom-light-hover, #982d22);
+  --primary-action-pressed: var(--custom-light-pressed, #7b241c);
+  --custom-emblem-opacity: var(--custom-light-emblem-opacity, 1);
   --comment-name-0: #b42345;
   --comment-name-1: #315fb5;
   --comment-name-2: #8a5b00;
@@ -192,8 +193,9 @@ html.qiushui-treehole-active::view-transition-new(root) {
   --blocked-content-ink: var(--default-dark-accent);
   --custom-emblem: var(--custom-dark-accent, transparent);
   --primary-action: var(--custom-dark-action, var(--default-dark-action));
-  --primary-action-hover: var(--custom-primary-hover, #bd4739);
-  --primary-action-pressed: var(--custom-primary-pressed, #a1161f);
+  --primary-action-hover: var(--custom-dark-hover, #bd4739);
+  --primary-action-pressed: var(--custom-dark-pressed, #a1161f);
+  --custom-emblem-opacity: var(--custom-dark-emblem-opacity, 1);
   --comment-name-0: #e27388;
   --comment-name-1: #82a9f0;
   --comment-name-2: #d5a54d;

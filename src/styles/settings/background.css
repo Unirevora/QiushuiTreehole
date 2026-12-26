@@ -5,6 +5,7 @@
   place-items: center;
   overflow: hidden;
   width: 100%;
+  min-width: 0;
   aspect-ratio: 5 / 2;
   min-height: 142px;
   border-radius: var(--radius-md);
@@ -56,15 +57,25 @@
   margin: 0 auto 0 0;
 }
 
+.background-image-actions + *,
+.glass-presets + .preference-slider {
+  margin-top: var(--space-2);
+}
+
+/* Custom slider values may have no matching preset. */
+.glass-presets:not(:has(input:checked))::after {
+  content: none;
+}
+
 @media (max-width: 360px) {
   .background-image-actions:has(button) .secondary-button {
-    padding-inline: var(--space-3);
+    padding-inline: var(--space-2);
   }
 }
 
 .background-adjustments .preference-slider {
-  grid-template-columns: auto minmax(0, 1fr) 5ch;
-  column-gap: var(--space-3);
+  grid-template-columns: 6em minmax(0, 1fr) 6ch;
+  column-gap: var(--space-2);
   min-height: var(--control-size);
   padding-block: 0;
 }
@@ -73,8 +84,12 @@
   grid-area: 1 / 2;
 }
 
-.background-adjustments .preference-slider output {
-  text-align: right;
+.background-adjustments .slider-value {
+  grid-area: 1 / 3;
+}
+
+.background-adjustments .preference-slider:has(input:disabled) label {
+  color: var(--text-tertiary);
 }
 
 .background-file {

@@ -20,24 +20,57 @@ beforeEach(() => {
     });
 });
 
-function openCenter() {
+function openCenter(initial = createBlockingFilter(['广告'], 'hide')) {
     const events = { onReadChanged: vi.fn(), onClose: vi.fn(), onCopyPid: vi.fn(), onOpenHole: vi.fn() };
-    const content = (mode: 'hide' | 'collapse') => (
-        <NotificationCenter open {...events} blocking={createBlockingFilter(['广告'], mode)} />
-    );
-    const { rerender } = render(content('hide'));
-    return { ...events, collapse: () => rerender(content('collapse')) };
+    const content = (blocking: typeof initial) => <NotificationCenter open {...events} blocking={blocking} />;
+    const { rerender } = render(content(initial));
+    return { ...events, changeFilter: (filter: typeof initial) => rerender(content(filter)) };
 }
 
 it('applies hide and collapse to notification previews without opening the post on reveal', async () => {
-    const { collapse, onOpenHole } = openCenter();
+    const { changeFilter, onOpenHole } = openCenter();
     await screen.findByText('新回复');
     expect(screen.queryByText('广告原文')).toBeNull();
-    collapse();
+    changeFilter(createBlockingFilter(['广告'], 'collapse'));
     expect(screen.queryByText('广告原文')).toBeNull();
     fireEvent.click(screen.getByText('查看原文'));
     expect(screen.getByText('广告原文')).toBeTruthy();
     expect(onOpenHole).not.toHaveBeenCalled();
+});
+
+it('hides locally excluded quotes and respects a temporary pause', async () => {
+    vi.mocked(fetchNotifications).mockResolvedValueOnce({
+        items: [
+            {
+                id: 8,
+                body: { contents: '新回复' },
+                hole_info: { pid: 42, text: '已采纳', kind: 1, has_reward_good: 1 },
+            },
+        ],
+        total: 1,
+        lastPage: 1,
+    });
+    const rules = { hideCompletedBounties: true };
+    const { changeFilter } = openCenter(createBlockingFilter([], 'collapse', rules));
+    await screen.findByText('新回复');
+    expect(screen.queryByText('已采纳')).toBeNull();
+    changeFilter(createBlockingFilter([], 'collapse', { ...rules, paused: true }));
+    expect(screen.getByText('已采纳')).toBeTruthy();
+});
+
+it('filters stale notifications by a bounty accepted on this page, even with only a PID', async () => {
+    vi.mocked(fetchNotifications).mockResolvedValueOnce({
+        items: [{ id: 8, pid: 42, body: { contents: '通知内容' } }],
+        total: 1,
+        lastPage: 1,
+    });
+    const completed = new Set([42]);
+    const rules = { hideCompletedBounties: true };
+    const { changeFilter } = openCenter(createBlockingFilter([], 'collapse', rules, completed));
+    await screen.findByText('通知内容');
+    expect(screen.queryByText('#42')).toBeNull();
+    changeFilter(createBlockingFilter([], 'collapse', { ...rules, paused: true }, completed));
+    expect(screen.getByText('#42')).toBeTruthy();
 });
 
 it('opens immediately and refreshes unread totals only after receipt confirmation', async () => {

@@ -2,7 +2,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fetchCommentImage, fetchHoleImage } from '../api';
-import { MediaImages } from './MediaImages';
+import { ManualImageLoading, MediaImages, PostImage } from './MediaImages';
 import { mockHoles, commentsForHole } from '../mock';
 import { demoImage } from '../api/demoImages';
 
@@ -36,6 +36,41 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 describe('MediaImages', () => {
+    it('gates each image group and the legacy endpoint before requesting any data', async () => {
+        vi.stubGlobal('IntersectionObserver', undefined);
+        const onCard = vi.fn();
+        render(
+            <ManualImageLoading value>
+                <article onClick={onCard}>
+                    <MediaImages mediaIds="420,421" variant="comment" />
+                    <PostImage pid={422} />
+                </article>
+            </ManualImageLoading>,
+        );
+        expect(fetchCommentImage).not.toHaveBeenCalled();
+        expect(fetchHoleImage).not.toHaveBeenCalled();
+        fireEvent.click(screen.getByRole('button', { name: '点击加载 2 张图片' }));
+        expect(await screen.findByRole('button', { name: '评论配图 1' })).toBeTruthy();
+        expect(fetchCommentImage).toHaveBeenCalledTimes(2);
+        expect(fetchHoleImage).not.toHaveBeenCalled();
+        fireEvent.click(screen.getByRole('button', { name: '点击加载 1 张图片' }));
+        expect(await screen.findByRole('button', { name: '洞 422 的配图' })).toBeTruthy();
+        expect(onCard).not.toHaveBeenCalled();
+    });
+
+    it('retries a failed on-demand download without opening the post', async () => {
+        vi.mocked(fetchCommentImage).mockRejectedValueOnce(new Error('offline'));
+        render(
+            <ManualImageLoading value>
+                <MediaImages mediaIds="423" variant="post" />
+            </ManualImageLoading>,
+        );
+        fireEvent.click(screen.getByRole('button', { name: '点击加载 1 张图片' }));
+        fireEvent.click(await screen.findByRole('button', { name: '图片加载失败，重试' }));
+        expect(await screen.findByRole('button', { name: '树洞配图 1' })).toBeTruthy();
+        expect(fetchCommentImage).toHaveBeenCalledTimes(2);
+    });
+
     it('opens the full gallery from a single album cover in upload order', async () => {
         vi.stubGlobal('IntersectionObserver', undefined);
         vi.stubGlobal('URL', { revokeObjectURL: vi.fn() });

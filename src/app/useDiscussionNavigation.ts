@@ -29,12 +29,6 @@ export function useDiscussionNavigation({
     const blockingRef = useRef(blocking);
     blockingRef.current = blocking;
 
-    useEffect(() => {
-        if (blocking.mode !== 'hide' || !blocking.words.length) return;
-        setSelectedHole((current) => (current && blocking.match(current) ? null : current));
-        setDetailStack((current) => (current.some((hole) => blocking.match(hole)) ? [] : current));
-    }, [blocking]);
-
     const cancelDetailRequest = useCallback(() => {
         detailRequestController.current?.abort();
         detailRequestController.current = null;
@@ -47,6 +41,13 @@ export function useDiscussionNavigation({
         cancelDetailRequest();
         setDetailStack([]);
     }, [cancelDetailRequest]);
+
+    useEffect(() => {
+        if (!blocking.hasHiddenRules) return;
+        // Accepting an answer can make a previously visible bounty match the local rules.
+        if (selectedHole && blocking.hides(selectedHole)) setSelectedHole(null);
+        if (detailStack.some(blocking.hides)) closeHoleDetails();
+    }, [blocking, selectedHole, detailStack, closeHoleDetails]);
 
     const goBackInHoleDetails = useCallback(() => {
         cancelDetailRequest();
@@ -67,6 +68,7 @@ export function useDiscussionNavigation({
 
     const openComments = useCallback(
         (hole: Hole) => {
+            if (blockingRef.current.hides(hole)) return;
             cancelDetailRequest();
             if (commentViewMode === 'modal') {
                 setSelectedHole(hole);
@@ -109,7 +111,7 @@ export function useDiscussionNavigation({
                     (await holeCache.load(pid, controller.signal));
                 if (controller.signal.aborted) return;
                 const filter = blockingRef.current;
-                if (filter.mode === 'hide' && filter.match(target)) {
+                if (filter.hides(target)) {
                     setToast('这条树洞已被屏蔽');
                     return;
                 }

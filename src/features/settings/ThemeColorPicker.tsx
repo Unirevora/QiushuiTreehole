@@ -1,7 +1,12 @@
 import { DownRegular } from '../../components/icons';
 import { useEffect, useId, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
 import { ICON_SIZE } from '../../components/iconSizes';
-import { normalizeThemeColor, themeColorFromHsv, themeColorHsv } from '../../lib/themeColor';
+import {
+    normalizeThemeColor,
+    themeColorFromHsv,
+    themeColorHsv,
+    themeColorPresets,
+} from '../../lib/themeColor';
 import { PreferenceSlider } from './PreferenceSlider';
 import { prefersReducedMotion, scrollBehavior } from '../../lib/motion';
 
@@ -158,6 +163,7 @@ export function ThemeColorPicker({
                         label="色相"
                         value={Math.min(359, Math.round(hue))}
                         max={359}
+                        defaultValue={Math.round(themeColorHsv(themeColorPresets[0].color)[0])}
                         unit="°"
                         onChange={(nextHue) => select(nextHue, saturation, value)}
                     />

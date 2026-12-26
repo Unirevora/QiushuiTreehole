@@ -1,4 +1,5 @@
 import { type ComponentProps, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { READING_LAYOUT_CHANGE } from '../../lib/typography';
 
 function resizeComposer(textarea: HTMLTextAreaElement) {
     const from = textarea.offsetHeight;
@@ -36,10 +37,15 @@ function observeComposerLayout(textarea: HTMLTextAreaElement) {
         scheduleResize();
     });
     observer.observe(textarea);
+    // A different typeface or line height can reflow a draft without changing its width.
+    window.addEventListener(READING_LAYOUT_CHANGE, scheduleResize);
+    document.fonts?.addEventListener?.('loadingdone', scheduleResize);
     void document.fonts?.ready.then(scheduleResize);
 
     return () => {
         mounted = false;
+        window.removeEventListener(READING_LAYOUT_CHANGE, scheduleResize);
+        document.fonts?.removeEventListener?.('loadingdone', scheduleResize);
         observer.disconnect();
         if (frame !== undefined) cancelAnimationFrame(frame);
     };

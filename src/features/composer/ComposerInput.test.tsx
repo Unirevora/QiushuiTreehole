@@ -2,6 +2,7 @@
 import { render } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { ComposerInput } from './ComposerInput';
+import { READING_LAYOUT_CHANGE } from '../../lib/typography';
 
 afterEach(() => {
     vi.useRealTimers();
@@ -45,8 +46,14 @@ it('ignores sheet scaling and defers width-driven height changes until the next 
     expect(measure).toHaveBeenCalledTimes(1);
     expect(input.style.height).toBe('84px');
 
+    measure.mockClear();
+    window.dispatchEvent(new Event(READING_LAYOUT_CHANGE));
+    window.dispatchEvent(new Event(READING_LAYOUT_CHANGE));
+    vi.advanceTimersToNextFrame();
+    expect(measure).toHaveBeenCalledOnce();
     notify(500);
     unmount();
+    window.dispatchEvent(new Event(READING_LAYOUT_CHANGE));
     vi.advanceTimersToNextFrame();
     expect(measure).toHaveBeenCalledTimes(1);
 });

@@ -1,5 +1,6 @@
 import { backgroundStyle } from '../lib/backgroundEffects';
 import { Snowfall } from '../components/Snowfall';
+import { ManualImageLoading } from '../components/MediaImages';
 import { usePostActions } from '../features/feed/PostCard';
 import { useMediaQuery } from '../lib/useMediaQuery';
 import { AppOverlays } from './AppOverlays';
@@ -82,187 +83,196 @@ export function AppView({ controller }: { controller: AppController }) {
     const { accountMenu, accountState, background, backgroundEffects, snowing, sheetHole, sideTools } = view;
 
     return (
-        <div
-            className={`app-shell${background ? ' has-custom-background' : ''}`}
-            data-snow={snowing || undefined}
-            style={backgroundStyle(backgroundEffects)}
-            onClick={view.closeMenus}
-        >
-            {background && <Wallpaper src={background} />}
-            {snowing && view.preference !== 'background' && <Snowfall />}
-            {mobileMenuOpen && (
-                <button
-                    type="button"
-                    className="mobile-drawer-scrim"
-                    aria-hidden="true"
-                    tabIndex={-1}
-                    onClick={() => controller.setMobileMenuOpen(false)}
-                />
-            )}
-            <LeftRail
-                mode={mode}
-                mobileMenuOpen={mobileMenuOpen}
-                accountMenuOpen={accountMenu === 'desktop'}
-                accountState={accountState}
-                postingIdentities={postingIdentities}
-                identitiesLoading={identitiesLoading}
-                identitiesError={identitiesError}
-                compactSideTools={compactSideTools}
-                sideTools={sideTools}
-                onAccountMenuOpenChange={view.onDesktopAccountMenuOpenChange}
-                onNotice={setToast}
-                onOpenScores={view.openScores}
-                onGoHome={goHome}
-                onSwitchMode={switchMode}
-            />
-
-            <main className="main-column">
-                <TopBar
+        <ManualImageLoading value={view.browsing.preferences.manualImages}>
+            <div
+                className={`app-shell${background ? ' has-custom-background' : ''}`}
+                data-snow={snowing || undefined}
+                style={backgroundStyle(backgroundEffects)}
+                onClick={view.closeMenus}
+            >
+                {background && <Wallpaper src={background} />}
+                {snowing && view.preference !== 'background' && (
+                    <Snowfall density={backgroundEffects.snowDensity} />
+                )}
+                {mobileMenuOpen && (
+                    <button
+                        type="button"
+                        className="mobile-drawer-scrim"
+                        aria-hidden="true"
+                        tabIndex={-1}
+                        onClick={() => controller.setMobileMenuOpen(false)}
+                    />
+                )}
+                <LeftRail
+                    mode={mode}
                     mobileMenuOpen={mobileMenuOpen}
-                    onToggleMobileMenu={view.toggleMobileMenu}
-                    accountMenuOpen={accountMenu === 'mobile'}
-                    onAccountMenuOpenChange={view.onMobileAccountMenuOpenChange}
+                    accountMenuOpen={accountMenu === 'desktop'}
                     accountState={accountState}
                     postingIdentities={postingIdentities}
                     identitiesLoading={identitiesLoading}
                     identitiesError={identitiesError}
+                    compactSideTools={compactSideTools}
+                    sideTools={sideTools}
+                    onAccountMenuOpenChange={view.onDesktopAccountMenuOpenChange}
                     onNotice={setToast}
                     onOpenScores={view.openScores}
-                    searchRef={searchRef}
-                    recentSearches={recentSearches}
-                    onSubmitSearch={submitSearch}
-                    onSelectRecentSearch={selectRecentSearch}
-                    onRemoveRecentSearch={removeRecentSearch}
-                    onClearRecentSearches={clearRecentSearches}
-                    onClearSearch={clearSearch}
-                    unreadNotifications={unreadNotifications}
-                    onOpenNotifications={view.openNotifications}
-                    themeMode={themeMode}
-                    onCycleTheme={cycleTheme}
+                    onGoHome={goHome}
+                    onSwitchMode={switchMode}
                 />
 
-                <FeedMasthead
-                    mode={mode}
-                    identity={mineIdentity}
-                    leafBalance={accountState.account?.leafBalance ?? (accountState.loading ? '…' : '—')}
-                    leafStatus={accountState.error || undefined}
-                    composer={{
-                        tags,
-                        identities: postingIdentities,
-                        onPublished: view.publishHole,
-                        onNotice: setToast,
-                    }}
-                    onRefresh={view.refreshFeed}
-                    onSelectIdentity={selectMineIdentity}
-                    scrollRef={feedViewportRef}
-                />
-
-                <div
-                    ref={feedViewportRef}
-                    className="feed-viewport"
-                    tabIndex={0}
-                    role="region"
-                    aria-label="树洞列表"
-                >
-                    <div className="feed-edge" aria-hidden="true">
-                        {background && <Wallpaper src={background} />}
-                    </div>
-                    <FeedSection
-                        browsing={view.browsing.preferences}
-                        mode={mode}
-                        mineIdentity={mineIdentity}
+                <main className="main-column">
+                    <TopBar
+                        mobileMenuOpen={mobileMenuOpen}
+                        onToggleMobileMenu={view.toggleMobileMenu}
+                        accountMenuOpen={accountMenu === 'mobile'}
+                        onAccountMenuOpenChange={view.onMobileAccountMenuOpenChange}
+                        accountState={accountState}
                         postingIdentities={postingIdentities}
                         identitiesLoading={identitiesLoading}
                         identitiesError={identitiesError}
-                        activeQuery={activeQuery}
-                        holes={holes}
-                        visibleHoles={visibleHoles}
-                        hasMore={hasMore}
-                        loading={loading}
-                        feedError={feedError}
-                        isSearching={isSearching}
-                        actions={postActions}
-                        bookmarkMenuPid={bookmarkMenuPid}
-                        copyMenuPid={copyMenuPid}
-                        bookmarkGroups={bookmarkGroups}
-                        bookmarkBusy={bookmarkBusy}
-                        likingPids={likingPids}
-                        commentViewMode={commentViewMode}
-                        expandedCommentPids={expandedCommentPids}
-                        discussionCache={discussionCache}
-                        highlightTerms={highlightTerms}
-                        blocking={blocking}
-                        feedSentinelRef={feedSentinelRef}
-                        onRetry={loadFirstPage}
-                        onOpenComments={openComments}
-                        onCloseInlineComments={closeInlineComments}
-                        onUpdateHole={updateHole}
                         onNotice={setToast}
-                        onReport={view.setReportTarget}
+                        onOpenScores={view.openScores}
+                        searchRef={searchRef}
+                        recentSearches={recentSearches}
+                        onSubmitSearch={submitSearch}
+                        onSelectRecentSearch={selectRecentSearch}
+                        onRemoveRecentSearch={removeRecentSearch}
+                        onClearRecentSearches={clearRecentSearches}
+                        onClearSearch={clearSearch}
+                        unreadNotifications={unreadNotifications}
+                        onOpenNotifications={view.openNotifications}
+                        themeMode={themeMode}
+                        onCycleTheme={cycleTheme}
                     />
-                </div>
-                {view.browsing.preferences.showBackToTop && <BackToTop scrollRef={feedViewportRef} />}
-            </main>
 
-            {!compactSideTools && (
-                <aside className="right-rail glass-surface" aria-label="收藏夹、标签与偏好">
-                    <div className="right-rail-content">
-                        <SideTools {...sideTools} tagMenuPlacement="left" />
+                    <FeedMasthead
+                        mode={mode}
+                        showComposer={view.browsing.preferences.showComposer}
+                        identity={mineIdentity}
+                        leafBalance={accountState.account?.leafBalance ?? (accountState.loading ? '…' : '—')}
+                        leafStatus={accountState.error || undefined}
+                        composer={{
+                            tags,
+                            identities: postingIdentities,
+                            onPublished: view.publishHole,
+                            onNotice: setToast,
+                        }}
+                        onRefresh={view.refreshFeed}
+                        onSelectIdentity={selectMineIdentity}
+                        scrollRef={feedViewportRef}
+                    />
+
+                    <div
+                        ref={feedViewportRef}
+                        className="feed-viewport"
+                        tabIndex={0}
+                        role="region"
+                        aria-label="树洞列表"
+                    >
+                        <div className="feed-edge" aria-hidden="true">
+                            {background && <Wallpaper src={background} />}
+                        </div>
+                        <FeedSection
+                            browsing={view.browsing.preferences}
+                            mode={mode}
+                            mineIdentity={mineIdentity}
+                            postingIdentities={postingIdentities}
+                            identitiesLoading={identitiesLoading}
+                            identitiesError={identitiesError}
+                            activeQuery={activeQuery}
+                            holes={holes}
+                            visibleHoles={visibleHoles}
+                            hasMore={hasMore}
+                            loading={loading}
+                            feedError={feedError}
+                            isSearching={isSearching}
+                            actions={postActions}
+                            bookmarkMenuPid={bookmarkMenuPid}
+                            copyMenuPid={copyMenuPid}
+                            bookmarkGroups={bookmarkGroups}
+                            bookmarkBusy={bookmarkBusy}
+                            likingPids={likingPids}
+                            commentViewMode={commentViewMode}
+                            expandedCommentPids={expandedCommentPids}
+                            discussionCache={discussionCache}
+                            highlightTerms={highlightTerms}
+                            blocking={blocking}
+                            feedSentinelRef={feedSentinelRef}
+                            onRetry={loadFirstPage}
+                            onOpenComments={openComments}
+                            onCloseInlineComments={closeInlineComments}
+                            onUpdateHole={updateHole}
+                            onNotice={setToast}
+                            onReport={view.setReportTarget}
+                        />
                     </div>
-                </aside>
-            )}
+                    {view.browsing.preferences.showBackToTop && <BackToTop scrollRef={feedViewportRef} />}
+                </main>
 
-            <MobileNav mode={mode} onSwitchMode={switchMode} />
+                {!compactSideTools && (
+                    <aside className="right-rail glass-surface" aria-label="收藏夹、标签与偏好">
+                        <div className="right-rail-content">
+                            <SideTools {...sideTools} tagMenuPlacement="left" />
+                        </div>
+                    </aside>
+                )}
 
-            <AppOverlays
-                browsing={view.browsing}
-                sheetHole={sheetHole}
-                canGoBack={detailStack.length > 1}
-                loadingReference={detailLoadingPid ?? undefined}
-                actions={postActions}
-                bookmarkMenuPid={bookmarkMenuPid}
-                copyMenuPid={copyMenuPid}
-                bookmarkGroups={bookmarkGroups}
-                bookmarkBusy={bookmarkBusy}
-                likingPids={likingPids}
-                blocking={blocking}
-                postingIdentities={postingIdentities}
-                discussionCache={discussionCache}
-                onCloseDiscussion={view.closeDiscussion}
-                onBackInDiscussion={view.goBackInDiscussion}
-                onUpdateHole={updateHole}
-                onNotice={setToast}
-                onReport={view.setReportTarget}
-                notificationsOpen={notificationsOpen}
-                onCloseNotifications={view.closeNotifications}
-                onReadChanged={refreshUnreadCount}
-                preference={view.preference}
-                onOpenPreference={view.openPreference}
-                onClosePreference={view.closePreference}
-                blockingWordsBusy={blockingWordsBusy}
-                onSaveBlockingWords={view.saveBlockingWords}
-                background={background}
-                backgroundEffects={backgroundEffects}
-                onBackgroundChange={view.applyBackground}
-                onBackgroundEffectsChange={view.setBackgroundEffects}
-                themePicker={controller.themePicker}
-                typography={view.typography}
-                onSaveTypography={view.saveTypography}
-                onPreviewTypography={view.setTypographyPreview}
-                themeColor={view.themeColor}
-                onThemeColorChange={view.changeThemeColor}
-                onThemePreview={view.setThemePreview}
-                reportTarget={view.reportTarget}
-                onCloseReport={view.closeReport}
-                onReported={view.reported}
-                scoresOpen={view.scoresOpen}
-                onCloseScores={view.closeScores}
-                bookmarkDeleteTarget={bookmarkDeleteTarget}
-                bookmarkFallbackFocusRef={view.bookmarkFallbackFocusRef}
-                onCloseBookmarkDelete={view.closeBookmarkDelete}
-                onConfirmBookmarkDelete={deleteBookmarkGroup}
-                toast={toast}
-            />
-        </div>
+                <MobileNav mode={mode} onSwitchMode={switchMode} />
+
+                <AppOverlays
+                    browsing={view.browsing}
+                    sheetHole={sheetHole}
+                    canGoBack={detailStack.length > 1}
+                    loadingReference={detailLoadingPid ?? undefined}
+                    actions={postActions}
+                    bookmarkMenuPid={bookmarkMenuPid}
+                    copyMenuPid={copyMenuPid}
+                    bookmarkGroups={bookmarkGroups}
+                    bookmarkBusy={bookmarkBusy}
+                    likingPids={likingPids}
+                    blocking={blocking}
+                    postingIdentities={postingIdentities}
+                    discussionCache={discussionCache}
+                    onCloseDiscussion={view.closeDiscussion}
+                    onBackInDiscussion={view.goBackInDiscussion}
+                    onUpdateHole={updateHole}
+                    onNotice={setToast}
+                    onReport={view.setReportTarget}
+                    notificationsOpen={notificationsOpen}
+                    onCloseNotifications={view.closeNotifications}
+                    onReadChanged={refreshUnreadCount}
+                    preference={view.preference}
+                    onOpenPreference={view.openPreference}
+                    onClosePreference={view.closePreference}
+                    blockingWordsBusy={blockingWordsBusy}
+                    blockingStatus={controller.blockingStatus}
+                    retryBlockingWords={controller.retryBlockingWords}
+                    filterHoles={holes}
+                    filterTags={tags}
+                    onSaveBlockingWords={view.saveBlockingWords}
+                    background={background}
+                    backgroundEffects={backgroundEffects}
+                    onBackgroundChange={view.applyBackground}
+                    onBackgroundEffectsChange={view.setBackgroundEffects}
+                    themePicker={controller.themePicker}
+                    typography={view.typography}
+                    onSaveTypography={view.saveTypography}
+                    onPreviewTypography={view.setTypographyPreview}
+                    themeColor={view.themeColor}
+                    onThemeColorChange={view.changeThemeColor}
+                    onThemePreview={view.setThemePreview}
+                    reportTarget={view.reportTarget}
+                    onCloseReport={view.closeReport}
+                    onReported={view.reported}
+                    scoresOpen={view.scoresOpen}
+                    onCloseScores={view.closeScores}
+                    bookmarkDeleteTarget={bookmarkDeleteTarget}
+                    bookmarkFallbackFocusRef={view.bookmarkFallbackFocusRef}
+                    onCloseBookmarkDelete={view.closeBookmarkDelete}
+                    onConfirmBookmarkDelete={deleteBookmarkGroup}
+                    toast={toast}
+                />
+            </div>
+        </ManualImageLoading>
     );
 }

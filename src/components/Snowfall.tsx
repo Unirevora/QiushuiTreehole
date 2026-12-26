@@ -1,4 +1,5 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
+import { defaultBackgroundEffects } from '../lib/backgroundEffects';
 
 // Cache both shapes so the animation only needs to move small images.
 function snowflake(crystal: boolean, light: boolean) {
@@ -43,8 +44,22 @@ function snowflake(crystal: boolean, light: boolean) {
     return sprite;
 }
 
-export function Snowfall() {
+function createFlake(index: number) {
+    return {
+        x: Math.random(),
+        y: Math.random(),
+        depth: Math.random(),
+        phase: Math.random() * 2 * Math.PI,
+        crystal: index % 9 === 0,
+    };
+}
+
+export function Snowfall({ density }: { density: number }) {
     const ref = useRef<HTMLCanvasElement>(null);
+    const intensity = useRef(density);
+    useLayoutEffect(() => {
+        intensity.current = density;
+    }, [density]);
 
     useEffect(() => {
         const canvas = ref.current;
@@ -54,27 +69,11 @@ export function Snowfall() {
             powder: snowflake(false, light),
             crystal: snowflake(true, light),
         }));
-        const flakes = Array.from({ length: 240 }, (_, i) => ({
-            x: Math.random(),
-            y: Math.random(),
-            depth: Math.random(),
-            phase: Math.random() * 2 * Math.PI,
-            crystal: i % 9 === 0,
-        }));
+        const flakes: ReturnType<typeof createFlake>[] = [];
         let width = 0;
         let height = 0;
-        let density = 0;
-        const observer = new ResizeObserver(([{ contentRect }]) => {
-            ({ width, height } = contentRect);
-            const scale = Math.min(window.devicePixelRatio, 2);
-            canvas.width = Math.round(width * scale);
-            canvas.height = Math.round(height * scale);
-            context.scale(scale, scale);
-            density = (width * height) / 8400;
-        });
-        observer.observe(canvas);
-
-        let frame: number;
+        let area = 0;
+        let frame: number | undefined;
         let last = 0;
         let time = 0;
         const draw = (now: number) => {
@@ -86,10 +85,15 @@ export function Snowfall() {
             context.clearRect(0, 0, width, height);
             const light = document.documentElement.dataset.treeholeTheme !== 'dark';
             const { powder, crystal } = sprites[light ? 1 : 0];
-            const count = Math.min(flakes.length, Math.round(10 + density * (light ? 1.42 : 1)));
+            // At the default density, preserve the original count and 240-flake limit.
+            const base = Math.min(240, 10 + area * (light ? 1.42 : 1));
+            const count = Math.max(
+                1,
+                Math.round((base * intensity.current) / defaultBackgroundEffects.snowDensity),
+            );
             const wind = Math.sin(time * 0.45) * 16;
             for (let i = 0; i < count; i++) {
-                const flake = flakes[i];
+                const flake = (flakes[i] ??= createFlake(i));
                 const { depth, phase } = flake;
                 const size = (flake.crystal ? 15 + 5 * depth : 5 + depth * depth * 9) * (light ? 1.16 : 1);
                 const sway = Math.sin(time * (0.8 + depth * 0.5) + phase);
@@ -108,9 +112,19 @@ export function Snowfall() {
                 }
             }
         };
-        frame = requestAnimationFrame(draw);
+        const observer = new ResizeObserver(([{ contentRect }]) => {
+            ({ width, height } = contentRect);
+            if (frame !== undefined) cancelAnimationFrame(frame);
+            const scale = Math.min(window.devicePixelRatio, 2);
+            canvas.width = Math.round(width * scale);
+            canvas.height = Math.round(height * scale);
+            context.scale(scale, scale);
+            area = (width * height) / 8400;
+            frame = area ? requestAnimationFrame(draw) : undefined;
+        });
+        observer.observe(canvas);
         return () => {
-            cancelAnimationFrame(frame);
+            if (frame !== undefined) cancelAnimationFrame(frame);
             observer.disconnect();
         };
     }, []);

@@ -18,7 +18,7 @@ interface InlineComments {
     onNotice: (message: string) => void;
 }
 
-type FeedRowProps = Omit<PostCardProps, 'onOpenComments' | 'collapsedLines'> & {
+type FeedRowProps = Omit<PostCardProps, 'onOpenComments'> & {
     inline?: InlineComments;
     onOpenComments: (hole: Hole) => void;
 };
@@ -41,9 +41,10 @@ const FeedRow = memo(function FeedRow({ inline, onOpenComments, ...row }: FeedRo
                     onCommentPublished={() =>
                         inline.onUpdateHole(hole.pid, (item) => ({ ...item, reply: item.reply + 1 }))
                     }
-                    onBestAnswerSelected={() =>
-                        inline.onUpdateHole(hole.pid, (item) => ({ ...item, has_reward_good: 1 }))
-                    }
+                    onBestAnswerSelected={() => {
+                        row.blocking.recordCompletedBounty?.(hole.pid);
+                        inline.onUpdateHole(hole.pid, (item) => ({ ...item, has_reward_good: 1 }));
+                    }}
                     onNotice={inline.onNotice}
                     onReport={onReport}
                     onPid={(pid) => void actions.openHoleDetails(pid, hole)}
@@ -114,6 +115,8 @@ export const FeedItems = memo(function FeedItems({
             hole={hole}
             album={browsing.imageLayout === 'album'}
             showTags={browsing.showTags}
+            collapsedLines={browsing.collapsedLines}
+            openCommentsOnCardClick={browsing.openCommentsOnCardClick}
             onReport={onReport}
             bookmarkOpen={bookmarkMenuPid === hole.pid}
             copyOpen={copyMenuPid === hole.pid}

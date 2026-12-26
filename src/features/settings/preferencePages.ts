@@ -9,11 +9,11 @@ import {
 } from '../../components/icons';
 
 export const preferencePages = [
-    { id: 'blocking', title: '屏蔽词', icon: ShieldRegular },
     { id: 'browsing', title: '浏览与交互', icon: LayoutGridRegular },
-    { id: 'background', title: '背景与动画', icon: PicRegular },
-    { id: 'theme', title: '主题色', icon: PaletteRegular },
-    { id: 'typography', title: '字体与字号', icon: TextRegular },
+    { id: 'blocking', title: '屏蔽词', icon: ShieldRegular },
+    { id: 'theme', title: '外观与配色', icon: PaletteRegular },
+    { id: 'background', title: '背景与动效', icon: PicRegular },
+    { id: 'typography', title: '阅读排版', icon: TextRegular },
     { id: 'about', title: '关于', icon: InformationRegular },
 ] as const;
 

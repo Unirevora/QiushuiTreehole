@@ -37,8 +37,8 @@ function NotificationQuote({
     onOpen: (pid: number) => void;
 }) {
     const [revealed, setRevealed] = useState<string>();
+    if (blocking.hides(hole ?? { pid })) return null;
     const word = hole && blocking.match(hole);
-    if (word && blocking.mode === 'hide') return null;
     return (
         <div className={`quoted-hole ${Number(hole?.kind) === 1 ? 'is-bounty' : ''}`}>
             <QuoteHeader pid={pid} hole={hole} onCopyPid={onCopyPid} />

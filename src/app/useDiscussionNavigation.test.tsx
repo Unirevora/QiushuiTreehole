@@ -69,3 +69,27 @@ it('checks hidden posts even when they can be opened directly from the feed', as
     await act(() => result.current.openHoleDetails(target.pid));
     expect(result.current.currentDetailHole).toBeNull();
 });
+
+it('closes and blocks locally hidden posts until filtering is paused', async () => {
+    const image = { ...source, type: 'image' as const, text: '' };
+    const { result, rerender } = navigate([image]);
+    act(() => result.current.openComments(image));
+    expect(result.current.selectedHole).toBe(image);
+    rerender(createBlockingFilter([], 'collapse', { hideImageOnly: true }));
+    expect(result.current.selectedHole).toBeNull();
+    await act(() => result.current.openHoleDetails(image.pid));
+    expect(result.current.currentDetailHole).toBeNull();
+    rerender(createBlockingFilter([], 'collapse', { hideImageOnly: true, paused: true }));
+    await act(() => result.current.openHoleDetails(image.pid));
+    expect(result.current.currentDetailHole).toBe(image);
+});
+
+it('closes an open bounty once the owner selects the best answer under the hide rule', async () => {
+    const bounty = { ...source, kind: 1, has_reward_good: 0 as const };
+    const { result, rerender } = navigate([bounty]);
+    rerender(createBlockingFilter([], 'collapse', { hideCompletedBounties: true }));
+    await act(() => result.current.openHoleDetails(bounty.pid));
+    expect(result.current.currentDetailHole).toBe(bounty);
+    act(() => result.current.mapOpenHoles((hole) => ({ ...hole, has_reward_good: 1 })));
+    expect(result.current.currentDetailHole).toBeNull();
+});

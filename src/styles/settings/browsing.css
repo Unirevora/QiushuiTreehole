@@ -1,0 +1,28 @@
+.browsing-settings,
+.blocking-settings {
+  container-type: inline-size;
+}
+
+.preference-choice {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max(62%, 200px);
+  align-items: center;
+  gap: var(--space-2);
+  padding-block: var(--space-2);
+}
+
+.preference-choice + :is(.preference-choice, .toggle-switch) {
+  border-top: 1px solid var(--sheet-divider);
+  border-radius: 0;
+}
+
+.preference-choice .segmented-option {
+  min-width: 0;
+  padding-inline: var(--space-1);
+}
+
+@container (max-width: 300px) {
+  .preference-choice {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

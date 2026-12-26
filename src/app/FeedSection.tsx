@@ -39,7 +39,7 @@ export const FeedSection = memo(function FeedSection({
     onRetry,
     ...items
 }: FeedSectionProps) {
-    const { visibleHoles } = items;
+    const { visibleHoles, browsing } = items;
     const missingIdentity = mode === 'mine' && !mineIdentity;
     const pending = loading || (missingIdentity && identitiesLoading);
     const noResults = !visibleHoles.length && !hasMore;
@@ -79,7 +79,7 @@ export const FeedSection = memo(function FeedSection({
                 </div>
             )}
 
-            <section className="feed">
+            <section className="feed" data-density={browsing.density}>
                 <EmptyState message={emptyMessage} />
                 {pending ? (
                     <LoadingRows />

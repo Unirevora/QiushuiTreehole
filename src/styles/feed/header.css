@@ -73,6 +73,10 @@
   transition: height var(--text-reveal-size);
 }
 
+.feed-masthead[data-collapsed] .feed-composer-frame {
+  height: 0;
+}
+
 /* Open menus extend beyond the fold and stack above the feed heading. */
 .feed-masthead:not([data-collapsed]) .feed-composer-frame:has(.popover) {
   position: relative;
@@ -127,7 +131,7 @@
     var(--text-reveal-motion);
 }
 
-.feed-masthead[data-collapsed] .feed-compose-slot {
+.feed-compose-slot:not([inert]) {
   width: var(--feed-action-size);
   margin-inline-start: var(--space-2);
   opacity: 1;

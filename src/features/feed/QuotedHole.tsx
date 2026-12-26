@@ -3,7 +3,7 @@ import { QuoteHeader, QuoteText } from './QuoteContent';
 import { BlockedContentBanner } from './BlockedContentBanner';
 import { useEffect, useState } from 'react';
 import { holeCache } from '../../api';
-import { PostImage } from '../../components/MediaImages';
+import { MediaImages, PostImage } from '../../components/MediaImages';
 import type { Hole } from '../../types';
 
 export function QuotedHole({
@@ -50,7 +50,7 @@ export function QuotedHole({
 
     useEffect(() => setShowBlockedContent(false), [blockedWord, pid]);
 
-    if (!hole || (blockedWord && blocking.mode === 'hide')) return null;
+    if (!hole || blocking.hides(hole)) return null;
     const isBounty = Number(hole.kind) === 1;
     return (
         <aside
@@ -80,7 +80,12 @@ export function QuotedHole({
             ) : (
                 <>
                     <QuoteText text={hole.text} onPid={onOpen} highlightTerms={highlightTerms} />
-                    {hole.type === 'image' && <PostImage pid={hole.pid} />}
+                    {hole.type === 'image' &&
+                        (hole.media_ids ? (
+                            <MediaImages mediaIds={hole.media_ids} variant="post" />
+                        ) : (
+                            <PostImage pid={hole.pid} />
+                        ))}
                 </>
             )}
         </aside>

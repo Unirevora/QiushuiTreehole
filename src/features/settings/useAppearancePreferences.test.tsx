@@ -4,7 +4,8 @@ import { afterEach, expect, test, vi } from 'vitest';
 import { defaultBackgroundEffects, readBackgroundEffects } from '../../lib/backgroundEffects';
 import { loadCustomBackgroundUrl, saveCustomBackgroundBlob } from '../../lib/backgroundStore';
 import { scrollBehavior } from '../../lib/motion';
-import { readTypography } from '../../lib/typography';
+import { defaultTypography, readTypography } from '../../lib/typography';
+import { sharedThemeColor } from '../../lib/themeColor';
 import { BackgroundDialog } from './BackgroundDialog';
 import { ThemeColorDialog } from './ThemeColorDialog';
 import { useTheme } from '../../app/useTheme';
@@ -135,15 +136,15 @@ test('legacy colors apply immediately while typography previews can be discarded
     await act(async () => {});
     const root = document.documentElement;
     expect(root.style.getPropertyValue('--custom-dark-accent')).toBe('#9fb0c3');
-    act(() => result.current.changeThemeColor(null));
+    act(() => result.current.changeThemeColor(sharedThemeColor()));
     expect(localStorage.getItem('qiushui-treehole-theme-color')).toBe('');
     expect(root.style.getPropertyValue('--custom-dark-accent')).toBe('');
 
-    const draft = { font: 'source-han', size: 20 } as const;
+    const draft = { ...defaultTypography, font: 'source-han', size: 20 } as const;
     act(() => result.current.setTypographyPreview(draft));
     expect(root.dataset.bodyFont).toBe('source-han');
     expect(root.style.getPropertyValue('--reading-size')).toBe('20px');
-    expect(result.current.savedReadingSize).toBe(15);
+    expect(result.current.savedTypography.size).toBe(15);
     expect(readTypography().size).toBe(15);
     act(() => result.current.setTypographyPreview(null));
     expect(root.dataset.bodyFont).toBe('browser');
@@ -190,8 +191,8 @@ function openBackground(background: string | null = null) {
 
 test('retries image and effect changes together when either storage backend fails', async () => {
     const view = openBackground('blob:current');
-    fireEvent.click(view.getByText('移除背景'));
     fireEvent.change(view.getByLabelText('背景模糊'), { target: { value: '8' } });
+    fireEvent.click(view.getByText('移除背景'));
     const save = () =>
         act(async () => {
             fireEvent.click(view.getByText('保存'));
@@ -214,14 +215,14 @@ test('retries image and effect changes together when either storage backend fail
 
 test('the preview shows the current image and keeps file controls outside it', () => {
     const view = openBackground('blob:current');
-    const preview = view.getByRole('img', { name: '背景与动画实时预览' });
+    const preview = view.getByRole('img', { name: '背景与动效实时预览' });
     expect(preview.querySelector('img')?.getAttribute('src')).toBe('blob:current');
     expect(preview.querySelector('input, button')).toBeNull();
     expect(preview.querySelectorAll('.glass-surface')).toHaveLength(2);
     expect(view.getByText('更换图片')).toBeTruthy();
     expect(view.queryByText('背景预览')).toBeNull();
     fireEvent.change(view.getByLabelText('背景淡化'), { target: { value: '48' } });
-    const fade = view.getByLabelText('控件淡化');
+    const fade = view.getByLabelText('控件不透明度');
     fireEvent.change(fade, { target: { value: '0' } });
     expect(preview.style.getPropertyValue('--control-blend')).toBe('transparent 100%');
     fireEvent.change(fade, { target: { value: '100' } });
@@ -236,6 +237,7 @@ test('the preview shows the current image and keeps file controls outside it', (
 test('legacy blur is clamped and editing a slider changes only the preview until saved', () => {
     localStorage.setItem('qiushui-background-effects', '{"blur":35,"controlBlur":-1,"transparency":12.6}');
     const original = {
+        ...defaultBackgroundEffects,
         backgroundBlur: 32,
         controlBlur: 0,
         controlFade: 86,
@@ -244,13 +246,13 @@ test('legacy blur is clamped and editing a slider changes only the preview until
         snowfall: false,
     };
     expect(readBackgroundEffects()).toEqual(original);
-    const view = openBackground();
+    const view = openBackground('blob:current');
     fireEvent.change(view.getByLabelText('背景模糊'), { target: { value: '8' } });
     expect(view.getByRole('img').style.getPropertyValue('--background-blur')).toBe('8px');
     fireEvent.click(view.getByText('取消'));
     expect(readBackgroundEffects()).toEqual(original);
     expect(view.onEffectsChange).not.toHaveBeenCalled();
-    const next = openBackground();
+    const next = openBackground('blob:current');
     fireEvent.change(next.getByLabelText('背景模糊'), { target: { value: '8' } });
     fireEvent.click(next.getByText('保存'));
     expect(readBackgroundEffects()).toEqual({ ...original, backgroundBlur: 8 });
@@ -304,6 +306,8 @@ test('the root, scroll behavior and snowfall respect both motion settings', asyn
     expect(root.hasAttribute('data-reduced-motion')).toBe(false);
     expect(result.current.snowing).toBe(true);
     expect(scrollBehavior()).toBe('smooth');
+    expect(root.style.getPropertyValue('--control-blur')).toBe('22px');
+    expect(result.current.snowing).toBe(true);
     unmount();
 
     const media = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -342,8 +346,8 @@ test('reset discards a pending image encode and cancel releases the next preview
     });
     await act(async () => encode.mock.calls[0][0](image));
     expect(create).not.toHaveBeenCalled();
-    expect(view.onEffectsChange).toHaveBeenCalledWith(defaultBackgroundEffects);
-    expect(saveCustomBackgroundBlob).toHaveBeenCalledWith(null);
+    expect(view.onEffectsChange).not.toHaveBeenCalled();
+    expect(saveCustomBackgroundBlob).not.toHaveBeenCalled();
     await act(async () => {
         choose();
     });
@@ -351,5 +355,35 @@ test('reset discards a pending image encode and cancel releases the next preview
     expect(view.container.querySelector('img')?.src).toBe('blob:preview');
     fireEvent.click(view.getByText('取消'));
     expect(revoke).toHaveBeenCalledWith('blob:preview');
-    expect(saveCustomBackgroundBlob).toHaveBeenCalledOnce();
+    expect(saveCustomBackgroundBlob).not.toHaveBeenCalled();
+});
+
+test('system mode is visibly selected and separate colors survive a reload without saving previews to history', async () => {
+    const view = render(<ColorPreview />);
+    await act(async () => {});
+    const system = view.getByRole('radio', { name: '跟随系统' }) as HTMLInputElement;
+    expect(system.checked).toBe(true);
+    fireEvent.click(view.getByText('分别设置浅色与深色'));
+    fireEvent.click(view.getByText('浅色配色'));
+    fireEvent.click(view.getByText('未名蓝'));
+    fireEvent.click(view.getByText('深色配色'));
+    const hex = view.getByLabelText('十六进制色值');
+    fireEvent.change(hex, { target: { value: '#112233' } });
+    expect(view.getByText(/自动调整文字对比度/)).toBeTruthy();
+    expect(localStorage.getItem('qiushui-treehole-recent-theme-colors')).toBeNull();
+    fireEvent.click(view.getByText('保存'));
+    expect(JSON.parse(localStorage.getItem('qiushui-treehole-recent-theme-colors')!)).toEqual(['#112233']);
+    view.unmount();
+    const reloaded = render(<ColorPreview />);
+    await act(async () => {});
+    expect((reloaded.getByLabelText('十六进制色值') as HTMLInputElement).value).toBe('#426489');
+    fireEvent.click(reloaded.getByText('深色配色'));
+    expect((reloaded.getByLabelText('十六进制色值') as HTMLInputElement).value).toBe('#112233');
+    fireEvent.click(reloaded.getByText('恢复默认'));
+    expect(reloaded.queryByText('深色配色')).toBeNull();
+    fireEvent.click(reloaded.getByText('取消'));
+    expect(JSON.parse(localStorage.getItem('qiushui-treehole-theme-color')!)).toEqual({
+        light: '#426489',
+        dark: '#112233',
+    });
 });

@@ -13,7 +13,7 @@
   max-height: calc(100dvh - 32px);
   padding: 0;
   color: var(--text);
-  font-size: var(--font-size-14);
+  font-size: var(--type-action);
   line-height: 1.55;
 }
 
@@ -49,6 +49,52 @@
   font: inherit;
 }
 
+.preferences-dialog[data-editable]:not([data-dirty]) > footer .primary-button:enabled {
+  background: var(--tint-fill);
+  color: var(--accent);
+  box-shadow: var(--control-shadow);
+}
+
+.preferences-dialog[data-editable] > footer .primary-button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.preferences-dialog[data-editable]:not([data-dirty]) > footer .primary-button:enabled:hover {
+  background: var(--tint-hover);
+}
+
+.preferences-dialog[data-editable] .preference-switch-list .toggle-switch {
+  white-space: normal;
+  gap: var(--space-3);
+}
+
+.preferences-dialog[data-editable] .toggle-switch-track {
+  flex: none;
+}
+
+/* An aspect-ratio preview must not widen the grid beyond the dialog's inner width. */
+.preferences-dialog[data-editable] .preference-stack {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.preferences-dialog[data-editable] .preference-stack > * {
+  min-width: 0;
+}
+
+@media (max-width: 760px) {
+  .preferences-dialog[data-editable] :is(.preference-switch-list .toggle-switch, .dropdown-options > button) {
+    min-height: 44px;
+  }
+  .preferences-dialog[data-editable] .segmented-option {
+    min-height: 36px;
+    padding-inline: var(--space-1);
+  }
+  .preferences-dialog[data-editable] :is(.settings-content, header, footer) {
+    padding-inline: var(--sheet-gutter-mobile);
+  }
+}
+
 .preference-stack,
 .report-fields {
   display: grid;
@@ -59,12 +105,18 @@
   display: grid;
 }
 
+.preference-choice,
+.preference-slider,
+.preference-switch-list .toggle-switch,
+.theme-recent {
+  font-size: var(--type-action);
+}
+
 .preference-switch-list .toggle-switch {
   flex-direction: row-reverse;
   justify-content: space-between;
   padding-block: var(--space-3);
   color: var(--text);
-  font-size: var(--type-action);
   text-align: left;
 }
 
@@ -97,44 +149,8 @@
   margin: 0;
 }
 
-.typography-preview {
-  padding: var(--space-3);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-  color: var(--text);
-  font: var(--weight-regular) var(--reading-size)/var(--leading-body) var(--body-font);
-}
-
 .preference-reset {
   margin-inline-end: auto;
-}
-
-.typography-size {
-  --slider-thumb: var(--space-4);
-  position: relative;
-  padding-bottom: calc(var(--space-2) + var(--font-size-10) * 1.4);
-}
-
-.typography-default-mark {
-  position: absolute;
-  inset-block-end: 0;
-  left: calc(var(--slider-thumb) / 2 + (100% - var(--slider-thumb)) * var(--default-position));
-  padding-top: var(--space-2);
-  translate: -50% 0;
-  color: var(--text-tertiary);
-  font-size: var(--font-size-10);
-  line-height: 1.2;
-  white-space: nowrap;
-}
-
-.typography-default-mark::before {
-  position: absolute;
-  inset-block-start: 0;
-  left: 50%;
-  width: 1px;
-  height: var(--space-2);
-  background: var(--border-strong);
-  content: '';
 }
 
 .preference-fieldset legend {
@@ -143,8 +159,7 @@
 }
 
 .preference-fieldset legend,
-.preferences-dialog .preference-label,
-.typography-size .preference-slider > label {
+.preferences-dialog .preference-label {
   color: var(--text);
   font: var(--weight-emphasis) var(--type-preference-subtitle)/1.5 var(--heading-font);
 }
@@ -152,7 +167,7 @@
 .preference-help {
   margin: 0;
   color: var(--text-secondary);
-  font-size: var(--font-size-12);
+  font-size: var(--type-control);
   line-height: 1.6;
 }
 
@@ -179,7 +194,7 @@
 .preferences-dialog :is(.primary-button, .secondary-button) {
   min-height: 40px;
   padding-inline: 14px;
-  font-size: var(--font-size-13);
+  font-size: var(--type-label);
   text-decoration: none;
 }
 

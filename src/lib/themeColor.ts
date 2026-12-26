@@ -13,6 +13,53 @@ export function normalizeThemeColor(value: string | null) {
     return value && /^#[0-9a-f]{6}$/i.test(value) ? value.toLowerCase() : null;
 }
 
+export interface ThemeColors {
+    light: string | null;
+    dark: string | null;
+    separate: boolean;
+}
+
+export function sharedThemeColor(seed: string | null = null): ThemeColors {
+    return { light: seed, dark: seed, separate: false };
+}
+
+/** Continue writing the legacy single hex value until the user opts into independent colors. */
+export function parseThemeColors(raw: string | null): ThemeColors {
+    if (!raw?.startsWith('{')) return sharedThemeColor(normalizeThemeColor(raw));
+    try {
+        const pair = JSON.parse(raw);
+        return {
+            light: normalizeThemeColor(typeof pair.light === 'string' ? pair.light : null),
+            dark: normalizeThemeColor(typeof pair.dark === 'string' ? pair.dark : null),
+            separate: true,
+        };
+    } catch {
+        return sharedThemeColor();
+    }
+}
+
+export function serializeThemeColors(colors: ThemeColors) {
+    return colors.separate
+        ? JSON.stringify({ light: colors.light, dark: colors.dark })
+        : (colors.light ?? '');
+}
+
+export function recentThemeColors(raw: string | null, additions: (string | null)[] = []) {
+    let history: unknown;
+    try {
+        history = JSON.parse(raw ?? '[]');
+    } catch {
+        history = [];
+    }
+    const colors = new Set<string>();
+    for (const seed of [...additions, ...(Array.isArray(history) ? history : [])]) {
+        const color = typeof seed === 'string' ? normalizeThemeColor(seed) : null;
+        if (color && !themeColorPresets.some((preset) => preset.color === color)) colors.add(color);
+        if (colors.size === 6) break;
+    }
+    return [...colors];
+}
+
 function themeColorChannels(hex: string): Rgb {
     const color = Number.parseInt(hex.slice(1), 16);
     return [(color >> 16) & 255, (color >> 8) & 255, color & 255];

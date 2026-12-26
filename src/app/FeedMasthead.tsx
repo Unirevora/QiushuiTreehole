@@ -1,5 +1,5 @@
 import { DropdownSelect } from '../components/DropdownSelect';
-import { AddRegular, LeafRegular, Refresh3Regular } from '../components/icons';
+import { AddRegular, CloseRegular, LeafRegular, Refresh3Regular } from '../components/icons';
 import type { ComponentProps, RefObject } from 'react';
 import { useFeedComposerFold } from './useFeedComposerFold';
 import { ICON_SIZE } from '../components/iconSizes';
@@ -8,6 +8,7 @@ import type { FeedMode, PostingIdentity } from '../types';
 
 export function FeedMasthead({
     mode,
+    showComposer,
     identity,
     composer,
     leafBalance,
@@ -17,6 +18,7 @@ export function FeedMasthead({
     scrollRef,
 }: {
     mode: FeedMode;
+    showComposer: boolean;
     identity?: PostingIdentity;
     composer: ComponentProps<typeof Composer>;
     leafBalance: number | string;
@@ -25,7 +27,10 @@ export function FeedMasthead({
     onSelectIdentity: (id: number) => void;
     scrollRef: RefObject<HTMLDivElement | null>;
 }) {
-    const { collapsed, frame, editor, openComposer } = useFeedComposerFold(scrollRef);
+    const { collapsed, frame, editor, openComposer, closeComposer } = useFeedComposerFold(
+        scrollRef,
+        showComposer,
+    );
     const headings: Record<FeedMode, string> = {
         mine: identity ? `${identity.exclusive_id}发布的` : '我的',
         latest: '最新树洞',
@@ -37,7 +42,13 @@ export function FeedMasthead({
         <section className="feed-masthead" data-collapsed={collapsed || undefined}>
             <div className="feed-composer-frame" ref={frame}>
                 <div className="feed-composer-content" ref={editor} id="feed-composer" inert={collapsed}>
-                    <Composer {...composer} />
+                    <Composer
+                        {...composer}
+                        onPublished={(hole) => {
+                            if (!showComposer) closeComposer();
+                            composer.onPublished(hole);
+                        }}
+                    />
                 </div>
             </div>
             <div className="feed-heading">
@@ -70,15 +81,20 @@ export function FeedMasthead({
                         <Refresh3Regular size={ICON_SIZE.action} />
                         刷新
                     </button>
-                    <div className="feed-compose-slot" inert={!collapsed}>
+                    <div className="feed-compose-slot" inert={!collapsed && showComposer}>
                         <button
                             type="button"
                             className="feed-action-button feed-compose-button"
-                            aria-label="发布树洞"
+                            aria-label={collapsed ? '发布树洞' : '收起发帖框'}
+                            aria-expanded={!collapsed}
                             aria-controls="feed-composer"
-                            onClick={openComposer}
+                            onClick={collapsed ? openComposer : closeComposer}
                         >
-                            <AddRegular size={ICON_SIZE.action} />
+                            {collapsed ? (
+                                <AddRegular size={ICON_SIZE.action} />
+                            ) : (
+                                <CloseRegular size={ICON_SIZE.action} />
+                            )}
                         </button>
                     </div>
                 </div>
