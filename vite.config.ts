@@ -1,7 +1,8 @@
-import { defineConfig } from 'vitest/config';
+import { defaultExclude, defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 import monkey from 'vite-plugin-monkey';
 import { readFileSync } from 'node:fs';
+import { availableParallelism } from 'node:os';
 import packageMetadata from './package.json' with { type: 'json' };
 
 const isUserscript = process.env.QIUSHUI_TREEHOLE === '1';
@@ -10,6 +11,12 @@ const repository = 'https://github.com/Unirevora/QiushuiTreehole';
 const updateUrl = `${repository}/releases/latest/download/QiushuiTreehole.user.js`;
 const emblem = readFileSync(new URL('./src/assets/PKU.svg', import.meta.url));
 const icon = `data:image/svg+xml;base64,${emblem.toString('base64')}`;
+const componentTests = ['**/*.{test,spec}.tsx'];
+// Vitest 4 can batch files in a single VM when only one worker is available.
+const customWorkers =
+    process.env.VITEST_MAX_WORKERS ||
+    process.argv.some((arg) => /^--(?:no-)?(?:max-?workers|file-?parallelism)/i.test(arg));
+const maxWorkers = customWorkers ? undefined : Math.min(8, availableParallelism());
 
 export default defineConfig(({ command, mode }) => ({
     define: {
@@ -59,5 +66,23 @@ export default defineConfig(({ command, mode }) => ({
     },
     test: {
         setupFiles: ['./src/test/setup.ts'],
+        allowOnly: false,
+        maxWorkers,
+        projects: [
+            // Reuse the jsdom runtime while giving each component file its own VM and document.
+            {
+                extends: true,
+                test: {
+                    name: 'components',
+                    pool: maxWorkers && maxWorkers > 1 ? 'vmThreads' : 'threads',
+                    include: componentTests,
+                },
+            },
+            // Keep native Node globals and getter exceptions in non-JSX tests.
+            {
+                extends: true,
+                test: { name: 'logic', pool: 'threads', exclude: [...defaultExclude, ...componentTests] },
+            },
+        ],
     },
 }));

@@ -1,26 +1,28 @@
 import { DropdownSelect } from '../components/DropdownSelect';
 import { AddRegular, CloseRegular, LeafRegular, Refresh3Regular } from '../components/icons';
-import type { ComponentProps, RefObject } from 'react';
+import { memo, type ComponentProps, type RefObject } from 'react';
 import { useFeedComposerFold } from './useFeedComposerFold';
 import { ICON_SIZE } from '../components/iconSizes';
 import { Composer } from '../features/composer/Composer';
 import type { FeedMode, PostingIdentity } from '../types';
 
-export function FeedMasthead({
+export const FeedMasthead = memo(function FeedMasthead({
     mode,
     showComposer,
     identity,
-    composer,
+    tags,
+    identities,
+    onPublished,
+    onNotice,
     leafBalance,
     leafStatus,
     onRefresh,
     onSelectIdentity,
     scrollRef,
-}: {
+}: ComponentProps<typeof Composer> & {
     mode: FeedMode;
     showComposer: boolean;
     identity?: PostingIdentity;
-    composer: ComponentProps<typeof Composer>;
     leafBalance: number | string;
     leafStatus?: string;
     onRefresh: () => void;
@@ -43,24 +45,26 @@ export function FeedMasthead({
             <div className="feed-composer-frame" ref={frame}>
                 <div className="feed-composer-content" ref={editor} id="feed-composer" inert={collapsed}>
                     <Composer
-                        {...composer}
+                        tags={tags}
+                        identities={identities}
+                        onNotice={onNotice}
                         onPublished={(hole) => {
                             if (!showComposer) closeComposer();
-                            composer.onPublished(hole);
+                            onPublished(hole);
                         }}
                     />
                 </div>
             </div>
             <div className="feed-heading">
                 <div className="feed-heading-title">
-                    {mode === 'mine' && composer.identities.length > 1 ? (
+                    {mode === 'mine' && identities.length > 1 ? (
                         <DropdownSelect
                             headingId="mine-identity-title"
                             headingLevel="h1"
                             label="切换发布昵称"
                             triggerText={headings[mode]}
                             value={identity?.id ?? ''}
-                            options={composer.identities.map((item) => ({
+                            options={identities.map((item) => ({
                                 value: item.id,
                                 label: item.exclusive_id,
                             }))}
@@ -101,4 +105,4 @@ export function FeedMasthead({
             </div>
         </section>
     );
-}
+});

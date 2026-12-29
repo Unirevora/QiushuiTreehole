@@ -3,8 +3,17 @@ import { READING_LAYOUT_CHANGE } from '../../lib/typography';
 
 function resizeComposer(textarea: HTMLTextAreaElement) {
     const from = textarea.offsetHeight;
+    const style = getComputedStyle(textarea);
+    const minimum = Number.parseFloat(style.minHeight);
+    const limit = Number.parseFloat(style.maxHeight) || Infinity;
+    // At either bound we can often rule out a size change without collapsing
+    // the field and forcing another layout. Never interrupt an ongoing resize.
+    const target = textarea.style.height;
+    if (!target || Math.round(Number.parseFloat(target)) === from) {
+        if (from === Math.round(minimum) && textarea.scrollHeight <= from) return;
+        if (from === Math.round(limit) && textarea.scrollHeight > from) return;
+    }
     const scrollTop = textarea.scrollTop;
-    const limit = Number.parseFloat(getComputedStyle(textarea).maxHeight);
 
     // Measure the natural height before animating from the current rendered height.
     textarea.style.transition = 'none';

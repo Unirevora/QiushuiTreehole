@@ -4,10 +4,11 @@ import type { BookmarkGroup } from '../types';
 import { isDemo, waitForDemo } from './demo';
 import { chapiRequest } from './transport';
 
-export async function fetchBookmarks(): Promise<BookmarkGroup[]> {
+export async function fetchBookmarks(signal?: AbortSignal): Promise<BookmarkGroup[]> {
     if (isDemo) return [...mockBookmarks];
     const payload = await chapiRequest<BookmarkGroup[] | { list?: BookmarkGroup[] }>(
         '/api/v3/bookmark/list?page=1&limit=60',
+        { signal },
     );
     return Array.isArray(payload) ? payload : (payload.list ?? []);
 }

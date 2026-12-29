@@ -15,13 +15,7 @@ function createMemoryStorage(): Storage {
         setItem: (key: string, value: string) => {
             entries.set(key, String(value));
         },
-    } as unknown as Storage;
-}
-
-/** Reads the descriptor without invoking Node's experimental accessor, which warns when unconfigured. */
-function hasUsableStorage(target: object) {
-    const descriptor = Object.getOwnPropertyDescriptor(target, 'localStorage');
-    return Boolean(descriptor && 'value' in descriptor && descriptor.value?.getItem);
+    };
 }
 
 /**
@@ -30,22 +24,19 @@ function hasUsableStorage(target: object) {
  */
 if (typeof window !== 'undefined') {
     const { cleanup } = await import('@testing-library/react');
-    // Vitest runs without globals, so Testing Library cannot register its own cleanup.
-    afterEach(() => cleanup());
-
-    // Node exposes an experimental `localStorage` global that shadows jsdom's and stays undefined.
-    if (!hasUsableStorage(globalThis) || !hasUsableStorage(window)) {
-        const storage = createMemoryStorage();
-        for (const target of [globalThis, window]) {
-            if (hasUsableStorage(target)) continue;
-            try {
-                Object.defineProperty(target, 'localStorage', { configurable: true, value: storage });
-            } catch {
-                // Keep the existing binding when the environment refuses to replace it.
-            }
-        }
-        afterEach(() => storage.clear());
+    // Both globals must see the same storage without invoking Node's experimental getter.
+    const storage = createMemoryStorage();
+    for (const target of new Set([globalThis, window])) {
+        Object.defineProperty(target, 'localStorage', { configurable: true, value: storage });
     }
+    afterEach(() => {
+        // Unmounting can flush a draft, so clear storage last.
+        try {
+            cleanup();
+        } finally {
+            storage.clear();
+        }
+    });
 
     if (typeof window.matchMedia !== 'function') {
         window.matchMedia = ((query: string) => ({
@@ -125,14 +116,4 @@ if (typeof window !== 'undefined') {
             };
         }
     }
-
-    // `:modal` is a real browser pseudo-class; jsdom's selector engine may reject it.
-    const querySelector = Document.prototype.querySelector;
-    Document.prototype.querySelector = function patchedQuerySelector(selectors: string) {
-        try {
-            return querySelector.call(this, selectors);
-        } catch {
-            return querySelector.call(this, selectors.replaceAll(':modal', ''));
-        }
-    };
 }

@@ -1,5 +1,12 @@
-import type { BlockingFilter } from '../lib/blockingWords';
-import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react';
+import {
+    useCallback,
+    useEffect,
+    useMemo,
+    useRef,
+    useState,
+    type RefObject,
+    type SetStateAction,
+} from 'react';
 import { fetchFeed } from '../api';
 import {
     createFeedBranches,
@@ -9,10 +16,36 @@ import {
     type FeedRequestPacingState,
 } from '../feedPagination';
 import { createFeedFilter, mergeFeedItems } from '../features/feed/feedItemsData';
+import type { BlockingFilter } from '../lib/blockingWords';
 import type { ParsedQuery } from '../search';
 import type { FeedMode, Hole } from '../types';
 
 const PAGE_SIZE = 8;
+const EMPTY: Hole[] = [];
+
+interface FeedSource {
+    mode: FeedMode;
+    bookmarkId?: number;
+    label?: number;
+    exclusiveId?: number;
+    query: ParsedQuery;
+}
+
+function isHome(source: FeedSource) {
+    return source.mode === 'latest' && !source.label && !source.bookmarkId && !source.query.source;
+}
+
+interface FeedPage {
+    source: FeedSource;
+    holes: Hole[];
+    published?: Hole;
+    pagination?: { hasMore: boolean; error: string };
+}
+
+function initialPage(source: FeedSource, holes = EMPTY): FeedPage {
+    return { source, holes };
+}
+
 export function useFeed({
     mode,
     selectedBookmark,
@@ -20,7 +53,7 @@ export function useFeed({
     feedIdentityId,
     activeQuery,
     blocking,
-    setBookmarkMenuPid,
+    onReset,
     feedViewportRef,
 }: {
     mode: FeedMode;
@@ -29,49 +62,81 @@ export function useFeed({
     feedIdentityId?: number;
     activeQuery: ParsedQuery;
     blocking: BlockingFilter;
-    setBookmarkMenuPid: (pid: null) => void;
+    onReset: () => void;
     feedViewportRef: RefObject<HTMLDivElement | null>;
 }) {
-    const [holes, setHoles] = useState<Hole[]>([]);
-    const [loading, setLoading] = useState(true);
-    const [pagination, setPagination] = useState({ hasMore: false, error: '' });
-    const [refreshKey, setRefreshKey] = useState(0);
+    const source = useMemo(
+        () => ({
+            mode,
+            bookmarkId: selectedBookmark,
+            label: selectedLabel,
+            exclusiveId: feedIdentityId,
+            query: activeQuery,
+        }),
+        [mode, selectedBookmark, selectedLabel, feedIdentityId, activeQuery],
+    );
+    const [page, setPage] = useState(() => initialPage(source));
+    // Never filter or render old results using a new query, even before its effect runs.
+    const { holes, pagination } = page.source === source ? page : initialPage(source);
+    const hasMore = pagination?.hasMore ?? false;
     const feedController = useRef<AbortController | null>(null);
     const feedSentinelRef = useRef<HTMLDivElement>(null);
     const feedBranches = useRef<Map<string, FeedBranchState> | null>(null);
-    const feedRequestPacing = useRef<FeedRequestPacingState>({});
+    const pacing = useRef<FeedRequestPacingState>({});
+
+    const setHoles = useCallback((update: SetStateAction<Hole[]>) => {
+        setPage((current) => {
+            const next = typeof update === 'function' ? update(current.holes) : update;
+            return next === current.holes ? current : { ...current, holes: next };
+        });
+    }, []);
+
+    const prependPublished = useCallback((hole: Hole) => {
+        setPage((current) =>
+            isHome(current.source)
+                ? { ...current, holes: [hole, ...current.holes.filter((item) => item.pid !== hole.pid)] }
+                : { ...current, published: hole },
+        );
+    }, []);
 
     const loadBatch = useCallback(
         async (kind: 'first' | 'more') => {
-            if (kind === 'first') {
+            const first = kind === 'first';
+            if (first) {
                 feedController.current?.abort();
-                feedBranches.current = createFeedBranches(activeQuery.backendQueries);
-                setLoading(true);
-                setPagination({ hasMore: false, error: '' });
-                setHoles([]);
-                setBookmarkMenuPid(null);
-            } else if (feedController.current) {
-                return;
-            }
+                onReset();
+                if (source.mode === 'mine' && source.exclusiveId === undefined) {
+                    feedBranches.current = null;
+                    setPage({ source, holes: EMPTY, pagination: { hasMore: false, error: '' } });
+                    return;
+                }
+                feedBranches.current = createFeedBranches(source.query.backendQueries);
+                // Publishing from a search switches back to the home feed. Its first
+                // server response may not include the newly created post yet.
+                setPage((current) =>
+                    initialPage(source, current.published && isHome(source) ? [current.published] : EMPTY),
+                );
+            } else if (feedController.current) return;
+            const branches = feedBranches.current;
+            if (!branches) return;
             const controller = new AbortController();
             feedController.current = controller;
             const { signal } = controller;
             try {
-                if (!feedBranches.current || (mode === 'mine' && feedIdentityId === undefined)) return;
+                const { mode, label, bookmarkId, exclusiveId } = source;
                 const { results, failures, hasMore } = await fetchNextFeedBatch({
-                    branches: feedBranches.current,
-                    pageSize: PAGE_SIZE,
+                    branches,
                     signal,
-                    pacing: feedRequestPacing.current,
+                    pacing: pacing.current,
                     request: (keyword, page) =>
                         fetchFeed({
                             mode,
                             page,
                             limit: PAGE_SIZE,
                             keyword,
-                            label: selectedLabel,
-                            bookmarkId: selectedBookmark,
-                            exclusiveId: feedIdentityId,
+                            label,
+                            bookmarkId,
+                            exclusiveId,
                             signal,
                         }),
                 });
@@ -80,38 +145,29 @@ export function useFeed({
                     results.length === 1
                         ? results[0].result.items
                         : results.flatMap(({ result }) => result.items);
-                // A post may have been published since the first page cleared the previous list.
-                setHoles((current) => mergeFeedItems(current, incoming));
-                setPagination({
-                    hasMore,
-                    error: describeFeedFailures(failures, kind === 'first' && !results.length),
-                });
-            } catch (error) {
+                const error = describeFeedFailures(failures, first && !results.length);
+                setPage((current) => ({
+                    ...current,
+                    holes: mergeFeedItems(current.holes, incoming),
+                    pagination: { hasMore, error },
+                }));
+            } catch (failure) {
                 if (signal.aborted) return;
-                const fallback = kind === 'first' ? '信息流加载失败' : '加载更多失败';
-                setPagination({ hasMore: false, error: error instanceof Error ? error.message : fallback });
+                const fallback = first ? '信息流加载失败' : '加载更多失败';
+                const error = failure instanceof Error ? failure.message : fallback;
+                setPage((current) => ({ ...current, pagination: { hasMore: false, error } }));
             } finally {
-                if (feedController.current === controller) {
-                    feedController.current = null;
-                    if (!signal.aborted && kind === 'first') setLoading(false);
-                }
+                if (feedController.current === controller) feedController.current = null;
             }
         },
-        [
-            activeQuery.backendQueries,
-            feedIdentityId,
-            mode,
-            selectedBookmark,
-            selectedLabel,
-            setBookmarkMenuPid,
-        ],
+        [source, onReset],
     );
     const loadFirstPage = useCallback(() => loadBatch('first'), [loadBatch]);
 
     useEffect(() => {
         void loadFirstPage();
         return () => feedController.current?.abort();
-    }, [loadFirstPage, refreshKey]);
+    }, [loadFirstPage]);
 
     const filter = useMemo(() => createFeedFilter(activeQuery, blocking), [activeQuery, blocking]);
     const visibleHoles = useMemo(() => filter(holes), [filter, holes]);
@@ -125,7 +181,7 @@ export function useFeed({
 
     useEffect(() => {
         const sentinel = feedSentinelRef.current;
-        if (!sentinel || loading || !pagination.hasMore) return;
+        if (!sentinel || !hasMore) return;
         // Re-arm on each completed batch, even if every result was a duplicate or hidden.
         let active = true;
         const observer = new IntersectionObserver(
@@ -142,16 +198,15 @@ export function useFeed({
             active = false;
             observer.disconnect();
         };
-    }, [feedViewportRef, loadBatch, loading, pagination]);
+    }, [feedViewportRef, loadBatch, hasMore, pagination]);
 
     return {
         holes,
         setHoles,
-        hasMore: pagination.hasMore,
-        loading,
-        setLoading,
-        feedError: pagination.error,
-        setRefreshKey,
+        prependPublished,
+        hasMore,
+        loading: !pagination,
+        feedError: pagination?.error ?? '',
         feedSentinelRef,
         visibleHoles,
         highlightTerms,

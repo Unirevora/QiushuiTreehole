@@ -4,23 +4,19 @@ import type { TagNode } from '../types';
 import { isDemo, waitForDemo } from './demo';
 import { chapiRequest } from './transport';
 
-export async function fetchTags(): Promise<TagNode[]> {
+export async function fetchTags(signal?: AbortSignal): Promise<TagNode[]> {
     if (isDemo)
         return mockTags.map((tag) => ({ ...tag, children: tag.children?.map((child) => ({ ...child })) }));
-    const payload = await chapiRequest<TagNode[] | { list?: TagNode[] }>('/api/v3/tags/tree');
+    const payload = await chapiRequest<TagNode[] | { list?: TagNode[] }>('/api/v3/tags/tree', { signal });
     return Array.isArray(payload) ? payload : (payload.list ?? []);
 }
 
-export async function fetchBlockingWords(): Promise<string[]> {
-    if (isDemo) {
-        const stored = readPreference('blocking-words') ?? '';
-        return stored
-            .split('|')
-            .map((word) => word.trim())
-            .filter(Boolean);
-    }
-    const payload = await chapiRequest<{ keywords?: string }>('/api/v3/person_blocking_words/index');
-    return String(payload?.keywords ?? '')
+export async function fetchBlockingWords(signal?: AbortSignal): Promise<string[]> {
+    const keywords = isDemo
+        ? readPreference('blocking-words')
+        : (await chapiRequest<{ keywords?: string }>('/api/v3/person_blocking_words/index', { signal }))
+              ?.keywords;
+    return String(keywords ?? '')
         .split('|')
         .map((word) => word.trim())
         .filter(Boolean);

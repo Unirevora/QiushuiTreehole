@@ -2,6 +2,7 @@ import { type Dispatch, type SetStateAction, useCallback, useEffect, useRef, use
 import { createBookmark, deleteBookmark, fetchBookmarks, holeCache, setBookmark } from '../api';
 import { withBookmarkState, withoutBookmarkGroup } from '../lib/bookmarks';
 import type { BookmarkGroup, FeedMode, Hole } from '../types';
+import { usePendingPosts } from './usePendingPosts';
 
 export function useBookmarks({
     mode,
@@ -23,17 +24,17 @@ export function useBookmarks({
     setToast: (message: string) => void;
 }) {
     const [bookmarkGroups, setBookmarkGroups] = useState<BookmarkGroup[]>([]);
-    const [bookmarkBusy, setBookmarkBusy] = useState(false);
+    const { isPending: isBookmarking, begin } = usePendingPosts();
     const [bookmarkDeleteTarget, setBookmarkDeleteTarget] = useState<BookmarkGroup | null>(null);
 
     const view = useRef({ mode, selectedBookmark });
     view.current = { mode, selectedBookmark };
 
     useEffect(() => {
-        let active = true;
-        void fetchBookmarks()
+        const controller = new AbortController();
+        void fetchBookmarks(controller.signal)
             .then((groups) => {
-                if (!active) return;
+                if (controller.signal.aborted) return;
                 // A group can be created before the initial list arrives.
                 setBookmarkGroups((current) => {
                     const byId = new Map(groups.map((group) => [group.id, group]));
@@ -42,9 +43,7 @@ export function useBookmarks({
                 });
             })
             .catch(() => undefined);
-        return () => {
-            active = false;
-        };
+        return () => controller.abort();
     }, []);
 
     const addGroup = useCallback(async (name: string) => {
@@ -60,11 +59,12 @@ export function useBookmarks({
     // Direct bookmarks, moving to a group and creating a group all use the same follow operation.
     const changeBookmark = useCallback(
         async (hole: Hole, destination?: BookmarkGroup | string) => {
+            const creating = typeof destination === 'string';
+            const finish = begin(creating ? 'groups' : hole.pid);
+            if (!finish) return;
             const previousId = hole.bookmark?.bookmark?.id ?? hole.attention_info?.bookmark_id;
             const followed = hole.is_follow === 1;
-            setBookmarkBusy(true);
             try {
-                const creating = typeof destination === 'string';
                 const group = creating ? await addGroup(destination) : destination;
                 const remove = followed && (!group || (!creating && previousId === group.id));
                 const nextId = remove ? undefined : group?.id;
@@ -100,19 +100,20 @@ export function useBookmarks({
                       ? '已取消收藏'
                       : '已收藏';
                 setToast(message);
-                setBookmarkMenuPid(null);
+                setBookmarkMenuPid((open) => (open === hole.pid ? null : open));
             } catch (nextError) {
                 setToast(nextError instanceof Error ? nextError.message : '收藏操作失败');
             } finally {
-                setBookmarkBusy(false);
+                finish();
             }
         },
-        [addGroup, setBookmarkMenuPid, setHoles, setToast, updateHole],
+        [addGroup, begin, setBookmarkMenuPid, setHoles, setToast, updateHole],
     );
 
     const createEmptyBookmark = useCallback(
         async (name: string) => {
-            setBookmarkBusy(true);
+            const finish = begin('groups');
+            if (!finish) return false;
             try {
                 await addGroup(name);
                 setToast(`已创建收藏夹「${name}」`);
@@ -121,16 +122,17 @@ export function useBookmarks({
                 setToast(nextError instanceof Error ? nextError.message : '创建收藏夹失败');
                 return false;
             } finally {
-                setBookmarkBusy(false);
+                finish();
             }
         },
-        [addGroup, setToast],
+        [addGroup, begin, setToast],
     );
 
     const deleteBookmarkGroup = useCallback(async () => {
         const group = bookmarkDeleteTarget;
-        if (!group || bookmarkBusy) return false;
-        setBookmarkBusy(true);
+        if (!group) return false;
+        const finish = begin('groups');
+        if (!finish) return false;
         try {
             await deleteBookmark(group.id);
             setBookmarkGroups((current) => current.filter((item) => item.id !== group.id));
@@ -145,13 +147,14 @@ export function useBookmarks({
             setToast(nextError instanceof Error ? nextError.message : '删除收藏夹失败');
             return false;
         } finally {
-            setBookmarkBusy(false);
+            finish();
         }
-    }, [bookmarkBusy, bookmarkDeleteTarget, mapOpenHoles, setHoles, setSelectedBookmark, setToast]);
+    }, [begin, bookmarkDeleteTarget, mapOpenHoles, setHoles, setSelectedBookmark, setToast]);
 
     return {
         bookmarkGroups,
-        bookmarkBusy,
+        bookmarkBusy: isBookmarking(),
+        isBookmarking,
         bookmarkDeleteTarget,
         setBookmarkDeleteTarget,
         changeBookmark,

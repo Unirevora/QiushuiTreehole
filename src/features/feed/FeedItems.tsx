@@ -61,8 +61,8 @@ export interface FeedItemsProps {
     bookmarkMenuPid: number | null;
     copyMenuPid: number | null;
     bookmarkGroups: BookmarkGroup[];
-    bookmarkBusy: boolean;
-    likingPids: Set<number>;
+    isBookmarking: (pid?: number) => boolean;
+    isLiking: (pid: number) => boolean;
     commentViewMode: CommentViewMode;
     expandedCommentPids: Set<number>;
     postingIdentities: PostingIdentity[];
@@ -83,8 +83,8 @@ export const FeedItems = memo(function FeedItems({
     bookmarkMenuPid,
     copyMenuPid,
     bookmarkGroups,
-    bookmarkBusy,
-    likingPids,
+    isBookmarking,
+    isLiking,
     commentViewMode,
     expandedCommentPids,
     postingIdentities,
@@ -121,8 +121,9 @@ export const FeedItems = memo(function FeedItems({
             bookmarkOpen={bookmarkMenuPid === hole.pid}
             copyOpen={copyMenuPid === hole.pid}
             bookmarkGroups={bookmarkMenuPid === hole.pid ? bookmarkGroups : NO_GROUPS}
-            bookmarkBusy={bookmarkBusy}
-            praiseBusy={likingPids.has(hole.pid)}
+            bookmarkBusy={isBookmarking(hole.pid)}
+            groupBusy={bookmarkMenuPid === hole.pid && isBookmarking()}
+            praiseBusy={isLiking(hole.pid)}
             inline={commentViewMode === 'inline' && expandedCommentPids.has(hole.pid) ? inline : undefined}
             highlightTerms={highlightTerms}
             blocking={blocking}

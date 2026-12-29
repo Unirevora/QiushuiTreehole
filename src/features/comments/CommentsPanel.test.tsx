@@ -2,6 +2,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import type { Hole } from '../../types';
+import * as api from '../../api';
 import * as colors from '../../commentColors';
 import { mockComments } from '../../mock';
 import { CommentsPanel } from './CommentsPanel';
@@ -96,6 +97,28 @@ describe('CommentsPanel', () => {
         expect(await screen.findByText('我这里刚好多一张同场票，可以一起从东门过去。')).toBeTruthy();
         expect(screen.getByRole('heading', { name: /树洞 #39403318/ })).toBeTruthy();
         expect(screen.getByText('蹲一个结束后的返图。')).toBeTruthy();
+    });
+
+    it('shows a successful reply alongside a failed first-page request', async () => {
+        const read = vi.spyOn(api, 'fetchComments').mockRejectedValueOnce(new Error('读取失败'));
+        const write = vi.spyOn(api, 'publishComment').mockResolvedValueOnce({
+            pid: hole.pid,
+            cid: 1,
+            text: '我的新评论',
+            timestamp: 1,
+        });
+        try {
+            const { onCommentPublished } = renderPanel();
+            await screen.findByText('读取失败');
+            fireEvent.change(screen.getByRole('textbox'), { target: { value: '我的新评论' } });
+            fireEvent.click(screen.getByRole('button', { name: '发布' }));
+            await waitFor(() => expect(onCommentPublished).toHaveBeenCalledTimes(1));
+            expect(screen.getByText('刚发布')).toBeTruthy();
+            expect(screen.getByText('我的新评论')).toBeTruthy();
+        } finally {
+            read.mockRestore();
+            write.mockRestore();
+        }
     });
 
     it('filters the thread down to the hole owner', async () => {
@@ -219,6 +242,32 @@ it('re-renders only the affected row when a reply is selected', async () => {
         fireEvent.click(reply);
         expect(reply.getAttribute('aria-pressed')).toBe('true');
         expect(color.mock.calls.map(([name]) => name)).toEqual(['Author7']);
+    } finally {
+        color.mockRestore();
+        delete mockComments[pid];
+    }
+});
+
+it('renders only new rows when paging and lets earlier quotes find a newly loaded source', async () => {
+    const pid = 42000010;
+    const color = vi.spyOn(colors, 'commentColorIndex');
+    mockComments[pid] = Array.from({ length: 16 }, (_, i) => ({
+        pid,
+        cid: i + 1,
+        name: 'Author' + i,
+        text: 'fixture ' + i,
+        timestamp: i + 1,
+        quote: i === 0 ? { cid: 16, name_tag: 'Author15', text: 'fixture 15' } : undefined,
+    }));
+    try {
+        const { container } = renderPanel({ ...hole, pid, reply: 16 });
+        const more = await screen.findByText('查看更多评论');
+        color.mockClear();
+        fireEvent.click(more);
+        await waitFor(() => expect(container.querySelectorAll('.comment-row')).toHaveLength(16));
+        expect(color.mock.calls.map(([name]) => name)).toEqual(['Author15']);
+        fireEvent.click(screen.getByRole('button', { name: '定位到 Author15 的原评论' }));
+        expect(document.activeElement?.getAttribute('data-cid')).toBe('16');
     } finally {
         color.mockRestore();
         delete mockComments[pid];

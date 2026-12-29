@@ -29,15 +29,24 @@ export function createFeedFilter(query: ParsedQuery, blocking: BlockingFilter) {
             : (holes: Hole[]) => holes;
     }
 
-    const slots: { text: string; include: boolean }[] = [];
+    // The common case (a like or an append) needs just one indexed comparison. An
+    // insertion, removal or interleaved search page can move every subsequent row.
+    type Match = { text: string; include: boolean };
+    const slots: Match[] = [];
+    const matches = new WeakMap<Hole, Match>();
     return (holes: Hole[]) => {
         const visible: Hole[] = [];
         for (let i = 0; i < holes.length; i++) {
             const hole = holes[i];
             let slot = slots[i];
             if (!slot || slot.text !== hole.text) {
-                const include = matchesAdvancedQuery(hole.text, query);
-                slot = slots[i] = { text: hole.text, include };
+                const moved = matches.get(hole);
+                if (moved && moved.text === hole.text) slot = moved;
+                else {
+                    slot = { text: hole.text, include: matchesAdvancedQuery(hole.text, query) };
+                    matches.set(hole, slot);
+                }
+                slots[i] = slot;
             }
             if (slot.include && (!hideBlocked || !blocking.hides(hole))) visible.push(hole);
         }

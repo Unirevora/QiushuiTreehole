@@ -20,6 +20,45 @@ function makeHole(text: string): Hole {
 }
 
 describe('blockingWords', () => {
+    it('matches large overlapping lists in original order across edits, newly added words and mode changes', () => {
+        const words = [
+            '社团',
+            '选课',
+            '借书',
+            '找人',
+            ' 课表ＡＩ ',
+            '课',
+            '🪴',
+            '课表ai',
+            ' ',
+            ...Array.from({ length: 200 }, (_, i) => '课程' + i),
+        ];
+        const filter = createBlockingFilter(words, 'collapse');
+        const hole = makeHole('🪴 有人要课表ai吗');
+        expect(filter.match(hole)).toBe(' 课表ＡＩ ');
+        hole.text = '还有🪴';
+        expect(filter.match(hole)).toBe('🪴');
+        hole.text = '今天天气很好';
+        expect(filter.match(hole)).toBeUndefined();
+        const preview = createBlockingFilter(['天气', ...words], 'hide');
+        expect(preview.hides(hole)).toBe(true);
+        expect(filter.match(hole)).toBeUndefined();
+        expect(preview.match(hole)).toBe('天气');
+    });
+
+    it('matches the original literal lookup across short, overlapping and very long terms', () => {
+        const terms = ['a', 'b', 'c', 'd', '📖课程', '课', '课程', '📖', '[', '...', '游戏'];
+        const filler = Array.from({ length: 256 }, (_, i) => '不存在' + i);
+        const longTerm = '选'.repeat(4096) + '课';
+        for (const words of [terms, [...terms, ...filler], [longTerm, ...terms, ...filler]]) {
+            const filter = createBlockingFilter(words, 'hide');
+            for (const text of ['课📖课程', '📖课程a', '📖[...', '[]', 'ABC', '无匹配', longTerm]) {
+                const first = words.find((word) => text.toLowerCase().includes(word));
+                expect(filter.match(makeHole(text))).toBe(first);
+            }
+        }
+    });
+
     it('matches case-insensitively and across NFKC width forms', () => {
         const hole = makeHole('推荐一个 ＡＩ 工具，GPT 很强');
         expect(createBlockingFilter(['gpt'], 'hide').match(hole)).toBe('gpt');

@@ -18,7 +18,7 @@ function newerThanInstalled(latest: string, installed: string) {
     return Boolean(installedParts[4]);
 }
 
-function cachedVersion(installed: string): string | undefined {
+export function cachedVersion(installed: string): string | undefined {
     try {
         const cached = JSON.parse(localStorage.getItem(cacheKey) ?? 'null');
         const age = Date.now() - cached?.time;
@@ -35,13 +35,17 @@ function cachedVersion(installed: string): string | undefined {
     }
 }
 
-async function readRelease() {
+async function readRelease(signal?: AbortSignal) {
+    const deadline = (ms: number) => {
+        const timeout = AbortSignal.timeout(ms);
+        return signal && typeof AbortSignal.any === 'function' ? AbortSignal.any([signal, timeout]) : timeout;
+    };
     const options: RequestInit = { credentials: 'omit', cache: 'no-cache' };
     let failure = '无法连接更新服务';
     try {
         const response = await fetch(`https://api.github.com/repos/${projectRepository}/releases/latest`, {
             ...options,
-            signal: AbortSignal.timeout(12000),
+            signal: deadline(12000),
         });
         if (response.ok) {
             const tag = (await response.json()).tag_name;
@@ -54,6 +58,7 @@ async function readRelease() {
     } catch (error) {
         if (error instanceof DOMException && error.name === 'TimeoutError') failure = '检查更新超时';
     }
+    signal?.throwIfAborted();
 
     // The main branch can already contain the next development version. Skip undated drafts.
     try {
@@ -61,7 +66,7 @@ async function readRelease() {
             `https://raw.githubusercontent.com/${projectRepository}/main/CHANGELOG.md`,
             {
                 ...options,
-                signal: AbortSignal.timeout(5000),
+                signal: deadline(5000),
             },
         );
         if (response.ok) {
@@ -71,13 +76,16 @@ async function readRelease() {
     } catch {
         // Report the primary failure when neither source is reachable.
     }
+    signal?.throwIfAborted();
     throw new Error(failure);
 }
 
-export async function checkReleaseUpdate(installed: string, fresh = false) {
+export async function checkReleaseUpdate(installed: string, fresh = false, signal?: AbortSignal) {
+    signal?.throwIfAborted();
     let version = fresh ? undefined : cachedVersion(installed);
     if (!version) {
-        version = await readRelease();
+        version = await readRelease(signal);
+        signal?.throwIfAborted();
         try {
             localStorage.setItem(cacheKey, JSON.stringify({ installed, version, time: Date.now() }));
         } catch {

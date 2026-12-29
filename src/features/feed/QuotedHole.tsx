@@ -43,7 +43,9 @@ export function QuotedHole({
         setHole(undefined);
         holeCache
             .load(pid, controller.signal)
-            .then(setHole)
+            .then((result) => {
+                if (!controller.signal.aborted) setHole(result);
+            })
             .catch(() => undefined);
         return () => controller.abort();
     }, [initialHole, pid]);

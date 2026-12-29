@@ -47,12 +47,12 @@ export function AppView({ controller }: { controller: AppController }) {
         expandedCommentPids,
         bookmarkMenuPid,
         copyMenuPid,
-        bookmarkBusy,
+        isBookmarking,
         bookmarkDeleteTarget,
         blockingWordsBusy,
         notificationsOpen,
         unreadNotifications,
-        likingPids,
+        isLiking,
         toast,
         setToast,
         searchRef,
@@ -151,12 +151,10 @@ export function AppView({ controller }: { controller: AppController }) {
                         identity={mineIdentity}
                         leafBalance={accountState.account?.leafBalance ?? (accountState.loading ? '…' : '—')}
                         leafStatus={accountState.error || undefined}
-                        composer={{
-                            tags,
-                            identities: postingIdentities,
-                            onPublished: view.publishHole,
-                            onNotice: setToast,
-                        }}
+                        tags={tags}
+                        identities={postingIdentities}
+                        onPublished={view.publishHole}
+                        onNotice={setToast}
                         onRefresh={view.refreshFeed}
                         onSelectIdentity={selectMineIdentity}
                         scrollRef={feedViewportRef}
@@ -190,8 +188,8 @@ export function AppView({ controller }: { controller: AppController }) {
                             bookmarkMenuPid={bookmarkMenuPid}
                             copyMenuPid={copyMenuPid}
                             bookmarkGroups={bookmarkGroups}
-                            bookmarkBusy={bookmarkBusy}
-                            likingPids={likingPids}
+                            isBookmarking={isBookmarking}
+                            isLiking={isLiking}
                             commentViewMode={commentViewMode}
                             expandedCommentPids={expandedCommentPids}
                             discussionCache={discussionCache}
@@ -228,8 +226,8 @@ export function AppView({ controller }: { controller: AppController }) {
                     bookmarkMenuPid={bookmarkMenuPid}
                     copyMenuPid={copyMenuPid}
                     bookmarkGroups={bookmarkGroups}
-                    bookmarkBusy={bookmarkBusy}
-                    likingPids={likingPids}
+                    isBookmarking={isBookmarking}
+                    isLiking={isLiking}
                     blocking={blocking}
                     postingIdentities={postingIdentities}
                     discussionCache={discussionCache}

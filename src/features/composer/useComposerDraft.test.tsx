@@ -1,13 +1,23 @@
 // @vitest-environment jsdom
-import { act, renderHook, waitFor } from '@testing-library/react';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { act, renderHook } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { readComposerDraft } from '../../lib/draftStore';
 import type { PostingIdentity } from '../../types';
 import { useComposerDraft } from './useComposerDraft';
 
 const identities: PostingIdentity[] = [{ id: 4762, exclusive_id: 'Arthals', audit_status: 'approved' }];
 
 describe('useComposerDraft', () => {
-    beforeEach(() => localStorage.clear());
+    beforeEach(() => {
+        localStorage.clear();
+        vi.useFakeTimers();
+        vi.spyOn(URL, 'createObjectURL').mockImplementation((file) => 'blob:' + (file as File).name);
+        vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
+    });
+    afterEach(() => {
+        vi.useRealTimers();
+        vi.restoreAllMocks();
+    });
 
     it('restores a saved draft and keeps storage in sync', () => {
         const first = renderHook(() => useComposerDraft(identities, { persist: true }));
@@ -22,18 +32,57 @@ describe('useComposerDraft', () => {
         expect(second.result.current.identityTypes).toEqual([1, 2]);
     });
 
-    it('writes the draft after a short delay and clears it on reset', async () => {
+    it('writes the draft after a short delay and clears it on reset', () => {
         const { result } = renderHook(() => useComposerDraft(identities, { persist: true }));
         act(() => result.current.setText('草稿'));
+        vi.advanceTimersByTime(299);
         expect(localStorage.getItem('qiushui-treehole-composer-draft')).toBeNull();
 
-        await waitFor(() =>
-            expect(localStorage.getItem('qiushui-treehole-composer-draft')).toContain('草稿'),
-        );
+        vi.advanceTimersByTime(1);
+        expect(readComposerDraft().text).toBe('草稿');
 
         act(() => result.current.resetDraft());
         expect(result.current.text).toBe('');
         expect(localStorage.getItem('qiushui-treehole-composer-draft')).toBeNull();
+    });
+
+    it('keeps edits made during a submission while releasing only the submitted image', () => {
+        const { result } = renderHook(() => useComposerDraft(identities, { persist: true }));
+        act(() => {
+            result.current.setText('已发送');
+            result.current.setImage(new File(['a'], 'a.png'));
+        });
+        const submitted = result.current;
+        act(() => {
+            result.current.setText('下一帖');
+            result.current.setExclusiveId(4762);
+        });
+        vi.advanceTimersByTime(300);
+        act(() => submitted.resetDraft());
+        expect(result.current.image).toBeUndefined();
+        expect(URL.revokeObjectURL).toHaveBeenCalledExactlyOnceWith('blob:a.png');
+        expect(result.current.text).toBe('下一帖');
+        expect(result.current.exclusiveId).toBe(4762);
+        expect(readComposerDraft()).toMatchObject({ text: '下一帖', exclusiveId: 4762 });
+    });
+
+    it('does not drop a replacement attachment or new identity labels in a reply', () => {
+        const { result } = renderHook(() => useComposerDraft(identities));
+        const replacement = new File(['b'], 'b.png');
+        act(() => {
+            result.current.setText('已发送');
+            result.current.setImage(new File(['a'], 'a.png'));
+        });
+        const submitted = result.current;
+        act(() => {
+            result.current.setImage(replacement);
+            result.current.setIdentityTypes([1, 2]);
+        });
+        act(() => submitted.resetDraft());
+        expect(result.current.text).toBe('');
+        expect(result.current.image).toBe(replacement);
+        expect(URL.revokeObjectURL).toHaveBeenCalledExactlyOnceWith('blob:a.png');
+        expect(result.current.identityTypes).toEqual([1, 2]);
     });
 
     it('drops a restored identity that no longer exists', () => {

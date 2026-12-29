@@ -6,18 +6,21 @@ export const UNREAD_POLL_INTERVAL_MS = 90_000;
 
 export function useUnreadNotifications() {
     const [counts, setCounts] = useState([0, 0]);
-    const latestRequest = useRef(0);
-    const polling = useRef(false);
+    const pending = useRef<AbortController | null>(null);
+    const enabled = useRef(false);
 
     const refreshUnreadCount = useCallback(async () => {
-        const request = latestRequest.current + 1;
-        latestRequest.current = request;
+        if (!enabled.current) return;
+        // A read receipt invalidates counts requested before it was acknowledged.
+        pending.current?.abort();
+        const request = new AbortController();
+        pending.current = request;
         const results = await Promise.allSettled([
-            fetchUnreadNotificationCount('int_msg'),
-            fetchUnreadNotificationCount('sys_msg'),
+            fetchUnreadNotificationCount('int_msg', request.signal),
+            fetchUnreadNotificationCount('sys_msg', request.signal),
         ]);
-        // A slower earlier request must not overwrite a newer count.
-        if (request !== latestRequest.current) return;
+        if (request.signal.aborted) return;
+        pending.current = null;
         setCounts((previous) => {
             const next = results.map((result, i) =>
                 result.status === 'fulfilled' && Number.isSafeInteger(result.value) && result.value >= 0
@@ -29,19 +32,27 @@ export function useUnreadNotifications() {
     }, []);
 
     useEffect(() => {
-        const poll = () => {
-            if (polling.current || document.visibilityState !== 'visible') return;
-            polling.current = true;
-            void refreshUnreadCount().finally(() => {
-                polling.current = false;
-            });
-        };
-        poll();
-        const timer = window.setInterval(poll, UNREAD_POLL_INTERVAL_MS);
-        document.addEventListener('visibilitychange', poll);
-        return () => {
+        let timer: number;
+        const stop = () => {
+            enabled.current = false;
             window.clearInterval(timer);
-            document.removeEventListener('visibilitychange', poll);
+            pending.current?.abort();
+            pending.current = null;
+        };
+        const syncVisibility = () => {
+            if (document.visibilityState !== 'visible') return stop();
+            if (enabled.current) return;
+            enabled.current = true;
+            void refreshUnreadCount();
+            timer = window.setInterval(() => {
+                if (!pending.current) void refreshUnreadCount();
+            }, UNREAD_POLL_INTERVAL_MS);
+        };
+        syncVisibility();
+        document.addEventListener('visibilitychange', syncVisibility);
+        return () => {
+            stop();
+            document.removeEventListener('visibilitychange', syncVisibility);
         };
     }, [refreshUnreadCount]);
 

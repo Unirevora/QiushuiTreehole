@@ -1,4 +1,4 @@
-import { useDeferredValue, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useDeferredValue, useMemo, useRef, useState } from 'react';
 import { isDemo } from '../../api';
 import type { BlockingStatus, useBlockingWords } from '../../app/useBlockingWords';
 import { DropdownSelect } from '../../components/DropdownSelect';
@@ -50,7 +50,7 @@ function FilterChip({
     );
 }
 
-function WordList({
+const WordList = memo(function WordList({
     words,
     busy,
     search,
@@ -61,10 +61,9 @@ function WordList({
     search: string;
     onRemove: (word: string) => void;
 }) {
-    const list = useMemo(() => {
-        const term = normalizeSearchText(search).trim();
-        return term ? words.filter((word) => normalizeSearchText(word).includes(term)) : words;
-    }, [words, search]);
+    const keys = useMemo(() => words.map(normalizeSearchText), [words]);
+    const term = normalizeSearchText(search).trim();
+    const list = term ? words.filter((_, index) => keys[index].includes(term)) : words;
     if (!list.length) return <p className="preference-help">没有匹配的屏蔽词</p>;
     return (
         <ul className="blocking-word-list" aria-label="屏蔽词列表">
@@ -79,7 +78,7 @@ function WordList({
             ))}
         </ul>
     );
-}
+});
 
 function HiddenTags({
     tags,
@@ -203,12 +202,15 @@ export function BlockingWordsDialog({
         inputRef.current?.focus();
     };
 
-    const remove = (word: string) => {
-        if (words.length === 1 && blocking.words.length && !cleared) return setConfirming(true);
-        if (words.length === 1) setSearch(null);
-        setEdited(words.filter((item) => item !== word));
-        setFeedback('');
-    };
+    const remove = useCallback(
+        (word: string) => {
+            if (words.length === 1 && blocking.words.length && !cleared) return setConfirming(true);
+            if (words.length === 1) setSearch(null);
+            setEdited(words.filter((item) => item !== word));
+            setFeedback('');
+        },
+        [words, blocking.words.length, cleared],
+    );
 
     return (
         <>

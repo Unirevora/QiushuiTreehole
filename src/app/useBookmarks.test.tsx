@@ -59,6 +59,55 @@ it('changes the total only when following or unfollowing and counts each move on
     expect(counts()).toEqual([2, 0]);
 });
 
+it('allows independent posts concurrently but blocks duplicate clicks and conflicting group edits', async () => {
+    const { result, change, counts } = await renderBookmarks();
+    let finish!: () => void;
+    request.mockClear().mockReturnValueOnce(
+        new Promise<void>((resolve) => {
+            finish = resolve;
+        }),
+    );
+    let pending!: Promise<void>;
+    await act(async () => {
+        pending = change(first);
+        await change(first);
+        await result.current.changeBookmark({ ...hole, pid: 9 }, second);
+        expect(await result.current.createEmptyBookmark('忙碌中')).toBe(false);
+    });
+    expect(request).toHaveBeenCalledTimes(3);
+    expect(result.current.isBookmarking(8)).toBe(true);
+    expect(result.current.isBookmarking(9)).toBe(false);
+    expect(result.current.bookmarkBusy).toBe(true);
+    await act(async () => {
+        finish();
+        await pending;
+    });
+    expect(result.current.bookmarkBusy).toBe(false);
+    expect(counts()).toEqual([3, 1]);
+});
+
+it('serializes group creation from post menus with other group and membership changes', async () => {
+    const { result, change } = await renderBookmarks();
+    const other = { ...hole, pid: 9 };
+    request.mockClear().mockResolvedValueOnce(3);
+    await act(async () => {
+        const pending = change('归档');
+        await Promise.all([
+            result.current.changeBookmark(other, '归档'),
+            result.current.changeBookmark(other, first),
+            result.current.createEmptyBookmark('归档'),
+            pending,
+        ]);
+    });
+    expect(request.mock.calls.map(([path]) => path.split('/').pop())).toEqual([
+        'add',
+        'attention',
+        'attention_update',
+    ]);
+    expect(result.current.bookmarkGroups.map((group) => group.id)).toEqual([1, 2, 3]);
+    expect(result.current.bookmarkBusy).toBe(false);
+});
+
 it('retains the successful follow and empty new group if assigning the group fails', async () => {
     const { result, change, counts, setToast } = await renderBookmarks();
     request

@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { fetchCommentImage, fetchHoleImage } from './media';
+import { fetchFeed } from './posts';
 import { AUTH_EXPIRED_EVENT, chapiRequest, readCookie, request, requestEnvelope } from './transport';
 
 vi.mock('./demo', () => ({ isDemo: false }));
@@ -11,6 +12,19 @@ afterEach(() => {
 });
 
 describe('transport', () => {
+    it.each([
+        [{ total: 17 }, 3],
+        [{ total: 17, last_page: 4 }, 4],
+        [{}, 1],
+    ] as const)(
+        'uses page metadata before inferring the last page from length (%j)',
+        async (metadata, expected) => {
+            vi.stubGlobal('fetch', async () => Response.json({ data: { list: [{ pid: 1 }], ...metadata } }));
+            const page = await fetchFeed({ mode: 'latest', page: 1, limit: 8 });
+            expect(page.lastPage).toBe(expected);
+        },
+    );
+
     it('matches complete cookie names and tolerates malformed encoded values', () => {
         const cookies = vi.spyOn(document, 'cookie', 'get');
         cookies.mockReturnValue('not_pku_uid=2;pku_uid=7%3D3; other=3');

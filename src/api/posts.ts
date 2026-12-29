@@ -90,8 +90,10 @@ export async function fetchFeed(options: FeedRequest): Promise<PageResult<Hole>>
     });
     const page = unwrapPage(payload);
     const items = page.items.map(normalizeHole);
-    const inferredLastPage = items.length < options.limit ? options.page : options.page + 1;
-    const hasTotal = Number.isFinite(Number(payload?.total));
+    const hasTotal = payload?.total != null && Number.isFinite(Number(payload.total));
+    const inferredLastPage = hasTotal
+        ? Math.max(1, Math.ceil(Number(payload.total) / options.limit))
+        : options.page + Number(items.length === options.limit);
     return {
         items,
         total: hasTotal

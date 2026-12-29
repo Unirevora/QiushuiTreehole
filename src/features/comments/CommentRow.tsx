@@ -11,6 +11,7 @@ import {
     authorColor,
     commentAuthorKey,
     commentIdentity,
+    formatTime,
     fullTime,
 } from '../../lib/presentation';
 import type { ThreadPreferences } from '../settings/useBrowsingPreferences';
@@ -21,7 +22,6 @@ export const CommentRow = memo(function CommentRow({
     comment,
     quoteAuthor = comment.quote?.name_tag,
     thread,
-    timeLabel,
     rewardCost,
     canSetBest,
     settingBest,
@@ -41,7 +41,6 @@ export const CommentRow = memo(function CommentRow({
     comment: TreeholeComment;
     quoteAuthor?: string;
     thread: ThreadPreferences;
-    timeLabel: string;
     rewardCost?: number;
     canSetBest: boolean;
     settingBest: boolean;
@@ -103,7 +102,7 @@ export const CommentRow = memo(function CommentRow({
                         {isThreadOwner && anonymous !== THREAD_OWNER && (
                             <span className="comment-owner-label">洞主</span>
                         )}
-                        <time title={fullTime(comment.timestamp)}>{timeLabel}</time>
+                        <time title={fullTime(comment.timestamp)}>{formatTime(comment.timestamp)}</time>
                         <IdentityBadges item={comment} />
                         {justPublished && <span className="comment-new-label">刚发布</span>}
                     </div>

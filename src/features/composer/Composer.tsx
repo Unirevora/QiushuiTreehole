@@ -18,6 +18,7 @@ import { useComposerDraft } from './useComposerDraft';
 import { ICON_SIZE } from '../../components/iconSizes';
 
 const HOLE_PLACEHOLDERS = ['分享此刻的想法…', '今天想聊点什么？', '写下想分享的事…'] as const;
+const DEFAULT_BOUNTY = { enabled: false, cost: '1' };
 
 export function Composer({
     tags,
@@ -42,21 +43,20 @@ export function Composer({
         setIdentityTypes,
         busy,
         setBusy,
-        imageInputRef: inputRef,
+        imageInput,
         buildIdentity,
         prepareImage,
         resetDraft,
     } = useComposerDraft(identities, { persist: true });
     const [label, setLabel] = useState<number | undefined>();
-    const [bountyEnabled, setBountyEnabled] = useState(false);
-    const [rewardCostInput, setRewardCostInput] = useState('1');
+    const [bounty, setBounty] = useState(DEFAULT_BOUNTY);
 
     const submit = async (event: FormEvent) => {
         event.preventDefault();
         const trimmed = text.trim();
         if ((!trimmed && !image) || busy) return;
-        const rewardCost = bountyEnabled ? Number(rewardCostInput) : undefined;
-        if (bountyEnabled && (!Number.isSafeInteger(rewardCost) || (rewardCost ?? 0) < 1)) {
+        const rewardCost = bounty.enabled ? Number(bounty.cost) : undefined;
+        if (rewardCost !== undefined && (!Number.isSafeInteger(rewardCost) || rewardCost < 1)) {
             onNotice('请输入大于 0 的整数树叶数');
             return;
         }
@@ -66,9 +66,8 @@ export function Composer({
             const hole = await publishHole(trimmed, label, upload, buildIdentity(), rewardCost);
             onPublished(hole);
             resetDraft();
-            setLabel(undefined);
-            setBountyEnabled(false);
-            setRewardCostInput('1');
+            setLabel((current) => (current === label ? undefined : current));
+            setBounty((current) => (current === bounty ? DEFAULT_BOUNTY : current));
             onNotice('发布成功');
         } catch (nextError) {
             onNotice(nextError instanceof Error ? nextError.message : '发布失败');
@@ -95,7 +94,7 @@ export function Composer({
                     </IconButton>
                 </div>
             )}
-            {bountyEnabled && (
+            {bounty.enabled && (
                 <div className="composer-bounty-options">
                     <CoinRegular size={ICON_SIZE.chrome} />
                     <label htmlFor="composer-reward-cost">悬赏</label>
@@ -105,8 +104,8 @@ export function Composer({
                         min={1}
                         step={1}
                         inputMode="numeric"
-                        value={rewardCostInput}
-                        onChange={(event) => setRewardCostInput(event.target.value)}
+                        value={bounty.cost}
+                        onChange={(event) => setBounty({ ...bounty, cost: event.target.value })}
                         aria-label="悬赏树叶数"
                     />
                     <span>树叶</span>
@@ -129,29 +128,22 @@ export function Composer({
                         type="button"
                         className="composer-tool"
                         title="添加图片"
-                        onClick={() => inputRef.current?.click()}
+                        onClick={() => imageInput.ref.current?.click()}
                     >
                         <PicRegular size={ICON_SIZE.action} />
                         <span>图片</span>
                     </button>
                     <button
                         type="button"
-                        className={`composer-tool ${bountyEnabled ? 'active' : ''}`}
-                        aria-pressed={bountyEnabled}
-                        title={bountyEnabled ? '取消悬赏' : '发布悬赏树洞'}
-                        onClick={() => setBountyEnabled((enabled) => !enabled)}
+                        className={`composer-tool ${bounty.enabled ? 'active' : ''}`}
+                        aria-pressed={bounty.enabled}
+                        title={bounty.enabled ? '取消悬赏' : '发布悬赏树洞'}
+                        onClick={() => setBounty((current) => ({ ...current, enabled: !current.enabled }))}
                     >
                         <CoinRegular size={ICON_SIZE.action} />
                         <span>悬赏</span>
                     </button>
-                    <input
-                        ref={inputRef}
-                        className="visually-hidden"
-                        type="file"
-                        tabIndex={-1}
-                        accept="image/jpeg,image/png,image/gif"
-                        onChange={(event) => setImage(event.target.files?.[0])}
-                    />
+                    <input {...imageInput} />
                     <PostingIdentityControls
                         identities={identities}
                         exclusiveId={exclusiveId}

@@ -23,12 +23,11 @@ export function useImageZoom(dialog: RefObject<HTMLDialogElement | null>) {
         const height = img.offsetHeight;
         const { clientWidth, clientHeight } = frame;
         setView((current) => {
-            const { scale, x, y } = update(current);
-            return {
-                scale,
-                x: limit(x, width * scale, clientWidth),
-                y: limit(y, height * scale, clientHeight),
-            };
+            const next = update(current);
+            const { scale } = next;
+            const x = limit(next.x, width * scale, clientWidth);
+            const y = limit(next.y, height * scale, clientHeight);
+            return scale === current.scale && x === current.x && y === current.y ? current : { scale, x, y };
         });
     }, []);
 
@@ -65,7 +64,10 @@ export function useImageZoom(dialog: RefObject<HTMLDialogElement | null>) {
         };
     }, [dialog, move, zoom]);
 
-    const reset = () => setView(FIT);
+    const reset = () => {
+        drag.current = null;
+        setView(FIT);
+    };
     return {
         stage,
         image,

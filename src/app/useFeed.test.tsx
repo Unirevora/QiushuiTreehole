@@ -24,19 +24,20 @@ function page(firstPid: number, lastPage = 1): PageResult<Hole> {
     return { items, total: 8 * lastPage, lastPage };
 }
 
-function renderFeed(query = '') {
+function renderFeed(query = '', onCommit?: (query: string, visible: Hole[]) => void) {
     const feedViewportRef = { current: document.createElement('div') };
     const blocking = createBlockingFilter([], 'collapse');
-    const setBookmarkMenuPid = vi.fn();
+    const onReset = vi.fn();
     return renderHook(
         (activeQuery) => {
             const feed = useFeed({
                 mode: 'latest',
                 activeQuery,
                 blocking,
-                setBookmarkMenuPid,
+                onReset,
                 feedViewportRef,
             });
+            useLayoutEffect(() => onCommit?.(activeQuery.source, feed.visibleHoles));
             useLayoutEffect(() => {
                 feed.feedSentinelRef.current = document.createElement('div');
             }, [feed.feedSentinelRef]);
@@ -53,6 +54,64 @@ afterEach(() => {
 });
 
 describe('useFeed', () => {
+    it('waits for a posting identity without consuming a request interval', async () => {
+        vi.useFakeTimers();
+        request.mockResolvedValueOnce(page(50));
+        const feed = {
+            mode: 'mine' as const,
+            activeQuery: parseQuery(''),
+            blocking: createBlockingFilter([], 'collapse'),
+            onReset: vi.fn(),
+            feedViewportRef: { current: null },
+        };
+        const { result, rerender } = renderHook((feedIdentityId?: number) =>
+            useFeed({ ...feed, feedIdentityId }),
+        );
+        await act(async () => vi.advanceTimersByTimeAsync(0));
+        expect(request).not.toHaveBeenCalled();
+        expect(result.current.loading).toBe(false);
+        rerender(7);
+        await act(async () => vi.advanceTimersByTimeAsync(0));
+        expect(request).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ exclusiveId: 7 }));
+        expect(result.current.holes).toEqual(page(50).items);
+    });
+
+    it('does not render or filter the old list under a new search even for a single commit', async () => {
+        const commits: number[][] = [];
+        request.mockResolvedValueOnce(page(50)).mockResolvedValueOnce(page(20));
+        const { rerender } = renderFeed('旧', (query, visible) => {
+            if (query === '新') commits.push(visible.map((post) => post.pid));
+        });
+        await act(async () => {});
+        vi.useFakeTimers();
+        act(() => rerender(parseQuery('新')));
+        await act(async () => vi.advanceTimersByTimeAsync(200));
+        expect(commits.at(-1)?.[0]).toBe(20);
+        expect(commits.flat()).not.toContain(50);
+    });
+
+    it('carries a published post home without mixing in search results or keeping it on a later refresh', async () => {
+        vi.useFakeTimers();
+        request
+            .mockResolvedValueOnce(page(50))
+            .mockResolvedValueOnce(page(20))
+            .mockResolvedValueOnce(page(10));
+        const { result, rerender } = renderFeed('搜索');
+        await act(async () => vi.advanceTimersByTimeAsync(0));
+        const published = page(100).items[0];
+        act(() => {
+            result.current.prependPublished(published);
+            rerender(parseQuery(''));
+        });
+        await act(async () => vi.advanceTimersByTimeAsync(200));
+        expect(result.current.holes).toEqual([published, ...page(20).items]);
+        act(() => {
+            void result.current.loadFirstPage();
+        });
+        await act(async () => vi.advanceTimersByTimeAsync(200));
+        expect(result.current.holes).toEqual(page(10).items);
+    });
+
     it('preserves a new local post if the first request completes after publication', async () => {
         let deliver!: (response: PageResult<Hole>) => void;
         request.mockImplementationOnce(
@@ -63,7 +122,7 @@ describe('useFeed', () => {
         );
         const { result } = renderFeed();
         const published = page(100).items[0];
-        act(() => result.current.setHoles([published]));
+        act(() => result.current.prependPublished(published));
         await act(async () => deliver(page(50)));
 
         expect(result.current.holes[0]).toBe(published);

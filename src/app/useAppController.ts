@@ -1,14 +1,16 @@
 import type { FormEvent } from 'react';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { fetchPostingIdentities, fetchTags, holeCache, toggleHolePraise } from '../api';
+import { fetchTags, holeCache, toggleHolePraise } from '../api';
+import { usePostingIdentities } from '../features/account/usePostingIdentities';
 import { usePostClipboard } from '../features/feed/usePostClipboard';
 import { readPreference, tryWritePreference } from '../lib/preferences';
 import { parseQuery, type ParsedQuery } from '../search';
-import type { FeedMode, Hole, PostingIdentity, TagNode } from '../types';
+import type { FeedMode, Hole, TagNode } from '../types';
 import { useBlockingWords } from './useBlockingWords';
 import { useBookmarks } from './useBookmarks';
 import { useDiscussionNavigation } from './useDiscussionNavigation';
 import { useFeed } from './useFeed';
+import { usePendingPosts } from './usePendingPosts';
 import { useTheme } from './useTheme';
 import { useToast } from './useToast';
 import { useUnreadNotifications } from './useUnreadNotifications';
@@ -36,18 +38,16 @@ export function useAppController() {
     const [selectedLabel, setSelectedLabel] = useState<number | undefined>();
     const [selectedBookmark, setSelectedBookmark] = useState<number | undefined>();
     const [tags, setTags] = useState<TagNode[]>([]);
-    const [postingIdentities, setPostingIdentities] = useState<PostingIdentity[]>([]);
-    const [identitiesLoading, setIdentitiesLoading] = useState(true);
-    const [identitiesError, setIdentitiesError] = useState('');
-    const [mineIdentityId, setMineIdentityId] = useState<number>();
-    const mineIdentity =
-        postingIdentities.find((identity) => identity.id === mineIdentityId) ?? postingIdentities[0];
-    const feedIdentityId = mode === 'mine' ? mineIdentity?.id : undefined;
+    const identities = usePostingIdentities();
+    const feedIdentityId = mode === 'mine' ? identities.mineIdentity?.id : undefined;
     const [bookmarkMenuPid, setBookmarkMenuPid] = useState<number | null>(null);
     const [copyMenuPid, setCopyMenuPid] = useState<number | null>(null);
+    const closePostMenus = useCallback(() => {
+        setBookmarkMenuPid(null);
+        setCopyMenuPid(null);
+    }, []);
     const [notificationsOpen, setNotificationsOpen] = useState(false);
-    const [likingPids, setLikingPids] = useState<Set<number>>(() => new Set());
-    const likingPidsRef = useRef<Set<number>>(new Set());
+    const { isPending: isLiking, begin: beginLike } = usePendingPosts();
     const searchRef = useRef<HTMLInputElement>(null);
     const feedViewportRef = useRef<HTMLDivElement>(null);
     const resetFeedScroll = useCallback(() => {
@@ -55,73 +55,45 @@ export function useAppController() {
     }, []);
 
     const { toast, setToast } = useToast();
-    const { themeMode, cycleTheme, themePicker } = useTheme(setToast);
-    const { copyHole, copyPid } = usePostClipboard(setToast);
-    const { unreadNotifications, refreshUnreadCount } = useUnreadNotifications();
-    const { blocking, blockingStatus, retryBlockingWords, blockingWordsBusy, saveBlockingWords } =
-        useBlockingWords(setToast);
+    const theme = useTheme(setToast);
+    const clipboard = usePostClipboard(setToast);
+    const unread = useUnreadNotifications();
+    const filters = useBlockingWords(setToast);
 
-    const {
-        holes,
-        setHoles,
-        hasMore,
-        loading,
-        setLoading,
-        feedError,
-        setRefreshKey,
-        feedSentinelRef,
-        visibleHoles,
-        highlightTerms,
-        loadFirstPage,
-    } = useFeed({
+    const { setHoles, prependPublished, ...feed } = useFeed({
         mode,
         selectedBookmark,
         selectedLabel,
         feedIdentityId,
         activeQuery,
-        blocking,
-        setBookmarkMenuPid,
+        blocking: filters.blocking,
+        onReset: closePostMenus,
         feedViewportRef,
     });
 
-    const {
-        commentViewMode,
-        selectedHole,
-        setSelectedHole,
-        detailStack,
-        discussionCache,
-        detailLoadingPid,
-        expandedCommentPids,
-        changeCommentView,
-        openComments,
-        closeInlineComments,
-        closeHoleDetails,
-        goBackInHoleDetails,
-        openHoleDetails,
-        resetDiscussions,
-        mapOpenHoles,
-        currentDetailHole,
-    } = useDiscussionNavigation({ holes, blocking, setToast });
+    const { resetDiscussions, mapOpenHoles, ...discussion } = useDiscussionNavigation({
+        holes: feed.holes,
+        blocking: filters.blocking,
+        setToast,
+    });
 
     const updateHole = useCallback(
         (pid: number, updater: (hole: Hole) => Hole) => {
             const update = (hole: Hole) => (hole.pid === pid ? updater(hole) : hole);
             holeCache.update(pid, updater);
-            setHoles((current) => current.map(update));
+            setHoles((current) => {
+                const index = current.findIndex((item) => item.pid === pid);
+                if (index < 0) return current;
+                const next = current.slice();
+                next[index] = updater(current[index]);
+                return next;
+            });
             mapOpenHoles(update);
         },
         [mapOpenHoles, setHoles],
     );
 
-    const {
-        bookmarkGroups,
-        bookmarkBusy,
-        bookmarkDeleteTarget,
-        setBookmarkDeleteTarget,
-        changeBookmark,
-        createEmptyBookmark,
-        deleteBookmarkGroup,
-    } = useBookmarks({
+    const bookmarks = useBookmarks({
         mode,
         selectedBookmark,
         setSelectedBookmark,
@@ -140,30 +112,15 @@ export function useAppController() {
         tryWritePreference('search-history', JSON.stringify(recentSearches));
     }, [recentSearches]);
 
-    const refreshPostingIdentities = useCallback(async () => {
-        setIdentitiesLoading(true);
-        setIdentitiesError('');
-        try {
-            setPostingIdentities(await fetchPostingIdentities());
-        } catch (error) {
-            setIdentitiesError(error instanceof Error ? error.message : '读取昵称失败');
-        } finally {
-            setIdentitiesLoading(false);
-        }
-    }, []);
-
     useEffect(() => {
-        let active = true;
-        void fetchTags()
+        const controller = new AbortController();
+        void fetchTags(controller.signal)
             .then((next) => {
-                if (active) setTags(next);
+                if (!controller.signal.aborted) setTags(next);
             })
             .catch(() => undefined);
-        void refreshPostingIdentities();
-        return () => {
-            active = false;
-        };
-    }, [refreshPostingIdentities]);
+        return () => controller.abort();
+    }, []);
 
     useEffect(() => {
         const onKeyDown = (event: KeyboardEvent) => {
@@ -178,43 +135,29 @@ export function useAppController() {
                 searchRef.current?.focus();
             }
             if (event.key === 'Escape') {
-                setBookmarkMenuPid(null);
+                closePostMenus();
                 setMobileMenuOpen(false);
             }
         };
         document.addEventListener('keydown', onKeyDown);
         return () => document.removeEventListener('keydown', onKeyDown);
-    }, []);
+    }, [closePostMenus]);
 
     const switchMode = useCallback(
         (nextMode: FeedMode, bookmarkId?: number) => {
-            if (nextMode !== mode) setLoading(true);
             setMode(nextMode);
             setSelectedBookmark(bookmarkId);
             setSelectedLabel(undefined);
             setQueryInput('');
             setActiveQuery(parseQuery(''));
             resetDiscussions();
-            setCopyMenuPid(null);
             setMobileMenuOpen(false);
             resetFeedScroll();
         },
-        [mode, resetDiscussions, resetFeedScroll, setLoading, setQueryInput],
+        [resetDiscussions, resetFeedScroll, setQueryInput],
     );
 
-    const selectMineIdentity = useCallback(
-        (id: number) => {
-            if (id === mineIdentity?.id || !postingIdentities.some((identity) => identity.id === id)) return;
-            setLoading(true);
-            setMineIdentityId(id);
-        },
-        [mineIdentity?.id, postingIdentities, setLoading],
-    );
-
-    const goHome = useCallback(() => {
-        switchMode('latest');
-        setRefreshKey((key) => key + 1);
-    }, [setRefreshKey, switchMode]);
+    const goHome = useCallback(() => switchMode('latest'), [switchMode]);
 
     const activateSearch = useCallback(
         (source: string) => {
@@ -222,7 +165,6 @@ export function useAppController() {
             if (mode === 'mine' && normalizedSource) setMode('latest');
             setActiveQuery(parseQuery(normalizedSource));
             resetDiscussions();
-            setCopyMenuPid(null);
             setSelectedBookmark(undefined);
             if (normalizedSource) {
                 setRecentSearches((current) =>
@@ -268,12 +210,11 @@ export function useAppController() {
 
     const togglePraiseFor = useCallback(
         async (hole: Hole) => {
-            if (likingPidsRef.current.has(hole.pid)) return;
+            const finish = beginLike(hole.pid);
+            if (!finish) return;
             const wasPraised = hole.is_praise === 1;
             const currentCount = hole.praise_num_show ?? hole.praise_num ?? 0;
             const nextCount = Math.max(0, currentCount + (wasPraised ? -1 : 1));
-            likingPidsRef.current.add(hole.pid);
-            setLikingPids(new Set(likingPidsRef.current));
             updateHole(hole.pid, (current) => ({
                 ...current,
                 is_praise: wasPraised ? 0 : 1,
@@ -291,11 +232,10 @@ export function useAppController() {
                 }));
                 setToast(nextError instanceof Error ? nextError.message : '点赞操作失败');
             } finally {
-                likingPidsRef.current.delete(hole.pid);
-                setLikingPids(new Set(likingPidsRef.current));
+                finish();
             }
         },
-        [setToast, updateHole],
+        [beginLike, setToast, updateHole],
     );
 
     const handlePublished = useCallback(
@@ -305,94 +245,55 @@ export function useAppController() {
             setSelectedLabel(undefined);
             setQueryInput('');
             setActiveQuery((current) => (current.source ? parseQuery('') : current));
-            setHoles((current) => [hole, ...current.filter((item) => item.pid !== hole.pid)]);
+            prependPublished(hole);
             resetFeedScroll();
         },
-        [resetFeedScroll, setHoles, setQueryInput],
+        [prependPublished, resetFeedScroll, setQueryInput],
     );
 
     const isSearching = Boolean(activeQuery.source || selectedLabel);
 
     return {
+        ...theme,
+        ...identities,
+        ...filters,
+        ...feed,
+        ...discussion,
+        ...bookmarks,
+        ...clipboard,
+        ...unread,
         mode,
-        themeMode,
-        themePicker,
-        commentViewMode,
-        mobileMenuOpen,
-        setMobileMenuOpen,
-        recentSearches,
-        activeQuery,
+        switchMode,
+        goHome,
         selectedLabel,
         setSelectedLabel,
         selectedBookmark,
         tags,
-        bookmarkGroups,
-        blocking,
-        postingIdentities,
-        identitiesLoading,
-        identitiesError,
-        refreshPostingIdentities,
-        mineIdentity,
-        selectMineIdentity,
-        holes,
-        hasMore,
-        loading,
-        feedError,
-        setRefreshKey,
-        selectedHole,
-        setSelectedHole,
-        detailStack,
-        discussionCache,
-        detailLoadingPid,
-        expandedCommentPids,
+        mobileMenuOpen,
+        setMobileMenuOpen,
+        notificationsOpen,
+        setNotificationsOpen,
         bookmarkMenuPid,
         setBookmarkMenuPid,
         copyMenuPid,
         setCopyMenuPid,
-        bookmarkBusy,
-        bookmarkDeleteTarget,
-        setBookmarkDeleteTarget,
-        blockingWordsBusy,
-        blockingStatus,
-        retryBlockingWords,
-        notificationsOpen,
-        setNotificationsOpen,
-        unreadNotifications,
-        likingPids,
-        toast,
-        setToast,
-        searchRef,
-        feedSentinelRef,
+        closePostMenus,
+        isLiking,
+        togglePraiseFor,
+        updateHole,
+        handlePublished,
         feedViewportRef,
-        refreshUnreadCount,
-        visibleHoles,
-        highlightTerms,
-        switchMode,
-        goHome,
+        searchRef,
+        activeQuery,
+        recentSearches,
+        isSearching,
         submitSearch,
         selectRecentSearch,
         removeRecentSearch,
         clearRecentSearches,
         clearSearch,
-        cycleTheme,
-        changeCommentView,
-        openComments,
-        closeInlineComments,
-        closeHoleDetails,
-        goBackInHoleDetails,
-        openHoleDetails,
-        loadFirstPage,
-        updateHole,
-        changeBookmark,
-        createEmptyBookmark,
-        deleteBookmarkGroup,
-        togglePraiseFor,
-        copyHole,
-        copyPid,
-        saveBlockingWords,
-        handlePublished,
-        isSearching,
-        currentDetailHole,
+        toast,
+        setToast,
     };
 }
 

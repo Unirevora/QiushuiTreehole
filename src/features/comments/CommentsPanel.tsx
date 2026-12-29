@@ -10,7 +10,7 @@ import { ToggleSwitch } from '../../components/ToggleSwitch';
 import { WindowCloseButton } from '../../components/WindowCloseButton';
 import type { DiscussionCache } from '../../lib/discussionCache';
 import { scrollBehavior } from '../../lib/motion';
-import { THREAD_OWNER, commentAuthorKey, commentIdentity, formatTime } from '../../lib/presentation';
+import { THREAD_OWNER, commentAuthorKey, commentIdentity } from '../../lib/presentation';
 import { defaultBrowsing, type ThreadPreferences } from '../settings/useBrowsingPreferences';
 import { useSheetHeight } from '../../lib/useSheetHeight';
 import type { CommentViewMode, Hole, PostingIdentity, TreeholeComment } from '../../types';
@@ -22,6 +22,15 @@ import { useComments } from './useComments';
 import { ICON_SIZE } from '../../components/iconSizes';
 
 import { anonymousQuoteAuthors, createQuoteSourceFinder } from './quoteSource';
+
+// Pagination and parent rerenders change the targets, not the handlers passed to each memoized row.
+function useRowHandler<T>(handler: (value: T) => void) {
+    const latest = useRef(handler);
+    useLayoutEffect(() => {
+        latest.current = handler;
+    }, [handler]);
+    return useCallback((value: T) => latest.current(value), []);
+}
 
 export function CommentsPanel({
     hole,
@@ -142,30 +151,28 @@ export function CommentsPanel({
         setReplyTarget((current) => (current?.cid === comment.cid ? null : comment));
     }, []);
 
-    const locateQuote = useCallback(
-        async ({ cid, quote }: TreeholeComment) => {
-            if (!quote || locatingCid !== null || loadingMore) return;
-            const findSource = createQuoteSourceFinder(cid, quote);
-            let source = findSource(comments, hasMore);
-            if (source === undefined && hasMore) {
-                setLocatingCid(cid);
-                try {
-                    source = await loadMore(findSource);
-                    if (source === undefined) return;
-                } finally {
-                    setLocatingCid(null);
-                }
+    const openPid = useRowHandler(onPid);
+    const locateQuote = useRowHandler(async ({ cid, quote }: TreeholeComment) => {
+        if (!quote || locatingCid !== null || loadingMore) return;
+        const findSource = createQuoteSourceFinder(cid, quote);
+        let source = findSource(comments, hasMore);
+        if (source === undefined && hasMore) {
+            setLocatingCid(cid);
+            try {
+                source = await loadMore(findSource);
+                if (source === undefined) return;
+            } finally {
+                setLocatingCid(null);
             }
-            if (!source) {
-                onNotice('未找到这条引用的原评论');
-                return;
-            }
-            const sourceAuthor = commentAuthorKey(source);
-            setAuthorFilter((current) => (current === sourceAuthor ? current : null));
-            setLocated({ cid: source.cid });
-        },
-        [comments, hasMore, loadingMore, loadMore, locatingCid, onNotice],
-    );
+        }
+        if (!source) {
+            onNotice('未找到这条引用的原评论');
+            return;
+        }
+        const sourceAuthor = commentAuthorKey(source);
+        setAuthorFilter((current) => (current === sourceAuthor ? current : null));
+        setLocated({ cid: source.cid });
+    });
 
     const handlePublished = (comment: TreeholeComment, replyCid?: number) => {
         addPublishedComment(comment);
@@ -259,49 +266,42 @@ export function CommentsPanel({
                 {summary}
                 <div className="comments-anchor" id={`comments-anchor-${hole.pid}`} />
                 <EmptyState message={emptyMessage} />
-                {loading ? (
-                    <LoadingRows count={1} />
-                ) : error ? (
-                    <InlineError message={error} />
-                ) : comments.length ? (
-                    <>
-                        {visibleComments.map((comment) => (
-                            <CommentRow
-                                key={comment.cid}
-                                comment={comment}
-                                quoteAuthor={comment.quote && quoteAuthor?.(comment.quote)}
-                                thread={thread}
-                                timeLabel={formatTime(comment.timestamp)}
-                                rewardCost={rewardCost}
-                                canSetBest={canSelectBest && Number(comment.is_lz) === 0}
-                                settingBest={settingBestCid === comment.cid}
-                                filtered={authorFilter === commentAuthorKey(comment)}
-                                replySelected={replyTarget?.cid === comment.cid}
-                                located={located?.cid === comment.cid}
-                                justPublished={publishedCid === comment.cid}
-                                locating={locatingCid === comment.cid}
-                                composerId={composerId}
-                                onAuthorClick={handleAuthorClick}
-                                onReply={handleReply}
-                                onLocateQuote={locateQuote}
-                                onReport={onReport}
-                                onPid={onPid}
-                                onSetBest={setBestAnswerTarget}
-                            />
-                        ))}
-                        {hasMore && (
-                            <button
-                                type="button"
-                                className="load-more"
-                                onClick={() => void loadMore()}
-                                disabled={loadingMore}
-                            >
-                                {loadingMore && <Loading3Regular className="spin" size={ICON_SIZE.action} />}
-                                查看更多评论
-                            </button>
-                        )}
-                    </>
-                ) : null}
+                {loading && <LoadingRows count={1} />}
+                {error && <InlineError message={error} />}
+                {visibleComments.map((comment) => (
+                    <CommentRow
+                        key={comment.cid}
+                        comment={comment}
+                        quoteAuthor={comment.quote && quoteAuthor?.(comment.quote)}
+                        thread={thread}
+                        rewardCost={rewardCost}
+                        canSetBest={canSelectBest && Number(comment.is_lz) === 0}
+                        settingBest={settingBestCid === comment.cid}
+                        filtered={authorFilter !== null}
+                        replySelected={replyTarget?.cid === comment.cid}
+                        located={located?.cid === comment.cid}
+                        justPublished={publishedCid === comment.cid}
+                        locating={locatingCid === comment.cid}
+                        composerId={composerId}
+                        onAuthorClick={handleAuthorClick}
+                        onReply={handleReply}
+                        onLocateQuote={locateQuote}
+                        onReport={onReport}
+                        onPid={openPid}
+                        onSetBest={setBestAnswerTarget}
+                    />
+                ))}
+                {hasMore && (
+                    <button
+                        type="button"
+                        className="load-more"
+                        onClick={() => void loadMore()}
+                        disabled={loadingMore}
+                    >
+                        {loadingMore && <Loading3Regular className="spin" size={ICON_SIZE.action} />}
+                        查看更多评论
+                    </button>
+                )}
             </div>
         </>
     );

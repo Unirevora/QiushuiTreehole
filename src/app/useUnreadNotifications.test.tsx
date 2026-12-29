@@ -81,6 +81,7 @@ describe('useUnreadNotifications', () => {
         await act(async () => {
             await result.current.refreshUnreadCount();
         });
+        expect(countUnread.mock.calls[0][1]?.aborted).toBe(true);
         expect(result.current.unreadNotifications).toBe(3);
 
         await act(async () => {
@@ -88,5 +89,52 @@ describe('useUnreadNotifications', () => {
             await Promise.resolve();
         });
         expect(result.current.unreadNotifications).toBe(3);
+    });
+
+    it('cancels both categories while hidden and on unmount, even for late receipts', async () => {
+        let resolve!: (value: number) => void;
+        countUnread.mockImplementationOnce(() => new Promise((done) => (resolve = done)));
+        const { result, unmount } = renderHook(() => useUnreadNotifications());
+        const refresh = result.current.refreshUnreadCount;
+        const signal = countUnread.mock.calls[0][1];
+        expect(signal).toBe(countUnread.mock.calls[1][1]);
+        setVisibility('hidden');
+        document.dispatchEvent(new Event('visibilitychange'));
+        expect(signal?.aborted).toBe(true);
+        await act(async () => {
+            resolve(20);
+            await refresh();
+            await vi.advanceTimersByTimeAsync(UNREAD_POLL_INTERVAL_MS);
+        });
+        expect(countUnread).toHaveBeenCalledTimes(2);
+        expect(result.current.unreadNotifications).toBe(0);
+
+        setVisibility('visible');
+        countUnread.mockImplementationOnce(() => new Promise((done) => (resolve = done)));
+        document.dispatchEvent(new Event('visibilitychange'));
+        const resumed = countUnread.mock.calls[2][1];
+        expect(resumed?.aborted).toBe(false);
+        unmount();
+        expect(resumed?.aborted).toBe(true);
+        resolve(8);
+        await refresh();
+        expect(countUnread).toHaveBeenCalledTimes(4);
+    });
+
+    it('skips timer ticks during an explicit refresh', async () => {
+        const { result } = renderHook(() => useUnreadNotifications());
+        await flush();
+        let finish!: (value: number) => void;
+        countUnread.mockImplementationOnce(() => new Promise((resolve) => (finish = resolve)));
+        const refreshing = result.current.refreshUnreadCount();
+        await act(async () => {
+            await vi.advanceTimersByTimeAsync(UNREAD_POLL_INTERVAL_MS);
+        });
+        expect(countUnread).toHaveBeenCalledTimes(4);
+        await act(async () => {
+            finish(5);
+            await refreshing;
+        });
+        expect(result.current.unreadNotifications).toBe(6);
     });
 });

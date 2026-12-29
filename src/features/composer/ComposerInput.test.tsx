@@ -9,6 +9,34 @@ afterEach(() => {
     vi.unstubAllGlobals();
 });
 
+it('avoids resetting a single-line or overflowing input but still grows and shrinks across wraps', () => {
+    const field = (value: string) => <ComposerInput value={value} onChange={vi.fn()} />;
+    const { getByRole, rerender } = render(field(''));
+    const input = getByRole('textbox');
+    input.style.minHeight = '36px';
+    input.style.maxHeight = '180px';
+    input.style.height = '36px';
+    const measure = vi.fn(() => 36);
+    let content = 36;
+    Object.defineProperty(input, 'offsetHeight', { get: measure });
+    Object.defineProperty(input, 'scrollHeight', { get: () => content });
+    rerender(field('短文'));
+    expect(measure).toHaveBeenCalledTimes(1);
+    content = 68;
+    rerender(field('第一行\n第二行'));
+    expect(input.style.height).toBe('68px');
+    measure.mockReturnValue(68);
+    content = 216;
+    rerender(field('多行长文'));
+    expect(input.style.height).toBe('180px');
+    measure.mockClear().mockReturnValue(180);
+    rerender(field('多行长文继续输入'));
+    expect(measure).toHaveBeenCalledTimes(1);
+    content = 36;
+    rerender(field('短'));
+    expect(input.style.height).toBe('36px');
+});
+
 it('ignores sheet scaling and defers width-driven height changes until the next frame', () => {
     vi.useFakeTimers();
     let notify!: (width: number) => void;

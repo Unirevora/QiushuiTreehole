@@ -1,19 +1,32 @@
-// Only served during development. The same document stays mounted across all breakpoints.
+// Local acceptance build. The same document stays mounted across all breakpoints.
 const preview = document.querySelector('iframe')!;
 const stage = document.querySelector('main')!;
 const layoutStatus = document.querySelector('output')!;
 const sizes = [...document.querySelectorAll<HTMLButtonElement>('button[data-size]')];
 let active = sizes[0];
+let frame = 0;
+let timeout = 0;
+
+function scheduleCheck() {
+    if (frame) return;
+    frame = requestAnimationFrame(() => {
+        frame = 0;
+        checkLayout();
+    });
+}
 
 function resize() {
     const [width, height] = active.dataset.size!.split(',').map(Number);
-    const scale = Math.min(1, stage.clientWidth / width, (innerHeight - stage.offsetTop) / height);
+    const scale = Math.max(
+        0,
+        Math.min(1, stage.clientWidth / width, (innerHeight - stage.offsetTop) / height),
+    );
     preview.width = String(width);
     preview.height = String(height);
     preview.style.transform = `scale(${scale})`;
     stage.style.height = `${height * scale}px`;
     for (const button of sizes) button.setAttribute('aria-pressed', String(button === active));
-    requestAnimationFrame(checkLayout);
+    scheduleCheck();
 }
 
 // Measure the actual cascade in the preview, including narrow-screen overrides.
@@ -50,7 +63,20 @@ function checkLayout() {
         layoutStatus.textContent = checkPreferenceLayout(dialog);
         return;
     }
-    if (!doc.querySelector('.feed .hole-row')) return;
+    const feed = doc.querySelector('.feed');
+    if (feed?.querySelector('.error-state')) {
+        clearTimeout(timeout);
+        timeout = 0;
+        layoutStatus.textContent = '信息流加载失败，请检查列表提示';
+        return;
+    }
+    const empty = feed?.querySelector('.empty-state:not([inert])');
+    if (!empty && !feed?.querySelector('.hole-row')) {
+        if (!timeout) layoutStatus.textContent = '正在加载列表';
+        return;
+    }
+    clearTimeout(timeout);
+    timeout = 0;
     const root = doc.documentElement;
     const columns = ['.left-rail', '.main-column', '.right-rail'].filter(
         (selector) => doc.querySelector<HTMLElement>(selector)?.offsetWidth,
@@ -58,7 +84,8 @@ function checkLayout() {
     const width = root.clientWidth;
     const expected = width > 1060 ? 3 : width > 760 ? 2 : 1;
     const fits = width === Number(preview.width) && root.scrollWidth <= width && columns === expected;
-    layoutStatus.textContent = `${width} × ${root.clientHeight} · ${columns} 栏 · ${fits ? '首屏布局通过' : '请检查宽度与分栏'}`;
+    const status = empty ? '空列表布局通过' : '首屏布局通过';
+    layoutStatus.textContent = `${width} × ${root.clientHeight} · ${columns} 栏 · ${fits ? status : '请检查宽度与分栏'}`;
 }
 
 for (const button of sizes)
@@ -68,23 +95,19 @@ for (const button of sizes)
     };
 addEventListener('resize', resize);
 resize();
-const timeout = window.setTimeout(() => {
-    clearInterval(waitForFeed);
-    layoutStatus.textContent = '未能在 10 秒内加载演示帖子';
-}, 10000);
-const waitForFeed = window.setInterval(() => {
-    const doc = preview.contentDocument;
-    if (!doc?.querySelector('.feed .hole-row')) return;
-    clearInterval(waitForFeed);
+const changes = new MutationObserver(scheduleCheck);
+function watchPreview() {
+    changes.disconnect();
     clearTimeout(timeout);
-    let frame = 0;
-    const changes = new MutationObserver(() => {
-        cancelAnimationFrame(frame);
-        frame = requestAnimationFrame(checkLayout);
-    });
-    changes.observe(doc.body, { childList: true, subtree: true, attributeFilter: ['open', 'inert'] });
-    checkLayout();
-}, 100);
+    timeout = window.setTimeout(() => {
+        layoutStatus.textContent = '未能在 10 秒内加载演示帖子';
+    }, 10000);
+    const body = preview.contentDocument?.body;
+    if (body) changes.observe(body, { childList: true, subtree: true, attributeFilter: ['open', 'inert'] });
+    scheduleCheck();
+}
+preview.addEventListener('load', watchPreview);
+watchPreview();
 
 const benchmark = document.querySelector<HTMLButtonElement>('#benchmark')!;
 const report = document.querySelector('pre')!;
@@ -100,9 +123,11 @@ benchmark.onclick = async () => {
     report.textContent = '正在测量本地计算，请保持页面在前台…';
     try {
         const { runBenchmarks } = await import('./benchmark');
-        const lines: string[] = [];
-        runBenchmarks((line) => lines.push(line));
-        report.textContent = lines.join('\n');
+        report.textContent = '';
+        await runBenchmarks((line) => {
+            report.textContent += line + '\n';
+            resize();
+        });
     } catch (error) {
         report.textContent = String(error);
     } finally {

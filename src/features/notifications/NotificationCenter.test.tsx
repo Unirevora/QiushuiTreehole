@@ -104,3 +104,66 @@ it('keeps system messages visible if marking them read fails', async () => {
     expect(screen.getByText('系统消息')).toBeTruthy();
     expect(screen.queryByText('新回复')).toBeNull();
 });
+
+it('marks only the successful category and refreshes the badge after partial success', async () => {
+    const { onReadChanged } = openCenter();
+    const reply = await screen.findByText('新回复');
+    vi.mocked(markNotificationsRead).mockResolvedValueOnce().mockRejectedValueOnce(new Error('离线'));
+    fireEvent.click(screen.getByText('全部已读'));
+    expect(await screen.findByText(/系统通知标记已读失败/)).toBeTruthy();
+    expect(reply.closest('article')?.classList.contains('unread')).toBe(false);
+    expect(onReadChanged).toHaveBeenCalledOnce();
+});
+
+it('does not let a previous tab’s receipt overwrite the new list or its error', async () => {
+    const { onReadChanged } = openCenter();
+    await screen.findByText('新回复');
+    let finish!: () => void;
+    vi.mocked(markNotificationsRead)
+        .mockImplementationOnce(() => new Promise<void>((resolve) => (finish = resolve)))
+        .mockResolvedValueOnce()
+        .mockRejectedValueOnce(new Error('离线'));
+    const markAll = screen.getByText('全部已读');
+    fireEvent.click(markAll);
+    fireEvent.click(markAll);
+    expect(markNotificationsRead).toHaveBeenCalledTimes(2);
+    vi.mocked(fetchNotifications).mockResolvedValueOnce({
+        items: [{ id: 9, content: '刚收到的通知', is_read: 0 }],
+        total: 1,
+        lastPage: 1,
+    });
+    fireEvent.click(screen.getByRole('tab', { name: '系统通知' }));
+    await screen.findByText('系统通知标记已读失败');
+    await act(async () => finish());
+    expect(screen.getByText('刚收到的通知').closest('article')?.classList.contains('unread')).toBe(true);
+    expect(screen.getByText('系统通知标记已读失败')).toBeTruthy();
+    expect(onReadChanged).toHaveBeenCalledOnce();
+});
+
+it('keeps the first copy of overlapping notifications, including their local read state', async () => {
+    vi.mocked(fetchNotifications)
+        .mockResolvedValueOnce({
+            items: [{ id: 1, body: { contents: '首条' } }],
+            total: 2,
+            lastPage: 2,
+        })
+        .mockResolvedValueOnce({
+            items: [
+                { id: 1, body: { contents: '重复首条' } },
+                { id: 2, body: { contents: '次条' } },
+                { id: 2, body: { contents: '重复次条' } },
+            ],
+            total: 2,
+            lastPage: 2,
+        });
+    vi.mocked(markNotificationsRead).mockResolvedValue();
+    openCenter();
+    await screen.findByText('首条');
+    await act(async () => {
+        fireEvent.click(screen.getByText('全部已读'));
+    });
+    fireEvent.click(screen.getByText('查看更多'));
+    await screen.findByText('次条');
+    expect(screen.getAllByRole('article')).toHaveLength(2);
+    expect(screen.getByText('首条').closest('article')?.classList.contains('unread')).toBe(false);
+});

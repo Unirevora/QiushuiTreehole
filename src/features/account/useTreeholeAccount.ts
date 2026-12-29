@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { fetchTreeholeAccount, type TreeholeAccount } from '../../api';
 
 export function useTreeholeAccount() {
@@ -29,5 +29,5 @@ export function useTreeholeAccount() {
     }, []);
 
     useEffect(() => () => active.current?.abort(), []);
-    return { account, loading, error, refresh };
+    return useMemo(() => ({ account, loading, error, refresh }), [account, loading, error, refresh]);
 }

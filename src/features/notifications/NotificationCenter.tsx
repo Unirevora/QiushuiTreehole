@@ -11,7 +11,7 @@ import { fetchNotifications, markNotificationRead, markNotificationsRead } from 
 import { QuoteHeader, QuoteText } from '../feed/QuoteContent';
 import { BlockedContentBanner } from '../feed/BlockedContentBanner';
 import type { BlockingFilter } from '../../lib/blockingWords';
-import type { Hole } from '../../types';
+import type { Hole, NotificationMessage, NotificationType } from '../../types';
 import { InlineError } from '../../components/InlineError';
 import { SegmentedControl } from '../../components/SegmentedControl';
 import { RichText } from '../../components/RichText';
@@ -19,7 +19,6 @@ import { WindowCloseButton } from '../../components/WindowCloseButton';
 import { formatTime, fullTime, messageTimestamp, notificationHole } from '../../lib/presentation';
 import { useOverlayLayer } from '../../lib/useOverlayLayer';
 import { useSheetHeight } from '../../lib/useSheetHeight';
-import type { NotificationMessage, NotificationType } from '../../types';
 import { EmptyState, LoadingRows } from '../feed/FeedStates';
 import { ICON_SIZE } from '../../components/iconSizes';
 
@@ -72,7 +71,10 @@ export function NotificationCenter({
     const [lastPage, setLastPage] = useState(1);
     const [loading, setLoading] = useState(true);
     const [loadingMore, setLoadingMore] = useState(false);
-    const [error, setError] = useState('');
+    const [marking, setMarking] = useState(false);
+    const [loadError, setLoadError] = useState('');
+    const [readError, setReadError] = useState('');
+    const error = loadError || readError;
     const activeRequest = useRef<AbortController | null>(null);
     const closeRef = useRef<HTMLButtonElement>(null);
     const layerRef = useRef<HTMLDivElement>(null);
@@ -83,43 +85,61 @@ export function NotificationCenter({
         sys_msg: null,
     });
 
+    const markRead = useCallback(
+        async (signal: AbortSignal, categories: NotificationType[]) => {
+            setMarking(true);
+            const results = await Promise.allSettled(categories.map((type) => markNotificationsRead(type)));
+            const failed = categories.filter((_, index) => results[index].status === 'rejected');
+            // Receipts still affect the global badge after the originating list has closed.
+            if (failed.length < categories.length) onReadChanged();
+            if (signal.aborted) return;
+            setMarking(false);
+            if (categories.includes(tab) && !failed.includes(tab)) {
+                setMessages((current) =>
+                    current.map((message) => (message.is_read ? message : { ...message, is_read: 1 })),
+                );
+            }
+            const names = failed.map((type) => (type === 'sys_msg' ? '系统通知' : '互动消息'));
+            setReadError(names.length ? `${names.join('和')}标记已读失败` : '');
+        },
+        [onReadChanged, tab],
+    );
+
     const loadMessages = useCallback(
-        async (nextPage = 1, append = false) => {
+        async (nextPage = 1, previous: NotificationMessage[] = []) => {
             activeRequest.current?.abort();
             const controller = new AbortController();
             const { signal } = controller;
             activeRequest.current = controller;
-            if (append) setLoadingMore(true);
+            setMarking(false);
+            if (nextPage > 1) setLoadingMore(true);
             else {
                 setLoading(true);
                 setMessages([]);
                 setPage(1);
                 setLastPage(1);
             }
-            setError('');
+            setLoadError('');
+            setReadError('');
             try {
                 const result = await fetchNotifications(tab, nextPage, undefined, signal);
                 if (signal.aborted) return;
-                setMessages((current) => (append ? [...current, ...result.items] : result.items));
+                // New arrivals can shift page boundaries. Preserve already displayed read receipts.
+                const seen = new Set(previous.map((message) => message.id));
+                const fresh = result.items.filter(({ id }) => {
+                    if (seen.has(id)) return false;
+                    seen.add(id);
+                    return true;
+                });
+                setMessages(previous.length ? [...previous, ...fresh] : fresh);
                 setPage(nextPage);
                 setLastPage(result.lastPage);
-                if (tab === 'sys_msg' && result.items.some((message) => !message.is_read)) {
-                    void markNotificationsRead('sys_msg')
-                        .then(() => {
-                            if (!signal.aborted) {
-                                setMessages((current) =>
-                                    current.map((message) => ({ ...message, is_read: 1 })),
-                                );
-                            }
-                            onReadChanged();
-                        })
-                        .catch(() => {
-                            if (!signal.aborted) setError('系统通知标记已读失败');
-                        });
+                if (tab === 'sys_msg' && fresh.some((message) => !message.is_read)) {
+                    void markRead(signal, ['sys_msg']);
                 }
             } catch (nextError) {
                 if (!signal.aborted) {
-                    setError(nextError instanceof Error ? nextError.message : '消息加载失败');
+                    setLoadError(nextError instanceof Error ? nextError.message : '消息加载失败');
                 }
             } finally {
                 if (!signal.aborted) {
@@ -128,7 +148,7 @@ export function NotificationCenter({
                 }
             }
         },
-        [onReadChanged, tab],
+        [markRead, tab],
     );
 
     useEffect(() => {
@@ -163,14 +183,9 @@ export function NotificationCenter({
         switchTab(tab === 'int_msg' ? 'sys_msg' : 'int_msg');
     };
 
-    const markAll = async () => {
-        try {
-            await Promise.all([markNotificationsRead('int_msg'), markNotificationsRead('sys_msg')]);
-            setMessages((current) => current.map((message) => ({ ...message, is_read: 1 })));
-            onReadChanged();
-        } catch (nextError) {
-            setError(nextError instanceof Error ? nextError.message : '标记已读失败');
-        }
+    const markAll = () => {
+        const request = activeRequest.current;
+        if (request) void markRead(request.signal, ['int_msg', 'sys_msg']);
     };
 
     const openMessage = (
@@ -205,7 +220,12 @@ export function NotificationCenter({
                 <header>
                     <h2 id="notification-title">消息通知</h2>
                     <div className="sheet-header-actions">
-                        <button type="button" className="sheet-action-button" onClick={() => void markAll()}>
+                        <button
+                            type="button"
+                            className="sheet-action-button"
+                            disabled={loading || loadingMore || marking}
+                            onClick={markAll}
+                        >
                             全部已读
                         </button>
                         <SegmentedControl className="segmented-equal" role="tablist" aria-label="消息类别">
@@ -331,8 +351,8 @@ export function NotificationCenter({
                                 <button
                                     type="button"
                                     className="load-more"
-                                    disabled={loadingMore}
-                                    onClick={() => void loadMessages(page + 1, true)}
+                                    disabled={loadingMore || marking}
+                                    onClick={() => void loadMessages(page + 1, messages)}
                                 >
                                     {loadingMore && (
                                         <Loading3Regular className="spin" size={ICON_SIZE.menu} />

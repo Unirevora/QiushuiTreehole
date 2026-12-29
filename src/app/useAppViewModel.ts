@@ -24,12 +24,11 @@ export function useAppViewModel(controller: AppController) {
         tags,
         selectedLabel,
         blocking,
-        setBookmarkMenuPid,
-        setCopyMenuPid,
+        closePostMenus,
         setBookmarkDeleteTarget,
         setNotificationsOpen,
         setToast,
-        setRefreshKey,
+        loadFirstPage,
         mineIdentity,
         refreshPostingIdentities,
         currentDetailHole,
@@ -61,10 +60,9 @@ export function useAppViewModel(controller: AppController) {
     }, [mode, refreshAccount]);
 
     const closeMenus = useCallback(() => {
-        setBookmarkMenuPid(null);
-        setCopyMenuPid(null);
+        closePostMenus();
         setMobileMenuOpen(false);
-    }, [setBookmarkMenuPid, setCopyMenuPid, setMobileMenuOpen]);
+    }, [closePostMenus, setMobileMenuOpen]);
 
     const toggleMobileMenu = useCallback(() => setMobileMenuOpen((open) => !open), [setMobileMenuOpen]);
 
@@ -116,9 +114,9 @@ export function useAppViewModel(controller: AppController) {
 
     const refreshFeed = useCallback(() => {
         if (mode === 'mine' && !mineIdentity) void refreshPostingIdentities();
-        else setRefreshKey((key) => key + 1);
+        else void loadFirstPage();
         if (mode === 'bounty') refreshAccount();
-    }, [mineIdentity, mode, refreshAccount, refreshPostingIdentities, setRefreshKey]);
+    }, [mineIdentity, mode, refreshAccount, refreshPostingIdentities, loadFirstPage]);
 
     const publishHole = useCallback(
         (hole: Hole) => {

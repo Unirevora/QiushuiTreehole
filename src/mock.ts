@@ -46,7 +46,7 @@ function createMockHoles(): Hole[] {
             pid: 39403910,
             text: '接上 #39403877，绕湖散步回来，心情确实轻松了很多。',
             type: 'image',
-            media_ids: '1,2,3',
+            media_ids: '1,2,3,4,5',
             timestamp: now - 3 * 60,
             likenum: 24,
             reply: 1,

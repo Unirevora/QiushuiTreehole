@@ -6,6 +6,24 @@ interface Item {
 }
 
 describe('fetchNextFeedBatch', () => {
+    it('follows explicit page metadata across short or empty intermediate pages', async () => {
+        const options = {
+            branches: createFeedBranches(['课程']),
+            signal: new AbortController().signal,
+            intervalMs: 0,
+            request: async (_term: string, page: number) => ({
+                items: page === 2 ? [] : [{ pid: page }],
+                total: 2,
+                lastPage: 3,
+            }),
+        };
+        expect((await fetchNextFeedBatch(options)).hasMore).toBe(true);
+        expect((await fetchNextFeedBatch(options)).hasMore).toBe(true);
+        const last = await fetchNextFeedBatch(options);
+        expect(last.results[0].result.items).toEqual([{ pid: 3 }]);
+        expect(last.hasMore).toBe(false);
+    });
+
     it('requests branches serially with an interval between them', async () => {
         const events: string[] = [];
         let activeRequests = 0;
@@ -16,7 +34,6 @@ describe('fetchNextFeedBatch', () => {
 
         const result = await fetchNextFeedBatch<Item>({
             branches: createFeedBranches(['AI', 'LLM']),
-            pageSize: 8,
             signal: new AbortController().signal,
             wait,
             now: () => 1_000,
@@ -43,7 +60,6 @@ describe('fetchNextFeedBatch', () => {
         const branches = createFeedBranches(['AI']);
         const options = {
             branches,
-            pageSize: 8,
             signal: new AbortController().signal,
             pacing,
             now: () => currentTime,
@@ -80,7 +96,6 @@ describe('fetchNextFeedBatch', () => {
         };
         const options = {
             branches,
-            pageSize: 8,
             signal: new AbortController().signal,
             request,
             wait: async () => undefined,
@@ -99,7 +114,6 @@ describe('fetchNextFeedBatch', () => {
         const calls: string[] = [];
         const options = {
             branches,
-            pageSize: 8,
             signal: new AbortController().signal,
             wait: async () => undefined,
             request: async (keyword: string, page: number) => {
@@ -130,7 +144,6 @@ describe('fetchNextFeedBatch', () => {
         const pacing = { lastRequestFinishedAt: 10 };
         const result = fetchNextFeedBatch({
             branches,
-            pageSize: 8,
             signal: controller.signal,
             pacing,
             now: () => 1_000,
@@ -148,7 +161,6 @@ describe('fetchNextFeedBatch', () => {
     it('stops retrying failed branches even if transport gives no error message', async () => {
         const result = await fetchNextFeedBatch({
             branches: createFeedBranches(['empty']),
-            pageSize: 8,
             signal: new AbortController().signal,
             request: async () => {
                 throw new Error();
@@ -163,7 +175,6 @@ describe('fetchNextFeedBatch', () => {
         const request = vi.fn();
         const waiting = fetchNextFeedBatch({
             branches: createFeedBranches(['old']),
-            pageSize: 8,
             signal: controller.signal,
             request,
             pacing: { lastRequestFinishedAt: 10 },

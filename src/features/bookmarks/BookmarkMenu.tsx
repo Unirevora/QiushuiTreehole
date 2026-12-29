@@ -1,3 +1,4 @@
+import { postMenuRef } from '../../components/dropdownPlacement';
 import { AddRegular, CheckRegular } from '../../components/icons';
 import type { FormEvent } from 'react';
 import { useState } from 'react';
@@ -8,12 +9,14 @@ export function BookmarkMenu({
     hole,
     groups,
     busy,
+    groupBusy,
     onSelect,
     onCreate,
 }: {
     hole: Hole;
     groups: BookmarkGroup[];
     busy: boolean;
+    groupBusy: boolean;
     onSelect: (group: BookmarkGroup) => void;
     onCreate: (name: string) => void;
 }) {
@@ -24,7 +27,7 @@ export function BookmarkMenu({
     const submit = (event: FormEvent) => {
         event.preventDefault();
         const trimmed = name.trim();
-        if (!trimmed) return;
+        if (groupBusy || !trimmed) return;
         onCreate(trimmed);
         setName('');
         setCreating(false);
@@ -32,6 +35,7 @@ export function BookmarkMenu({
 
     return (
         <div
+            ref={postMenuRef}
             className="popover bookmark-popover dropdown-panel"
             role="menu"
             onClick={(event) => event.stopPropagation()}
@@ -57,16 +61,22 @@ export function BookmarkMenu({
                     <input
                         value={name}
                         onChange={(event) => setName(event.target.value)}
+                        aria-label="收藏夹名称"
                         placeholder="收藏夹名称"
                         maxLength={24}
                         autoFocus
                     />
-                    <button type="submit" className="small-primary" disabled={busy || !name.trim()}>
+                    <button type="submit" className="small-primary" disabled={groupBusy || !name.trim()}>
                         创建
                     </button>
                 </form>
             ) : (
-                <button type="button" className="create-bookmark" onClick={() => setCreating(true)}>
+                <button
+                    type="button"
+                    className="create-bookmark"
+                    disabled={groupBusy}
+                    onClick={() => setCreating(true)}
+                >
                     <AddRegular size={ICON_SIZE.action} />
                     新建收藏夹
                 </button>

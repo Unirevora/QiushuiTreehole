@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { prepareUploadImage } from '../../api';
 import {
     clearComposerDraft,
@@ -60,12 +60,22 @@ export function useComposerDraft(identities: PostingIdentity[], { persist = fals
     const prepareImage = () =>
         image ? prepareUploadImage(image, MAX_UPLOAD_BYTES) : Promise.resolve(undefined);
 
+    // The submit handler keeps the snapshot it sent. A slow upload must not
+    // discard newer edits, including a replacement attachment and its preview.
     const resetDraft = () => {
-        setText('');
-        setImage(undefined);
-        setExclusiveId(undefined);
-        setIdentityTypes([]);
-        if (persist) clearComposerDraft();
+        setText((current) => (current === text ? '' : current));
+        setImage((current) => (current === image ? undefined : current));
+        setExclusiveId((current) => (current === exclusiveId ? undefined : current));
+        setIdentityTypes((current) => (current === identityTypes ? [] : current));
+        const latest = draftRef.current;
+        if (
+            persist &&
+            latest.text === text &&
+            latest.exclusiveId === exclusiveId &&
+            latest.identityTypes === identityTypes
+        ) {
+            clearComposerDraft();
+        }
     };
 
     return {
@@ -80,7 +90,18 @@ export function useComposerDraft(identities: PostingIdentity[], { persist = fals
         setIdentityTypes,
         busy,
         setBusy,
-        imageInputRef,
+        imageInput: {
+            ref: imageInputRef,
+            className: 'visually-hidden',
+            type: 'file',
+            tabIndex: -1,
+            accept: 'image/jpeg,image/png,image/gif',
+            onChange(event: ChangeEvent<HTMLInputElement>) {
+                const file = event.currentTarget.files?.[0];
+                if (file) setImage(file);
+                event.currentTarget.value = '';
+            },
+        },
         buildIdentity,
         prepareImage,
         resetDraft,

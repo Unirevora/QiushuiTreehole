@@ -142,6 +142,27 @@ describe('useComments', () => {
         expect(requestComments).toHaveBeenLastCalledWith(hole, 1, 'desc', expect.any(AbortSignal));
     });
 
+    it('ignores duplicate next-page requests and stale pages after switching sort', async () => {
+        let resolve!: (data: ReturnType<typeof page>) => void;
+        requestComments
+            .mockResolvedValueOnce(page([comment(1)], 2, 2))
+            .mockReturnValueOnce(new Promise((done) => (resolve = done)))
+            .mockRejectedValueOnce(new Error('暂时离线'));
+        const { result } = renderComments();
+        await flush();
+        act(() => {
+            void result.current.loadMore();
+            void result.current.loadMore();
+        });
+        expect(requestComments).toHaveBeenCalledTimes(2);
+        await act(async () => result.current.setSort('desc'));
+        expect(requestComments.mock.calls[1][3]?.aborted).toBe(true);
+        await act(async () => resolve(page([comment(2)], 2, 2)));
+        expect(result.current.error).toBe('暂时离线');
+        expect(result.current.hasMore).toBe(false);
+        expect(result.current.comments).toEqual([]);
+    });
+
     it('remembers only explicit choices in last-order mode and restores the matching cache', async () => {
         const cache = createDiscussionCache();
         cache.write(hole.pid, 'asc', page([comment(1)], 2, 2));

@@ -38,8 +38,8 @@ function props(): FeedItemsProps {
         bookmarkMenuPid: null,
         copyMenuPid: null,
         bookmarkGroups: [group],
-        bookmarkBusy: false,
-        likingPids: new Set(),
+        isBookmarking: () => false,
+        isLiking: () => false,
         commentViewMode: 'modal',
         expandedCommentPids: new Set(),
         postingIdentities: [],
@@ -55,6 +55,63 @@ function props(): FeedItemsProps {
 }
 
 describe('FeedItems', () => {
+    it('updates only the pending card when bookmarking in a long feed', () => {
+        const items = props();
+        items.visibleHoles = Array.from({ length: 40 }, (_, i) => ({ ...hole, pid: i + 1 }));
+        const match = vi.spyOn(items.blocking, 'match');
+        const { rerender } = render(<FeedItems {...items} />);
+        match.mockClear();
+        rerender(<FeedItems {...items} isBookmarking={(pid) => pid === 20} />);
+        expect(match).toHaveBeenCalledExactlyOnceWith(items.visibleHoles[19]);
+        const buttons = screen.getAllByLabelText('收藏') as HTMLButtonElement[];
+        expect(buttons.filter((button) => button.disabled)).toEqual([buttons[19]]);
+    });
+
+    it.each(['bookmark', 'copy'] as const)('keeps an open %s menu inside the feed on scroll', (name) => {
+        const items = props();
+        const view = (open: boolean) => (
+            <div className="feed-viewport">
+                <FeedItems
+                    {...items}
+                    bookmarkMenuPid={open && name === 'bookmark' ? hole.pid : null}
+                    copyMenuPid={open && name === 'copy' ? hole.pid : null}
+                />
+            </div>
+        );
+        const { container, rerender } = render(view(false));
+        const viewport = container.firstElementChild!;
+        const anchor = container.querySelector(`.${name}-anchor`)!;
+        const bounds = (top: number, height: number) => new DOMRect(0, top, 390, height);
+        vi.spyOn(viewport, 'getBoundingClientRect').mockReturnValue(bounds(100, 680));
+        const position = vi.spyOn(anchor, 'getBoundingClientRect').mockReturnValue(bounds(740, 25));
+        rerender(view(true));
+        const menu = screen.getByRole('menu');
+        expect(menu.hasAttribute('data-above')).toBe(true);
+        position.mockReturnValue(bounds(130, 25));
+        fireEvent.scroll(viewport);
+        expect(menu.hasAttribute('data-above')).toBe(false);
+        rerender(view(false));
+        position.mockClear();
+        fireEvent.scroll(viewport);
+        expect(position).not.toHaveBeenCalled();
+    });
+
+    it('keeps a group name but disables creation until another post finishes moving', () => {
+        const items = { ...props(), bookmarkMenuPid: hole.pid };
+        const { rerender } = render(<FeedItems {...items} />);
+        fireEvent.click(screen.getByText('新建收藏夹'));
+        const input = screen.getByPlaceholderText('收藏夹名称') as HTMLInputElement;
+        fireEvent.change(input, { target: { value: '新建分组' } });
+        rerender(<FeedItems {...items} isBookmarking={(pid) => pid === undefined || pid === 9} />);
+        expect((screen.getByText('创建') as HTMLButtonElement).disabled).toBe(true);
+        fireEvent.submit(input.form!);
+        expect(input.value).toBe('新建分组');
+        expect(items.actions.changeBookmark).not.toHaveBeenCalled();
+        rerender(<FeedItems {...items} />);
+        fireEvent.click(screen.getByText('创建'));
+        expect(items.actions.changeBookmark).toHaveBeenCalledWith(hole, '新建分组');
+    });
+
     it('hides a mounted stale quote only after its bounty answer has been accepted', async () => {
         localStorage.setItem('qiushui-treehole-content-filter', '{"hideCompletedBounties":true}');
         const bounty: Hole = { ...hole, pid: 42, kind: 1, islz: 1, reply: 1, text: '求助' };

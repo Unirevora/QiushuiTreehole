@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { fetchCommentImage } from '../api';
+import { acquireMedia } from '../lib/mediaResource';
 import { prefersReducedMotion, sheetTiming } from '../lib/motion';
 import { IconButton } from './IconButton';
 import { FullscreenRegular, LeftRegular, RightRegular, ZoomInRegular, ZoomOutRegular } from './icons';
@@ -8,32 +9,40 @@ import { ICON_SIZE } from './iconSizes';
 import { useImageZoom } from './useImageZoom';
 import { WindowCloseButton } from './WindowCloseButton';
 
-type Picture = { id: number; src: string; alt: string };
+type Picture = { id: number; alt: string };
 
-function useOriginal({ id, src }: Picture, legacy: boolean) {
-    const [original, setOriginal] = useState<{ id: number; url: string }>();
+async function decodedOriginal(id: number, signal: AbortSignal) {
+    const url = await fetchCommentImage(id, signal, true);
+    if (!url || signal.aborted) return url;
+    try {
+        const full = new Image();
+        full.src = url;
+        await full.decode();
+        return url;
+    } catch {
+        URL.revokeObjectURL(url);
+        return '';
+    }
+}
+
+// A missing thumbnail need not delay a full image. Request it only if the original fails.
+function usePictureUrl(id: number, kind: 'original' | 'thumbnail' | undefined, attempt: number) {
+    const [result, setResult] = useState<{ id: number; attempt: number; url: string }>();
     useEffect(() => {
-        if (legacy) return;
-        const controller = new AbortController();
-        let objectUrl = '';
-        setOriginal(undefined);
-        void fetchCommentImage(id, controller.signal, true)
-            .then(async (url) => {
-                if (!url) return;
-                if (controller.signal.aborted) return URL.revokeObjectURL(url);
-                objectUrl = url;
-                const full = new Image();
-                full.src = url;
-                await full.decode();
-                if (!controller.signal.aborted) setOriginal({ id, url });
-            })
-            .catch(() => undefined);
+        if (!kind) return;
+        let active = true;
+        const lease = acquireMedia(`${kind}:${id}`, (signal) =>
+            kind === 'original' ? decodedOriginal(id, signal) : fetchCommentImage(id, signal),
+        );
+        void lease.url.then((url) => {
+            if (active) setResult({ id, attempt, url });
+        });
         return () => {
-            controller.abort();
-            if (objectUrl) URL.revokeObjectURL(objectUrl);
+            active = false;
+            lease.release();
         };
-    }, [id, legacy]);
-    return original?.id === id ? original.url : src;
+    }, [id, kind, attempt]);
+    return kind && result?.id === id && result.attempt === attempt ? result.url : undefined;
 }
 
 function reveal(img: HTMLImageElement, opener?: HTMLImageElement) {
@@ -72,21 +81,27 @@ function reveal(img: HTMLImageElement, opener?: HTMLImageElement) {
 
 export function ImageLightbox({
     images,
+    thumbnails,
     initial,
     legacy,
     onClose,
 }: {
     images: Picture[];
+    thumbnails: Record<number, string>;
     initial: { id: number; opener: HTMLImageElement };
     legacy: boolean;
     onClose: () => void;
 }) {
     const dialog = useRef<HTMLDialogElement>(null);
-    const [id, setId] = useState(initial.id);
+    const closeButton = useRef<HTMLButtonElement>(null);
+    const [index, setIndex] = useState(() => images.findIndex((item) => item.id === initial.id));
+    const [attempt, setAttempt] = useState(0);
     const opening = useRef(true);
-    const index = images.findIndex((item) => item.id === id);
     const picture = images[index];
-    const src = useOriginal(picture, legacy);
+    const { id } = picture;
+    const original = usePictureUrl(id, legacy ? undefined : 'original', attempt);
+    const fallback = usePictureUrl(id, original === '' && !thumbnails[id] ? 'thumbnail' : undefined, attempt);
+    const src = original || thumbnails[id] || fallback;
     const zoom = useImageZoom(dialog);
 
     useLayoutEffect(() => {
@@ -95,12 +110,20 @@ export function ImageLightbox({
         return () => layer.close();
     }, []);
 
+    const beginAttempt = () => {
+        // The retry button disappears on reload or keyboard navigation.
+        if (zoom.stage.current?.contains(document.activeElement)) {
+            closeButton.current?.focus({ preventScroll: true });
+        }
+        setAttempt((value) => value + 1);
+    };
+
     const navigate = (step: number) => {
-        const next = images[index + step];
-        if (!next) return;
+        if (!images[index + step]) return;
+        beginAttempt();
         opening.current = false;
         zoom.reset();
-        setId(next.id);
+        setIndex(index + step);
     };
 
     return createPortal(
@@ -143,22 +166,33 @@ export function ImageLightbox({
             }}
         >
             <div ref={zoom.stage} className="image-lightbox-stage">
-                <img
-                    key={id}
-                    ref={zoom.image}
-                    src={src}
-                    alt={picture.alt}
-                    draggable={false}
-                    className={`image-lightbox-image${zoom.scale > 1 ? ' is-zoomed' : ''}`}
-                    {...zoom.imageProps}
-                    onLoad={(event) => {
-                        const img = event.currentTarget;
-                        img.style.setProperty('--ratio', String(img.naturalWidth / img.naturalHeight));
-                        reveal(img, opening.current ? initial.opener : undefined);
-                    }}
-                />
+                {src ? (
+                    <img
+                        key={id}
+                        ref={zoom.image}
+                        src={src}
+                        alt={picture.alt}
+                        draggable={false}
+                        className={`image-lightbox-image${zoom.scale > 1 ? ' is-zoomed' : ''}`}
+                        {...zoom.imageProps}
+                        onLoad={(event) => {
+                            const img = event.currentTarget;
+                            img.style.setProperty('--ratio', String(img.naturalWidth / img.naturalHeight));
+                            reveal(img, opening.current ? initial.opener : undefined);
+                        }}
+                    />
+                ) : src === '' ? (
+                    <button type="button" className="load-more glass-surface" onClick={beginAttempt}>
+                        图片加载失败，重试
+                    </button>
+                ) : (
+                    <span className="load-more glass-surface" role="status">
+                        正在加载图片
+                    </span>
+                )}
             </div>
             <WindowCloseButton
+                ref={closeButton}
                 className="image-lightbox-close glass-surface"
                 label="关闭图片预览"
                 data-tooltip={undefined}

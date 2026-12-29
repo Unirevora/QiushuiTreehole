@@ -55,11 +55,14 @@ export async function fetchNotifications(
     );
 }
 
-export async function fetchUnreadNotificationCount(messageType: NotificationType): Promise<number> {
+export async function fetchUnreadNotificationCount(
+    messageType: NotificationType,
+    signal?: AbortSignal,
+): Promise<number> {
     if (isDemo) return demoNotifications[messageType].filter((message) => !message.is_read).length;
     const query = new URLSearchParams({ message_type: messageType });
-    const payload = await chapiRequest<{ count?: number }>(`/api/v3/message/un_read?${query}`);
-    return Number(payload?.count ?? 0);
+    const payload = await chapiRequest<{ count?: number }>(`/api/v3/message/un_read?${query}`, { signal });
+    return Number(payload?.count ?? NaN);
 }
 
 export async function markNotificationsRead(messageType: NotificationType) {

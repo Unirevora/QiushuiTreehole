@@ -6,6 +6,8 @@ import type { Hole, TreeholeComment } from '../../types';
 import type { ThreadPreferences } from '../settings/useBrowsingPreferences';
 import { mergeCommentPages } from './commentPages';
 
+const EMPTY_COMMENTS: TreeholeComment[] = [];
+
 export function useComments({
     hole,
     cache,
@@ -29,8 +31,8 @@ export function useComments({
         }
     };
     const [initial] = useState(() => cache?.read(hole.pid, sort));
-    const [loaded, setLoaded] = useState<TreeholeComment[]>(() => initial?.items ?? []);
-    const [published, setPublished] = useState<TreeholeComment[]>([]);
+    const [loaded, setLoaded] = useState(initial?.items ?? EMPTY_COMMENTS);
+    const [published, setPublished] = useState(EMPTY_COMMENTS);
     const revision = useRef(0);
     const comments = useMemo(() => {
         if (!published.length) return loaded;
@@ -52,11 +54,13 @@ export function useComments({
         Number(hole.kind) === 1 && Number(hole.islz) === 1 && Number(hole.has_reward_good) !== 1;
 
     useEffect(() => {
-        const abortRequest = () => requestController.current?.abort();
-        abortRequest();
+        const abortRequest = () => {
+            requestController.current?.abort();
+            requestController.current = null;
+        };
         setError('');
         setPage(1);
-        setPublished([]);
+        setPublished(EMPTY_COMMENTS);
         setLoadingMore(false);
         const remembered = cache?.read(hole.pid, sort);
         if (remembered) {
@@ -69,7 +73,8 @@ export function useComments({
         const atStart = revision.current;
         requestController.current = controller;
         setLoading(true);
-        setLoaded([]);
+        setLoaded(EMPTY_COMMENTS);
+        setLastPage(1);
         fetchComments(hole, 1, sort, controller.signal)
             .then((result) => {
                 if (controller.signal.aborted) return;
@@ -83,7 +88,9 @@ export function useComments({
                     setError(nextError.message);
             })
             .finally(() => {
-                if (!controller.signal.aborted) setLoading(false);
+                if (controller.signal.aborted) return;
+                requestController.current = null;
+                setLoading(false);
             });
         return abortRequest;
     }, [cache, hole.pid, sort]);
@@ -112,8 +119,8 @@ export function useComments({
         async (
             find?: (items: TreeholeComment[], morePages: boolean) => TreeholeComment | null | undefined,
         ) => {
-            if (loading || loadingMore || page >= lastPage) return;
-            requestController.current?.abort();
+            // Two clicks in the same React batch can both see loadingMore === false.
+            if (requestController.current || loading || loadingMore || page >= lastPage) return;
             const controller = new AbortController();
             requestController.current = controller;
             setLoadingMore(true);
@@ -144,6 +151,7 @@ export function useComments({
                 }
             } finally {
                 if (!controller.signal.aborted) {
+                    requestController.current = null;
                     if (through > page) {
                         setLoaded((current) => mergeCommentPages(current, incoming));
                         setPage(through);

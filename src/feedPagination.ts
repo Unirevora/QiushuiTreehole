@@ -43,7 +43,6 @@ function errorMessage(error: unknown) {
 
 export async function fetchNextFeedBatch<T>({
     branches,
-    pageSize,
     signal,
     request,
     intervalMs = FEED_BRANCH_REQUEST_INTERVAL_MS,
@@ -52,7 +51,6 @@ export async function fetchNextFeedBatch<T>({
     now = Date.now,
 }: {
     branches: Map<string, FeedBranchState>;
-    pageSize: number;
     signal: AbortSignal;
     request: (keyword: string, page: number, signal: AbortSignal) => Promise<PageResult<T>>;
     intervalMs?: number;
@@ -84,7 +82,9 @@ export async function fetchNextFeedBatch<T>({
                 ? Math.max(1, Math.floor(result.lastPage))
                 : page;
             branch.nextPage = page + 1;
-            branch.exhausted = page >= lastPage || result.items.length < pageSize;
+            // A moderated or filtered page may be short even when the server
+            // advertises more pages. The API adapter infers the end if metadata is missing.
+            branch.exhausted = page >= lastPage;
             if (!branch.exhausted) hasMore = true;
             results.push({ keyword, page, result });
         } catch (error) {

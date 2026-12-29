@@ -37,19 +37,17 @@ export function useBlockingWords(setToast: (message: string) => void) {
 
     useEffect(() => {
         if (blockingStatus !== 'loading') return;
-        let active = true;
-        void fetchBlockingWords()
+        const controller = new AbortController();
+        void fetchBlockingWords(controller.signal)
             .then((words) => {
-                if (!active) return;
-                setBlockingWords([...new Set(words)]);
+                if (controller.signal.aborted) return;
+                setBlockingWords((current) => (sameWords(current, words) ? current : [...new Set(words)]));
                 setBlockingStatus('ready');
             })
             .catch(() => {
-                if (active) setBlockingStatus('failed');
+                if (!controller.signal.aborted) setBlockingStatus('failed');
             });
-        return () => {
-            active = false;
-        };
+        return () => controller.abort();
     }, [blockingStatus]);
 
     const saveBlockingWords = useCallback(

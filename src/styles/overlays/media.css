@@ -29,6 +29,10 @@
   touch-action: none;
 }
 
+.image-lightbox-stage > .load-more {
+  position: relative;
+}
+
 .image-lightbox-image {
   display: block;
   width: min(100cqw, calc(100cqh * var(--ratio)));

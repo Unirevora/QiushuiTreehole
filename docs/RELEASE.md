@@ -1,6 +1,6 @@
 # 秋水（QiushuiTreehole）发版说明
 
-发布脚本复用 `bun run verify`，依次完成格式、Lint、类型、测试、浏览器验收构建、用户脚本构建和产物校验，再通过 [GitHub CLI](https://cli.github.com/) 创建 GitHub Release 并上传产物。浏览器交互由 Codex 内置浏览器单独验收，步骤见 [测试指南](TESTING.md)。
+发布脚本复用 `bun run verify`，先并行检查格式、Lint、类型和测试，通过后并行构建浏览器验收页与用户脚本，最后校验产物，再通过 [GitHub CLI](https://cli.github.com/) 创建 GitHub Release 并上传产物。浏览器交互由 Codex 内置浏览器单独验收，步骤见 [测试指南](TESTING.md)。
 
 脚本的 `@updateURL` 与 `@downloadURL` 固定指向 GitHub Release 的 `releases/latest/download/QiushuiTreehole.user.js`，因此安装后的自动更新只依赖 GitHub。发布校验会拒绝更新地址不符合该值的产物。
 

@@ -11,12 +11,12 @@ export async function fetchComments(
     sort: 'asc' | 'desc',
     signal?: AbortSignal,
 ): Promise<PageResult<TreeholeComment>> {
+    const limit = 15;
     if (isDemo) {
         await waitForDemo(signal);
         const ordered = [...commentsForHole(hole)].sort((a, b) =>
             sort === 'asc' ? a.timestamp - b.timestamp : b.timestamp - a.timestamp,
         );
-        const limit = 15;
         const items = ordered.slice((page - 1) * limit, page * limit);
         if (items.some((comment) => Number(comment.is_author) === 1)) recordCommentParticipation(hole.pid);
         return {
@@ -25,7 +25,6 @@ export async function fetchComments(
             lastPage: Math.max(1, Math.ceil(ordered.length / limit)),
         };
     }
-    const limit = 15;
     const query = new URLSearchParams({
         pid: String(hole.pid),
         page: String(page),

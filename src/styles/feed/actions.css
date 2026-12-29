@@ -91,7 +91,8 @@
 
 .copy-popover {
   right: 0;
-  bottom: calc(100% + 6px);
+  top: calc(100% + 6px);
+  overflow-y: auto;
   width: min(216px, 70vw);
   cursor: default;
 }

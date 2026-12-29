@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { createContext, memo, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { fetchCommentImage, fetchHoleImage } from '../api';
 import { acquireMedia } from '../lib/mediaResource';
 import { useNearViewport } from '../lib/useNearViewport';
@@ -21,44 +21,58 @@ function galleryRows<T>(items: T[]) {
 }
 
 type Selection = { id: number; opener: HTMLImageElement };
+type Picture = { id: number; alt: string };
 
 function AlbumCover({
-    images,
+    slots,
+    sources,
+    count,
     onOpen,
 }: {
-    images: { id: number; src: string; alt: string }[];
+    slots: Picture[];
+    sources: Record<number, string>;
+    count: number;
     onOpen: (selection: Selection) => void;
 }) {
     const cover = useRef<HTMLImageElement>(null);
-    const [first, second, third] = images;
+    const [first, second, third] = slots;
+    if (!sources[first.id]) return null;
     return (
         <button
             type="button"
             className="media-album"
-            aria-label={`查看相册，共 ${images.length} 张图片`}
+            aria-label={`查看相册，共 ${count} 张图片`}
             onClick={(event) => {
                 event.stopPropagation();
                 event.currentTarget.focus({ preventScroll: true });
                 if (cover.current) onOpen({ id: first.id, opener: cover.current });
             }}
         >
-            {third && <img className="album-back" src={third.src} alt="" draggable={false} />}
-            {second && <img className="album-middle" src={second.src} alt="" draggable={false} />}
-            <img ref={cover} className="album-front" src={first.src} alt={first.alt} draggable={false} />
-            <span aria-hidden="true">{images.length} 张</span>
+            {third && sources[third.id] && (
+                <img className="album-back" src={sources[third.id]} alt="" draggable={false} />
+            )}
+            {second && sources[second.id] && (
+                <img className="album-middle" src={sources[second.id]} alt="" draggable={false} />
+            )}
+            <img
+                ref={cover}
+                className="album-front"
+                src={sources[first.id]}
+                alt={first.alt}
+                draggable={false}
+            />
+            <span aria-hidden="true">{count} 张</span>
         </button>
     );
 }
 
 type GalleryProps = { ids: string; variant: Variant; legacy?: boolean; album?: boolean };
-function Gallery({ ids, variant, legacy = false, album = false }: GalleryProps) {
+const Gallery = memo(function Gallery({ ids, variant, legacy = false, album = false }: GalleryProps) {
     const manual = useContext(ManualImageLoading);
     const [attempt, setAttempt] = useState(0);
     const items = useMemo(
         () =>
-            ids
-                .split(',')
-                .map(Number)
+            [...new Set(ids.split(',').map(Number))]
                 .filter((id) => Number.isSafeInteger(id) && id > 0)
                 .map((id, index) => ({
                     id,
@@ -73,16 +87,16 @@ function Gallery({ ids, variant, legacy = false, album = false }: GalleryProps) 
     if (manual && !attempt) return <LoadImages onClick={request} label={`点击加载 ${items.length} 张图片`} />;
     return (
         <ImageGrid
-            key={attempt}
+            key={`${attempt}:${album}`}
             items={items}
             variant={variant}
             legacy={legacy}
             album={album}
-            manual={manual}
+            requested={attempt > 0}
             retry={request}
         />
     );
-}
+});
 
 function LoadImages({ label, onClick }: { label: string; onClick?: () => void }) {
     return (
@@ -110,48 +124,56 @@ function ImageGrid({
     variant,
     legacy,
     album,
-    manual,
+    requested,
     retry,
 }: {
-    items: { id: number; alt: string }[];
+    items: Picture[];
     variant: Variant;
     legacy: boolean;
     album: boolean;
-    manual: boolean;
+    requested: boolean;
     retry: () => void;
 }) {
     const anchor = useRef<HTMLDivElement>(null);
     const near = useNearViewport(anchor);
     const [sources, setSources] = useState<Record<number, string>>({});
     const [selection, setSelection] = useState<Selection>();
-    const loadNow = manual || near;
+    const loadNow = requested || near;
 
     useEffect(() => {
         if (!loadNow) return;
         let active = true;
         const load = legacy ? fetchHoleImage : fetchCommentImage;
-        const leases = items.map(({ id }) => {
+        const leases: ReturnType<typeof acquireMedia>[] = [];
+        // The cover shows at most three layers. Only replace a layer when its download fails.
+        let cursor = 0;
+        const loadNext = () => {
+            if (cursor >= items.length) return;
+            const { id } = items[cursor++];
             const lease = acquireMedia(`${legacy ? 'post' : 'thumbnail'}:${id}`, (signal) =>
                 load(id, signal),
             );
+            leases.push(lease);
             void lease.url.then((url) => {
-                if (active) setSources((current) => ({ ...current, [id]: url }));
+                if (!active) return;
+                setSources((current) => ({ ...current, [id]: url }));
+                if (!url) loadNext();
             });
-            return lease;
-        });
+        };
+        const limit = album ? Math.min(items.length, 3) : items.length;
+        while (cursor < limit) loadNext();
         return () => {
             active = false;
             leases.forEach((lease) => lease.release());
         };
-    }, [items, legacy, loadNow]);
+    }, [items, legacy, loadNow, album]);
 
     const slots = items.filter((item) => sources[item.id] !== '');
-    const images = slots
-        .filter((item) => sources[item.id])
-        .map((item) => ({ ...item, src: sources[item.id] }));
-    if (manual && !slots.length) return <LoadImages label="图片加载失败，重试" onClick={retry} />;
-    if (manual && !images.length) return <LoadImages label="正在加载图片" />;
-    const thumbnail = ({ id, alt }: (typeof items)[number]) =>
+    if (!slots.length) return <LoadImages label="图片加载失败，重试" onClick={retry} />;
+    if (requested && !(album ? sources[slots[0].id] : slots.some((item) => sources[item.id]))) {
+        return <LoadImages label="正在加载图片" />;
+    }
+    const thumbnail = ({ id, alt }: Picture) =>
         sources[id] ? (
             <img
                 key={id}
@@ -181,22 +203,25 @@ function ImageGrid({
         ) : null;
     return (
         <div className={legacy ? undefined : `${variant}-media-list`} ref={anchor}>
-            {album && slots.length > 1
-                ? sources[slots[0].id] && <AlbumCover images={images} onOpen={setSelection} />
-                : slots.length > 1
-                  ? galleryRows(slots).map((row) => (
-                        <div className="media-row" key={row[0].id}>
-                            {row.map((item) => (
-                                <span className="media-tile" key={item.id}>
-                                    {thumbnail(item)}
-                                </span>
-                            ))}
-                        </div>
-                    ))
-                  : slots.map(thumbnail)}
+            {album && items.length > 1 ? (
+                <AlbumCover slots={slots} sources={sources} count={items.length} onOpen={setSelection} />
+            ) : slots.length > 1 ? (
+                galleryRows(slots).map((row) => (
+                    <div className="media-row" key={row[0].id}>
+                        {row.map((item) => (
+                            <span className="media-tile" key={item.id}>
+                                {thumbnail(item)}
+                            </span>
+                        ))}
+                    </div>
+                ))
+            ) : (
+                slots.map(thumbnail)
+            )}
             {selection && (
                 <ImageLightbox
-                    images={images}
+                    images={items}
+                    thumbnails={sources}
                     initial={selection}
                     legacy={legacy}
                     onClose={() => {

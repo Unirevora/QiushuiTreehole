@@ -2,7 +2,7 @@ import { displayText } from '../normalize';
 import { normalizeSearchText } from '../search';
 import type { BlockingWordMode, Hole, Tag } from '../types';
 
-export interface ContentFilterOptions {
+interface ContentFilterOptions {
     paused: boolean;
     hiddenTags: Tag[];
     hideImageOnly: boolean;
@@ -77,14 +77,58 @@ export function sameWords(a: readonly string[], b: readonly string[]) {
     return a === b || (a.length === b.length && a.every((word, index) => word === b[index]));
 }
 
+// Keep only the last verdict per live post. A symbol identifies a rule set without
+// retaining the whole dictionary. Draft and saved filters can safely alternate.
+const recentMatches = new WeakMap<
+    Partial<Hole>,
+    { raw?: string; text: string; rules: symbol; word?: string }
+>();
+
+type Rule = { word: string; term: string };
+function prefixMatcher(rules: Rule[]) {
+    // Preserve dictionary priority, even when the first word occurs last in a post.
+    type Node = { next?: Map<number, Node>; order?: number };
+    const root: Node = {};
+    for (let order = 0; order < rules.length; order++) {
+        let node = root;
+        const { term } = rules[order];
+        for (let i = 0; i < term.length; i++) {
+            const unit = term.charCodeAt(i);
+            node.next ??= new Map();
+            if (!node.next.has(unit)) node.next.set(unit, {});
+            node = node.next.get(unit)!;
+        }
+        node.order ??= order;
+    }
+    return (text: string) => {
+        let best = rules.length;
+        for (let i = 0; i < text.length && best; i++) {
+            let node: Node | undefined = root;
+            for (let j = i; j < text.length; j++) {
+                node = node.next?.get(text.charCodeAt(j));
+                if (!node) break;
+                if (node.order !== undefined && node.order < best) best = node.order;
+            }
+        }
+        return rules[best]?.word;
+    };
+}
+
 function compileWords(words: readonly string[]) {
     const rules = words
         .map((word) => ({ word, term: normalizeSearchText(word).trim() }))
         .filter(({ term }) => term);
-    return (value: unknown) => {
-        if (!rules.length) return undefined;
-        const text = normalizeSearchText(displayText(value));
-        return rules.find(({ term }) => text.includes(term))?.word;
+    // Bound the lookahead at each character, even on long repeated text and repeated terms.
+    if (rules.length < 64 || rules.some(({ term }) => term.length > 64))
+        return (text: string) => rules.find(({ term }) => text.includes(term))?.word;
+
+    // Avoid building the index at all if the leading words cover the entire feed.
+    const leading = rules.slice(0, 4);
+    let findRest: ReturnType<typeof prefixMatcher> | undefined;
+    return (text: string) => {
+        for (const rule of leading) if (text.includes(rule.term)) return rule.word;
+        findRest ??= prefixMatcher(rules.slice(leading.length));
+        return findRest(text);
     };
 }
 
@@ -102,13 +146,20 @@ export function createBlockingFilter(
     const hasHiddenRules =
         !local.paused && (hideWords || tagIds.size > 0 || local.hideImageOnly || local.hideCompletedBounties);
     const find = compileWords(words);
-    const matches = new WeakMap<Partial<Hole>, { text?: string; word?: string }>();
+    const rules = Symbol();
     function match(hole: Partial<Hole>) {
         if (local.paused || !words.length) return undefined;
-        const previous = matches.get(hole);
-        if (previous && previous.text === hole.text) return previous.word;
-        const word = find(hole.text);
-        matches.set(hole, { text: hole.text, word });
+        const previous = recentMatches.get(hole);
+        if (previous && previous.raw === hole.text) {
+            if (previous.rules !== rules) {
+                previous.word = find(previous.text);
+                previous.rules = rules;
+            }
+            return previous.word;
+        }
+        const text = normalizeSearchText(hole.text);
+        const word = find(text);
+        recentMatches.set(hole, { raw: hole.text, text, rules, word });
         return word;
     }
     function hides(hole: Partial<Hole>) {

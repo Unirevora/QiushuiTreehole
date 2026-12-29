@@ -40,8 +40,8 @@ interface AppOverlaysProps {
     bookmarkMenuPid: number | null;
     copyMenuPid: number | null;
     bookmarkGroups: BookmarkGroup[];
-    bookmarkBusy: boolean;
-    likingPids: Set<number>;
+    isBookmarking: (pid?: number) => boolean;
+    isLiking: (pid: number) => boolean;
     blocking: BlockingFilter;
     postingIdentities: PostingIdentity[];
     discussionCache: DiscussionCache;
@@ -94,8 +94,8 @@ export const AppOverlays = memo(function AppOverlays({
     bookmarkMenuPid,
     copyMenuPid,
     bookmarkGroups,
-    bookmarkBusy,
-    likingPids,
+    isBookmarking,
+    isLiking,
     blocking,
     postingIdentities,
     discussionCache,
@@ -163,8 +163,9 @@ export const AppOverlays = memo(function AppOverlays({
                                     bookmarkOpen={bookmarkMenuPid === sheetHole.pid}
                                     copyOpen={copyMenuPid === sheetHole.pid}
                                     bookmarkGroups={bookmarkGroups}
-                                    bookmarkBusy={bookmarkBusy}
-                                    praiseBusy={likingPids.has(sheetHole.pid)}
+                                    bookmarkBusy={isBookmarking(sheetHole.pid)}
+                                    groupBusy={isBookmarking()}
+                                    praiseBusy={isLiking(sheetHole.pid)}
                                     openCommentsOnCardClick={false}
                                     onOpenComments={() =>
                                         document
@@ -252,7 +253,7 @@ export const AppOverlays = memo(function AppOverlays({
             {scoresOpen && <ScoresDialog onClose={onCloseScores} />}
             <BookmarkDeleteDialog
                 target={bookmarkDeleteTarget}
-                busy={bookmarkBusy}
+                busy={isBookmarking()}
                 onClose={onCloseBookmarkDelete}
                 fallbackFocusRef={bookmarkFallbackFocusRef}
                 onConfirm={onConfirmBookmarkDelete}

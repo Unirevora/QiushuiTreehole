@@ -83,7 +83,7 @@
   width: 168px;
 }
 
-.dropdown-select-menu[data-above] {
+:is(.dropdown-select-menu, .bookmark-popover, .copy-popover)[data-above] {
   top: auto;
   bottom: calc(100% + 6px);
 }
@@ -146,13 +146,16 @@
   background: var(--surface-pressed);
 }
 
-.dropdown-panel[data-above],
-.copy-popover.dropdown-panel {
+.dropdown-panel[data-above] {
   --dropdown-offset: 5px;
   transform-origin: bottom left;
 }
 
 .copy-popover.dropdown-panel {
+  transform-origin: top right;
+}
+
+.copy-popover.dropdown-panel[data-above] {
   transform-origin: bottom right;
 }
 

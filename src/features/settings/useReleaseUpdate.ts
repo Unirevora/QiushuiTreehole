@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useState } from 'react';
-import { checkReleaseUpdate } from '../../lib/releaseUpdate';
+import { useSyncExternalStore } from 'react';
+import { cachedVersion, checkReleaseUpdate } from '../../lib/releaseUpdate';
 
 type ReleaseUpdateState = {
     status: 'checking' | 'failed' | 'ready';
@@ -8,45 +8,62 @@ type ReleaseUpdateState = {
     error?: string;
 };
 
-let shared: Promise<ReleaseUpdateState> | null = null;
+const checking: ReleaseUpdateState = { status: 'checking' };
+let state = checking;
+let active: AbortController | undefined;
+const listeners = new Set<() => void>();
 
-/**
- * The check that runs on entry is shared, so the sidebar and the About window cause
- * one request between them. A manual check always asks again.
- */
-function request(fresh: boolean): Promise<ReleaseUpdateState> {
-    if (!fresh && shared) return shared;
-    const pending: Promise<ReleaseUpdateState> = checkReleaseUpdate(__APP_VERSION__, fresh).then(
-        ({ version, installUrl }) => ({ status: 'ready', version, installUrl }),
-        (error: unknown) => ({
-            status: 'failed',
-            error: error instanceof Error ? error.message : '检查更新失败',
-        }),
-    );
-    shared = pending;
-    return pending.finally(() => {
-        if (shared === pending) shared = null;
-    });
+function publish(next: ReleaseUpdateState) {
+    if (state === next) return;
+    state = next;
+    listeners.forEach((notify) => notify());
 }
 
-/** Checks GitHub for a newer release on entry and whenever the About window asks. */
-export function useReleaseUpdate() {
-    const [state, setState] = useState<ReleaseUpdateState>({ status: 'checking' });
-
-    const check = useCallback(async () => {
-        setState({ status: 'checking' });
-        setState(await request(true));
-    }, []);
-
-    useEffect(() => {
-        let active = true;
-        request(false).then((next) => {
-            if (active) setState(next);
-        });
-        return () => {
-            active = false;
+async function request(fresh: boolean) {
+    if (!fresh) {
+        if (active) return;
+        if (state.status === 'ready' && state.version === cachedVersion(__APP_VERSION__)) return;
+    }
+    active?.abort();
+    const controller = new AbortController();
+    active = controller;
+    publish(checking);
+    let next: ReleaseUpdateState;
+    try {
+        const release = await checkReleaseUpdate(__APP_VERSION__, fresh, controller.signal);
+        next = { status: 'ready', ...release };
+    } catch (error) {
+        next = {
+            status: 'failed',
+            error: error instanceof Error ? error.message : '检查更新失败',
         };
-    }, []);
+    }
+    if (active !== controller) return;
+    active = undefined;
+    publish(next);
+}
 
+function subscribe(notify: () => void) {
+    listeners.add(notify);
+    void request(false);
+    return () => {
+        listeners.delete(notify);
+        if (listeners.size) return;
+        // StrictMode re-subscribes in the same turn. Keep its in-flight request.
+        queueMicrotask(() => {
+            if (listeners.size) return;
+            active?.abort();
+            active = undefined;
+            state = checking;
+        });
+    };
+}
+
+const check = () => request(true);
+const snapshot = () => state;
+
+/** The sidebar badge and About dialog always show the same check, including manual retries. */
+export function useReleaseUpdate() {
+    const state = useSyncExternalStore(subscribe, snapshot);
     return { state, check, updateAvailable: state.status === 'ready' && Boolean(state.installUrl) };
 }

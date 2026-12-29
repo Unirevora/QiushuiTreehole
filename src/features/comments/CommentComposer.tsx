@@ -49,7 +49,7 @@ export function CommentComposer({
         setIdentityTypes,
         busy: publishing,
         setBusy: setPublishing,
-        imageInputRef,
+        imageInput,
         buildIdentity,
         prepareImage,
         resetDraft,
@@ -109,7 +109,7 @@ export function CommentComposer({
                         className="composer-tool"
                         aria-label="添加评论图片"
                         title="添加评论图片"
-                        onClick={() => imageInputRef.current?.click()}
+                        onClick={() => imageInput.ref.current?.click()}
                     >
                         <PicRegular size={ICON_SIZE.action} />
                         <span>图片</span>
@@ -139,17 +139,7 @@ export function CommentComposer({
                     </button>
                 </div>
             </div>
-            <input
-                ref={imageInputRef}
-                className="visually-hidden"
-                type="file"
-                tabIndex={-1}
-                accept="image/jpeg,image/png,image/gif"
-                onChange={(event) => {
-                    setImage(event.target.files?.[0]);
-                    event.target.value = '';
-                }}
-            />
+            <input {...imageInput} />
         </form>
     );
 }

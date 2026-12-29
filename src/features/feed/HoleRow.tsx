@@ -14,6 +14,7 @@ import { memo, useCallback, useEffect, useState, useSyncExternalStore } from 're
 import type { ReportTarget } from '../../api';
 import { BountyBanner } from '../../components/BountyBanner';
 import { BlockedContentBanner } from './BlockedContentBanner';
+import { postMenuRef } from '../../components/dropdownPlacement';
 import { DropdownCaret } from '../../components/DropdownCaret';
 import { IdentityBadges, NamedIdentity } from '../../components/IdentityBadges';
 import { ExpandableRichText, RichText } from '../../components/RichText';
@@ -52,6 +53,7 @@ export const HoleRow = memo(function HoleRow({
     copyOpen,
     bookmarkGroups,
     bookmarkBusy,
+    groupBusy,
     praiseBusy,
     onOpenComments,
     openCommentsOnCardClick = true,
@@ -76,6 +78,7 @@ export const HoleRow = memo(function HoleRow({
     copyOpen: boolean;
     bookmarkGroups: BookmarkGroup[];
     bookmarkBusy: boolean;
+    groupBusy: boolean;
     praiseBusy: boolean;
     onOpenComments: () => void;
     openCommentsOnCardClick?: boolean;
@@ -266,6 +269,7 @@ export const HoleRow = memo(function HoleRow({
                             hole={hole}
                             groups={bookmarkGroups}
                             busy={bookmarkBusy}
+                            groupBusy={groupBusy}
                             onSelect={onChangeBookmark}
                             onCreate={onChangeBookmark}
                         />
@@ -305,6 +309,7 @@ export const HoleRow = memo(function HoleRow({
                         </button>
                         {copyOpen && (
                             <div
+                                ref={postMenuRef}
                                 className="popover copy-popover dropdown-panel dropdown-options"
                                 role="menu"
                                 aria-label="选择复制范围"
