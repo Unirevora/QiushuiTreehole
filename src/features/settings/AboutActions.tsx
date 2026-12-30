@@ -9,10 +9,12 @@ export function AboutActions() {
     return (
         <div className="about-actions">
             <div role="group" aria-label="项目操作">
-                <button type="button" disabled={checking} onClick={() => void check()}>
-                    <Refresh3Regular size={ICON_SIZE.action} className={checking ? 'spin' : undefined} />
-                    检查更新
-                </button>
+                {import.meta.env.MODE !== 'android' && (
+                    <button type="button" disabled={checking} onClick={() => void check()}>
+                        <Refresh3Regular size={ICON_SIZE.action} className={checking ? 'spin' : undefined} />
+                        检查更新
+                    </button>
+                )}
                 <a href={projectUrl} target="_blank" rel="noreferrer">
                     <GithubRegular size={ICON_SIZE.action} />
                     项目源码
@@ -23,7 +25,9 @@ export function AboutActions() {
                 </a>
             </div>
             <div className="about-update" role="status">
-                {checking && '正在检查更新…'}
+                {import.meta.env.MODE === 'android'
+                    ? 'Android 试用版 · 请通过安装包更新'
+                    : checking && '正在检查更新…'}
                 {state.status === 'failed' && (
                     <>
                         {state.error}

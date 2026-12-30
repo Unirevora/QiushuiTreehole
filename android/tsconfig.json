@@ -1,0 +1,7 @@
+{
+  "extends": "../config/tsconfig.app.json",
+  "compilerOptions": {
+    "tsBuildInfoFile": "../node_modules/.cache/qiushui-treehole/android.tsbuildinfo"
+  },
+  "include": ["entry.ts", "../src/*.d.ts"]
+}

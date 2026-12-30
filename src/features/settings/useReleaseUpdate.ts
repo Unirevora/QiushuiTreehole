@@ -44,6 +44,7 @@ async function request(fresh: boolean) {
 }
 
 function subscribe(notify: () => void) {
+    if (import.meta.env.MODE === 'android') return () => {};
     listeners.add(notify);
     void request(false);
     return () => {

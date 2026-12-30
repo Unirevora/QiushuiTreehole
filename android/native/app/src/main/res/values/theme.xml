@@ -1,0 +1,10 @@
+<resources>
+    <color name="red">#9B0000</color>
+    <style name="PreviewTheme" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="android:windowBackground">#F7F3EE</item>
+        <item name="android:colorAccent">@color/red</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:statusBarColor">#F7F3EE</item>
+        <item name="android:navigationBarColor">#302923</item>
+    </style>
+</resources>

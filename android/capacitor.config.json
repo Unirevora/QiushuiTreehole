@@ -1,0 +1,16 @@
+{
+  "appId": "io.github.unirevora.qiushui.preview",
+  "appName": "秋水",
+  "webDir": "www",
+  "android": {
+    "path": "native",
+    "resolveServiceWorkerRequests": false,
+    "adjustMarginsForEdgeToEdge": "force",
+    "webContentsDebuggingEnabled": false
+  },
+  "server": {
+    "appStartPath": "/web/?qiushui_android=1",
+    "hostname": "treehole.pku.edu.cn",
+    "androidScheme": "https"
+  }
+}

@@ -17,3 +17,5 @@ dist-web/
 .qoder-credits/
 .playwright-mcp/
 /lazygit.exe
+/.android-local/
+/dist-android/

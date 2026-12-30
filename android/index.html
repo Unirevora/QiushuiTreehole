@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <title>秋水 · 北大树洞</title>
+    <script type="module" src="/entry.ts"></script>
+  </head>
+  <body style="margin: 0">
+    <div id="root">
+      <p style="text-align: center; margin: 30vh 1em 0">正在打开秋水…</p>
+      <p id="slow" hidden style="text-align: center">请更新 Android 系统 WebView 后重试。</p>
+    </div>
+    <script>
+      setTimeout(() => document.getElementById('slow')?.removeAttribute('hidden'), 8000);
+    </script>
+    <template id="android-login">
+      <style>
+        .welcome {
+          min-height: 100vh;
+          min-height: 100dvh;
+          padding: 44px 24px 36px;
+          text-align: center;
+          background: var(--page);
+          color: var(--text);
+          display: flex;
+          align-items: center;
+          flex-direction: column;
+          justify-content: center;
+          gap: 16px;
+        }
+        .welcome h1 {
+          font: 600 54px/1.3 var(--heading-font);
+          margin: 0;
+        }
+        .welcome p {
+          color: var(--text-secondary);
+          margin: 0;
+          font: 500 14px/1.7 var(--body-font);
+        }
+        .welcome svg {
+          width: min(320px, 100%);
+          height: auto;
+          margin: clamp(12px, 6vh, 72px) 0;
+        }
+        .welcome button {
+          width: min(306px, 100%);
+          padding: 15px;
+          border: 0;
+          border-radius: 28px;
+          color: white;
+          background: var(--pku-red);
+          font: 600 16px/1.4 var(--body-font);
+        }
+        .welcome button:active {
+          background: var(--primary-action-pressed);
+        }
+        .welcome small {
+          color: var(--text-tertiary);
+          font: 500 12px/1.6 var(--body-font);
+        }
+      </style>
+      <main class="welcome">
+        <h1>秋水</h1>
+        <p>北大树洞第三方客户端</p>
+        <svg viewBox="0 0 320 110" fill="none" aria-hidden="true">
+          <g stroke="#a43125">
+            <ellipse cx="160" cy="80" rx="156" ry="26" opacity=".14" />
+            <ellipse cx="160" cy="80" rx="104" ry="17" opacity=".28" />
+            <ellipse cx="160" cy="80" rx="54" ry="9" opacity=".55" />
+            <path d="M144 80q16 5 32 0" />
+          </g>
+          <path fill="#a43125" d="M160 3C157 18 142 32 142 44a18 18 0 1 0 36 0C178 32 163 18 160 3Z" />
+          <path stroke="#f7f3ee" stroke-width="2" stroke-linecap="round" d="M149 45q1 7 8 10" />
+        </svg>
+        <p role="alert" hidden>尚未检测到登录状态，请在官网完成验证。</p>
+        <button type="button">使用北大账号登录</button>
+        <small>登录验证完成后将自动进入秋水</small>
+      </main>
+    </template>
+  </body>
+</html>

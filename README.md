@@ -1,5 +1,7 @@
 # 秋水（QiushuiTreehole）
 
+**Android 分支**使用 Capacitor 打包。Windows x64 安装 Bun 1.2.20 和 Node.js 20+ 后，在仓库根目录运行 `bun android`，或双击 [android/build.cmd](android/build.cmd)。安装包输出到 `dist-android/QiushuiTreehole.apk`。首次下载、签名及验收见[测试指南](docs/TESTING.md#android-试用包)。
+
 秋水是北大树洞的第三方用户脚本，用 React 和 TypeScript 重做网页界面。桌面端保留三栏布局，平板和手机按屏幕宽度调整导航和信息流。使用前请在同一浏览器登录北大树洞。
 
 [安装秋水](https://github.com/Unirevora/QiushuiTreehole/releases/latest/download/QiushuiTreehole.user.js) · [发行记录](https://github.com/Unirevora/QiushuiTreehole/releases) · [界面设计规范](./docs/Qiushui-Design.md)

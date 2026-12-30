@@ -9,6 +9,7 @@
 | `bun run test` | 运行应用、组件和脚本的 Vitest 测试。可追加文件路径，或用 `--project logic`、`--project components` 按组运行。 |
 | `bun run check` | 并行运行 Prettier、ESLint、TypeScript 和 Vitest，分项显示输出和用时。 |
 | `bun run verify` | 通过 check 后并行构建本地验收页和用户脚本，再检查用户脚本元数据、更新地址、复制入口与演示样例残留。 |
+| `bun android` | 在 Windows x64 上构建 Capacitor 试用包，运行登录与路由测试，校验签名和对齐。 |
 | `bun run test:browser` | 重新构建并在本机 5178 端口提供验收页。保持此终端运行，结束时按 Ctrl+C。 |
 | `bun run bench` | 在 Bun 中运行与验收页相同的纯计算基准，用于快速对照。 |
 | `bun run release -- --dry-run` | 先检查当前版本的更新说明，再运行 verify。只重建本地产物，不发布。 |
@@ -16,6 +17,16 @@
 日常修改运行 `bun run check`，交付前直接运行一次 `bun run verify`。[同一个入口](../scripts/check.ts) 负责两条命令。每一阶段等全部任务结束后汇总失败项，任何一项失败都会返回非零状态并停止后续阶段。构建复用本轮类型检查，分别写入 `dist-web/` 和 `dist/QiushuiTreehole.user.js`。两份产物都成功生成后才校验用户脚本。
 
 开发时用 `bun run dev`。验收页使用优化构建，修改源码后重启 `bun run test:browser` 并刷新。
+
+## Android 试用包
+
+切换到 `android` 分支，在 Windows x64 上准备 Bun 1.2.20 和 Node.js 20+。运行 `bun android` 或双击 [build.cmd](../android/build.cmd)，成功后取 `dist-android/QiushuiTreehole.apk`。双击构建会自动选中安装包。
+
+[构建脚本](../scripts/build-apk.ts)按仓库与 `android/` 的锁文件安装依赖，检查类型和登录逻辑，用 Vite 构建独立前端，运行 Capacitor 同步、Gradle 单测和打包，最后校验签名与对齐。自动复用 JDK 21、SDK Platform 35 和 Build Tools 35.0.0，可通过 `JAVA_HOME` 和 `ANDROID_HOME` 指定。缺少工具时通过 Windows 自带的 curl、tar 下载并校验固定版本，缓存到 `.android-local/`。首次还需联网获取 Gradle 和 Maven 依赖。Android Studio 可打开同步后的 `android/native/`。
+
+首次构建生成本地试用签名。保留 `.android-local/preview.p12` 和 `.android-local/preview.pass` 供后续覆盖安装，不要提交或分享。仅在验证通过后替换输出 APK。打包不发布到 GitHub。
+
+设备验收使用 Android 8.0 以上和更新过的系统 WebView。检查首次打开、取消登录、IAAA 登录和验证跳转、重启后会话、注销和重新登录。登录后等待官方首页显示，确认无需点击就进入秋水。停留在验证码或协议页、账户请求失败或过期时，不应自动跳转。确认顶部「进入秋水」仍可用，未登录时手动返回应提示尚未检测到登录状态。核对手势导航及三键导航下的底栏、键盘避让、引用返回、偏好窗口、图片选择及取消。未获授权时不提交帖子或评论。
 
 ## 内置浏览器验收
 

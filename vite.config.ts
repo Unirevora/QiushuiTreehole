@@ -19,9 +19,10 @@ const customWorkers =
 const maxWorkers = customWorkers ? undefined : Math.min(8, availableParallelism());
 
 export default defineConfig(({ command, mode }) => ({
+    ...(mode === 'android' && { root: 'android', publicDir: false }),
     define: {
         __APP_VERSION__: JSON.stringify(version),
-        __PUBLIC_USERSCRIPT__: JSON.stringify(isUserscript && command === 'build'),
+        __PUBLIC_USERSCRIPT__: JSON.stringify((isUserscript || mode === 'android') && command === 'build'),
     },
     build: {
         minify: 'oxc',

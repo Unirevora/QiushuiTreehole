@@ -45,10 +45,14 @@ export function getDeviceUuid() {
     return uuid;
 }
 
+export function sessionToken(channel: Channel, cookies = document.cookie) {
+    return (channel === 'chapi' && localStorage.getItem('token')) || readCookie('pku_token', cookies);
+}
+
 function buildAuthHeaders(channel: Channel, initHeaders?: HeadersInit, body?: BodyInit | null) {
     const headers = new Headers(initHeaders);
     const cookies = document.cookie;
-    const token = (channel === 'chapi' && localStorage.getItem('token')) || readCookie('pku_token', cookies);
+    const token = sessionToken(channel, cookies);
     if (token) headers.set('Authorization', `Bearer ${token}`);
     headers.set('Uuid', getDeviceUuid());
     if (channel === 'chapi') {
@@ -71,13 +75,16 @@ const verificationRoutes: Record<number, string> = {
     40010: '/agreement?computer=1',
 };
 
-export async function fetchAuthenticated(channel: Channel, path: string, init: RequestInit = {}) {
-    const response = await fetch(`/${channel}${path}`, {
+export function fetchWithSession(channel: Channel, path: string, init: RequestInit) {
+    return fetch(`/${channel}${path}`, {
         ...init,
         headers: buildAuthHeaders(channel, init.headers, init.body),
         credentials: 'same-origin',
     });
+}
 
+export async function fetchAuthenticated(channel: Channel, path: string, init: RequestInit = {}) {
+    const response = await fetchWithSession(channel, path, init);
     if (response.status === 401) {
         notifyAuthExpired();
         const error = new Error('登录状态已失效');

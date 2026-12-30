@@ -33,6 +33,8 @@ export async function logoutTreehole() {
 }
 
 function treeholeLoginUrl() {
+    // Android keeps the official entry point available to complete sign-in and verification.
+    if (import.meta.env.MODE === 'android') return '/web/';
     const query = new URLSearchParams({ version: '3', uuid: getDeviceUuid(), plat: 'web' });
     return `/chapi/redirect_iaaa_login?${query}`;
 }

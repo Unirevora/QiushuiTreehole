@@ -1,0 +1,9 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- The same tree and circular opening as src/assets/favicon.svg. -->
+    <group android:translateX="14" android:translateY="14" android:scaleX="1.25" android:scaleY="1.25">
+        <path android:fillColor="#FFFFFF" android:fillType="evenOdd"
+            android:pathData="M28,43 L28,54 L36,54 L36,43 L43,43 A11,11 0,0 0,44.6 21 A13,13 0,0 0,19.4 21 A11,11 0,0 0,21 43 Z M26,32 a6,6 0,1 0,12 0 a6,6 0,1 0,-12 0 Z"/>
+    </group>
+</vector>
