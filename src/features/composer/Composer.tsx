@@ -119,36 +119,42 @@ export function Composer({
             )}
             <div className="composer-footer">
                 <div className="composer-tools">
-                    <TagPicker
-                        tags={tags}
-                        value={label}
-                        onChange={setLabel}
-                        icon={<HashtagRegular size={ICON_SIZE.action} />}
-                        placeholder="标签"
-                        emptyLabel="不添加标签"
-                        ariaLabel="发布标签"
-                        className="composer-tag-picker"
-                    />
-                    <button
-                        type="button"
-                        className="composer-tool"
-                        title="添加图片"
-                        onClick={() => imageInput.ref.current?.click()}
-                    >
-                        <PicRegular size={ICON_SIZE.action} />
-                        <span>图片</span>
-                    </button>
-                    <button
-                        type="button"
-                        className={`composer-tool ${bounty.enabled ? 'active' : ''}`}
-                        aria-pressed={bounty.enabled}
-                        title={bounty.enabled ? '取消悬赏' : '发布悬赏树洞'}
-                        onClick={() => setBounty((current) => ({ ...current, enabled: !current.enabled }))}
-                    >
-                        <AwardRegular size={ICON_SIZE.action} aria-hidden="true" />
-                        <span>悬赏</span>
-                    </button>
-                    <input {...imageInput} />
+                    <div className="post-tools">
+                        <TagPicker
+                            tags={tags}
+                            value={label}
+                            onChange={setLabel}
+                            icon={<HashtagRegular size={ICON_SIZE.action} />}
+                            placeholder="标签"
+                            emptyLabel="不添加标签"
+                            ariaLabel="发布标签"
+                            className="composer-tag-picker"
+                        />
+                        <button
+                            type="button"
+                            className="composer-tool"
+                            aria-label="图片"
+                            title="添加图片"
+                            onClick={() => imageInput.ref.current?.click()}
+                        >
+                            <PicRegular size={ICON_SIZE.action} />
+                            <span>图片</span>
+                        </button>
+                        <button
+                            type="button"
+                            className={`composer-tool ${bounty.enabled ? 'active' : ''}`}
+                            aria-pressed={bounty.enabled}
+                            aria-label="悬赏"
+                            title={bounty.enabled ? '取消悬赏' : '发布悬赏树洞'}
+                            onClick={() =>
+                                setBounty((current) => ({ ...current, enabled: !current.enabled }))
+                            }
+                        >
+                            <AwardRegular size={ICON_SIZE.action} aria-hidden="true" />
+                            <span>悬赏</span>
+                        </button>
+                        <input {...imageInput} />
+                    </div>
                     <PostingIdentityControls
                         identities={identities}
                         exclusiveId={exclusiveId}

@@ -18,7 +18,6 @@
 @media (max-width: 760px) {
   .notification-dialog {
     --sheet-gutter: var(--sheet-gutter-mobile);
-    border-radius: var(--sheet-radius) var(--sheet-radius) 0 0;
   }
 
   .discussion-sheet,
@@ -44,5 +43,21 @@
   .comments-inline {
     --discussion-gutter: var(--discussion-gutter-mobile);
     padding-bottom: 16px;
+  }
+
+  @media (max-height: 450px) {
+    .discussion-sheet-content {
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      border-radius: var(--sheet-radius);
+    }
+
+    .comments-drawer {
+      min-height: 136px;
+    }
+
+    .comment-composer > textarea {
+      max-height: 25dvh;
+    }
   }
 }

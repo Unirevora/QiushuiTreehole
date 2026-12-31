@@ -50,6 +50,10 @@
   border-top: 1px solid var(--border);
 }
 
+.post-tools {
+  display: contents;
+}
+
 .composer-tools,
 .composer-submit-area {
   display: flex;

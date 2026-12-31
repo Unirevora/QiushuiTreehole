@@ -1,6 +1,23 @@
 @media (max-width: 760px) {
   .back-to-top {
-    bottom: var(--mobile-floating-gap);
-    right: var(--space-3);
+    right: calc(var(--mobile-gutter) + 5px);
+    bottom: calc(var(--mobile-nav-inset) + var(--mobile-floating-gap));
+  }
+
+  /* Beside a full-width 398px bar, the 38px control fits on the same centre line. */
+  @media (min-width: 560px) {
+    .back-to-top {
+      bottom: calc(var(--mobile-nav-bottom) + (var(--mobile-nav-height) - 38px) / 2);
+    }
+  }
+
+  .back-to-top::after {
+    content: '';
+    position: absolute;
+    inset: -3px;
+  }
+
+  .feed-viewport:has(.popover) + .back-to-top {
+    visibility: hidden;
   }
 }

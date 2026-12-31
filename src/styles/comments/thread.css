@@ -198,7 +198,7 @@ html.qiushui-treehole-active .comments-drawer .comments-scroll {
   }
 }
 
-@media (max-width: 420px) {
+@media (max-width: 540px) {
   .drawer-header {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;

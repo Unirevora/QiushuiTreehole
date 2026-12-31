@@ -58,6 +58,12 @@ html.qiushui-treehole-active :is(.dropdown-panel:not(.glass-surface), .feed-acti
   z-index: 2;
 }
 
+@media (max-width: 760px) {
+  .app-shell:not(.has-custom-background) .search-box {
+    --frosted-filter: none;
+  }
+}
+
 .composer:has(.popover) {
   z-index: 80;
 }

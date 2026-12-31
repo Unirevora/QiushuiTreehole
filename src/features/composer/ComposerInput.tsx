@@ -46,6 +46,8 @@ function observeComposerLayout(textarea: HTMLTextAreaElement) {
         scheduleResize();
     });
     observer.observe(textarea);
+    // The keyboard can change the height limit without changing line wrapping.
+    window.addEventListener('resize', scheduleResize);
     // A different typeface or line height can reflow a draft without changing its width.
     window.addEventListener(READING_LAYOUT_CHANGE, scheduleResize);
     document.fonts?.addEventListener?.('loadingdone', scheduleResize);
@@ -53,6 +55,7 @@ function observeComposerLayout(textarea: HTMLTextAreaElement) {
 
     return () => {
         mounted = false;
+        window.removeEventListener('resize', scheduleResize);
         window.removeEventListener(READING_LAYOUT_CHANGE, scheduleResize);
         document.fonts?.removeEventListener?.('loadingdone', scheduleResize);
         observer.disconnect();

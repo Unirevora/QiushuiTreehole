@@ -1,0 +1,206 @@
+@media (max-width: 760px) {
+  .feed-composer-frame {
+    display: contents;
+  }
+
+  .feed-masthead[data-composing] {
+    z-index: 120;
+  }
+
+  .app-shell[data-snow] .feed-masthead::after,
+  .composer-layer .composer.glass-surface::before {
+    display: none;
+  }
+
+  .composer-layer:not([hidden]) {
+    display: flex;
+    flex-direction: column;
+    top: env(safe-area-inset-top, 0px);
+    padding: 8px 8px max(8px, env(safe-area-inset-bottom));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scroll-padding-block: var(--space-2);
+  }
+
+  .composer-layer .drawer-scrim {
+    position: fixed;
+  }
+
+  .composer-sheet {
+    position: relative;
+    width: min(100%, 540px);
+    margin: auto auto 0;
+    border-radius: var(--sheet-radius);
+    background: var(--sheet-bg);
+    box-shadow: var(--sheet-shadow);
+    transform-origin: bottom;
+    animation: var(--motion-dialog-in);
+  }
+
+  .composer-sheet > header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--space-2) var(--space-3) var(--space-2) var(--space-4);
+    border-bottom: 1px solid var(--sheet-divider);
+  }
+
+  .composer-sheet h2 {
+    margin: 0;
+    font-size: var(--type-preference-title);
+  }
+
+  .composer,
+  .composer.comment-composer {
+    --composer-control-height: 38px;
+    --composer-control-padding: var(--space-1);
+    --control-size: 38px;
+    padding-block: 10px 8px;
+  }
+
+  .composer-sheet .composer {
+    padding-inline: var(--space-4);
+    border: 0;
+    border-radius: inherit;
+  }
+
+  .composer > textarea {
+    min-height: 34px;
+    caret-color: var(--accent);
+  }
+
+  .composer-sheet .composer > textarea {
+    min-height: clamp(72px, 24dvh, 186px);
+    max-height: min(42dvh, 320px);
+  }
+
+  .composer-sheet .composer-footer {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, max-content) 1fr auto;
+    align-items: center;
+    padding-top: var(--space-1);
+    border-color: var(--sheet-divider);
+    gap: 0 var(--space-1);
+  }
+
+  .composer-sheet .composer-tools {
+    display: contents;
+  }
+
+  .post-tools {
+    display: flex;
+    grid-column: 1 / -1;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .composer-footer:has(.composer-submit-area > span) .post-tools {
+    padding-right: 4.5em;
+  }
+
+  .post-tools .composer-tool {
+    flex-shrink: 0;
+  }
+
+  .post-tools .tag-picker {
+    min-width: 0;
+  }
+
+  .post-tools .tag-picker-trigger {
+    max-width: min(126px, 100%);
+  }
+
+  .post-tools .tag-picker-popover {
+    left: -8px;
+  }
+
+  .composer-sheet .composer-submit-area {
+    grid-area: 3 / 3;
+    justify-self: end;
+  }
+
+  .composer-sheet .identity-types {
+    grid-area: 2 / 1 / auto / -1;
+  }
+
+  .composer-sheet .identity-toggle {
+    justify-self: start;
+  }
+
+  .composer-sheet .composer-submit-area > span {
+    position: absolute;
+    right: 0;
+    top: var(--space-1);
+    line-height: var(--composer-control-height);
+  }
+
+  .composer-footer .primary-button {
+    min-width: 68px;
+    padding-inline: var(--space-2);
+    border-radius: 10px;
+    white-space: nowrap;
+  }
+
+  .comment-composer .composer-footer {
+    padding-top: var(--space-1);
+    border-color: var(--sheet-divider);
+  }
+
+  .comment-composer .composer-tools {
+    gap: 0;
+  }
+
+  .comment-composer .composer-submit-area {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+  }
+
+  .comment-composer .composer-tool span {
+    display: none;
+  }
+
+  .comment-composer .composer-tool {
+    width: 36px;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 388px) {
+  .post-tools {
+    gap: 2px;
+  }
+
+  .post-tools .composer-tool {
+    min-width: 38px;
+    justify-content: center;
+  }
+
+  .post-tools .composer-tool span,
+  .comment-composer .dropdown-select-trigger > svg:first-child {
+    display: none;
+  }
+
+  .composer-tools .dropdown-select-trigger {
+    max-width: 102px;
+  }
+}
+
+@media (max-width: 350px) {
+  .composer.comment-composer {
+    --composer-control-padding: 2px;
+  }
+
+  .comment-composer .composer-tools .dropdown-select-trigger {
+    max-width: 76px;
+  }
+
+  .comment-composer .primary-button {
+    min-width: 48px;
+  }
+
+  .comment-composer .primary-button > svg {
+    display: none;
+  }
+}

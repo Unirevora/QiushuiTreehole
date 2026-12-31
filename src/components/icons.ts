@@ -31,6 +31,7 @@ export { MenuRegular } from '@mingcute/react/core-regular/menu';
 export { Message3Filled } from '@mingcute/react/core-filled/message-3';
 export { Message3Regular } from '@mingcute/react/core-regular/message-3';
 export { MoonRegular } from '@mingcute/react/core-regular/moon';
+export { More1Regular } from '@mingcute/react/core-regular/more-1';
 export { NotificationRegular } from '@mingcute/react/core-regular/notification';
 export { PaletteRegular } from '@mingcute/react/core-regular/palette';
 export { PicRegular } from '@mingcute/react/core-regular/pic';

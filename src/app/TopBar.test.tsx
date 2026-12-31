@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import { MobileLayout } from '../lib/useMediaQuery';
 import type { RefObject } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { TopBar, type TopBarProps } from './TopBar';
 
-function renderTopBar(overrides: Partial<TopBarProps> = {}) {
+function renderTopBar(overrides: Partial<TopBarProps> = {}, mobile = false) {
     const handlers = {
         onToggleMobileMenu: vi.fn(),
         onAccountMenuOpenChange: vi.fn(),
@@ -32,11 +33,26 @@ function renderTopBar(overrides: Partial<TopBarProps> = {}) {
         ...handlers,
         ...overrides,
     };
-    const { container } = render(<TopBar {...props} />);
+    const { container } = render(
+        <MobileLayout value={mobile}>
+            <TopBar {...props} />
+        </MobileLayout>,
+    );
     return { ...handlers, container, input: screen.getByLabelText('搜索树洞') };
 }
 
 describe('TopBar search history', () => {
+    it('releases focus after a mobile search and leaves the theme toggle to the drawer', () => {
+        const { input, onSubmitSearch } = renderTopBar({}, true);
+        expect(screen.queryByRole('button', { name: /外观：/ })).toBeNull();
+        act(() => input.focus());
+        expect(screen.getByLabelText('最近搜索')).toBeTruthy();
+        fireEvent.submit(input.closest('form')!);
+        expect(onSubmitSearch).toHaveBeenCalledOnce();
+        expect(document.activeElement).not.toBe(input);
+        expect(screen.queryByLabelText('最近搜索')).toBeNull();
+    });
+
     it('shows recent searches while the field has focus', () => {
         const { input } = renderTopBar();
         expect(screen.queryByLabelText('最近搜索')).toBeNull();

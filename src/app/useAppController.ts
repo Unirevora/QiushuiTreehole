@@ -124,6 +124,7 @@ export function useAppController() {
 
     useEffect(() => {
         const onKeyDown = (event: KeyboardEvent) => {
+            if (event.defaultPrevented) return;
             if (event.key !== '/' && event.key !== 'Escape') return;
             if (document.querySelector('dialog:modal')) return;
             if (
@@ -135,6 +136,12 @@ export function useAppController() {
                 searchRef.current?.focus();
             }
             if (event.key === 'Escape') {
+                if (document.querySelector('.hole-actions .popover')) {
+                    event.preventDefault();
+                    document
+                        .querySelector<HTMLButtonElement>('.hole-actions button[aria-expanded=true]')
+                        ?.focus({ preventScroll: true });
+                }
                 closePostMenus();
                 setMobileMenuOpen(false);
             }

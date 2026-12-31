@@ -56,7 +56,7 @@
 @import './styles/layout/navigation.mobile.css';
 @import './styles/overlays/sheet.mobile.css';
 @import './styles/shared/notice.mobile.css';
-@import './styles/layout/topbar.compact.css';
+@import './styles/composer/editor.mobile.css';
 
 /*
  * Cross-cutting layers come last and are grouped by what they override, not by which

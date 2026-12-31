@@ -1,50 +1,144 @@
 @media (max-width: 760px) {
   .feed-heading {
-    min-height: 74px;
-    padding-block: 22px 11px;
-  }
-
-  .composer {
-    padding: 10px 16px 8px;
-  }
-
-  .composer > textarea {
-    min-height: 32px;
+    min-height: 56px;
+    padding-block: var(--space-1) var(--space-3);
   }
 
   .feed-heading h1 {
     font-size: var(--font-size-23);
   }
 
-  .query-summary {
-    align-items: flex-start;
-    padding: 8px 16px;
+  .feed-heading-title .dropdown-select {
+    max-width: 100%;
+  }
+
+  .feed-heading-actions .feed-action-button {
+    height: 40px;
+    padding-inline: var(--space-2);
+    margin-inline-end: calc(-1 * var(--space-2));
+    border-radius: var(--radius-sm);
+    font-size: var(--type-label);
+    font-weight: var(--weight-regular);
+  }
+
+  .app-shell:not(.has-custom-background) .feed-action-button {
+    background: transparent;
+    --frosted-filter: none;
+    color: var(--text-secondary);
+  }
+
+  .feed-action-button:active {
+    color: var(--active-icon);
+  }
+
+  .feed-viewport {
+    --shadow-gutter: var(--mobile-gutter);
+    padding-block-end: calc(var(--mobile-nav-inset) + var(--space-4));
+    overflow-x: hidden;
+    scroll-padding-bottom: calc(var(--mobile-nav-inset) + var(--space-2));
+  }
+
+  .pull-to-refresh {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    color: var(--text-secondary);
+    font-size: var(--type-label);
+    overflow: hidden;
+    pointer-events: none;
+    transition: height var(--motion-surface);
+  }
+
+  .pull-to-refresh[data-pulling] {
+    transition: none;
+  }
+
+  .pull-to-refresh[data-ready] {
+    color: var(--accent);
+  }
+
+  :root[data-reduced-motion] .pull-to-refresh svg {
+    rotate: none !important;
   }
 
   .hole-row {
     padding-inline: 16px;
     padding-block: var(--feed-post-padding, 10px 8px);
   }
+  .hole-meta {
+    gap: 0 7px;
+  }
+
+  .hole-meta .badge,
+  .query-chip {
+    min-height: 18px;
+    padding: 1px 5px;
+    border-radius: var(--radius-xs);
+    font-size: var(--type-caption);
+    overflow-wrap: anywhere;
+  }
+
+  .query-summary {
+    align-items: flex-start;
+    padding: var(--space-2);
+  }
 
   .hole-actions {
-    flex-wrap: wrap;
-    gap: 2px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) 40px;
+    margin: 2px -8px 0;
+    gap: 0;
+    font-variant-numeric: tabular-nums;
   }
 
   .hole-actions > button,
-  .bookmark-anchor > button {
-    padding: 0 6px;
+  .hole-actions .bookmark-main,
+  .hole-actions .copy-hole {
+    justify-self: start;
+    min-width: 48px;
+    min-height: 40px;
+    padding: 0 var(--space-2);
+    gap: 6px;
+    border-radius: var(--radius-sm);
+    font-size: var(--type-label);
   }
 
-  .hole-end-actions :is(.copy-hole, .report-hole) {
+  .hole-actions .copy-hole {
+    min-width: 40px;
     justify-content: center;
-    width: var(--control-size);
-    height: var(--control-size);
-    padding: 0;
   }
 
-  .hole-end-actions :is(.copy-hole, .report-hole) > span {
-    display: none;
+  .hole-actions .copy-hole[aria-expanded='true'] {
+    background: var(--tint-fill);
+    color: var(--accent);
+  }
+
+  .hole-actions .copy-anchor .bookmark-popover {
+    right: 0;
+    left: auto;
+    width: min(232px, 76vw);
+  }
+
+  .hole-actions .popover {
+    --control-size: 40px;
+    overscroll-behavior: contain;
+    border-radius: var(--sheet-group-radius);
+  }
+
+  .hole-actions .copy-popover > button {
+    min-height: 42px;
+    padding-inline: 10px;
+  }
+
+  .hole-actions .copy-popover .report-post,
+  .hole-actions .copy-popover .report-post strong {
+    color: var(--accent);
+  }
+
+  .hole-actions .new-bookmark-form :is(input, button) {
+    height: 36px;
+    font-size: var(--type-label);
   }
 
   .bounty-summary > span {

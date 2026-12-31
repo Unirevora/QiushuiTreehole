@@ -51,6 +51,13 @@ function startQiushuiTreehole() {
         if (isTreeholeWeb) {
             officialPageObserver?.disconnect();
             removeMatches(document);
+            // Use the device width for the phone breakpoint and leave pinch zoom available.
+            const viewport =
+                document.head.querySelector<HTMLMetaElement>('meta[name="viewport"]') ??
+                document.createElement('meta');
+            viewport.name = 'viewport';
+            viewport.content = 'width=device-width, initial-scale=1, interactive-widget=resizes-content';
+            if (!viewport.isConnected) document.head.appendChild(viewport);
         }
         document.querySelectorAll('link[rel~="icon"]').forEach((icon) => icon.remove());
         const icon = document.createElement('link');

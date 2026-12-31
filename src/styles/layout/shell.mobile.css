@@ -1,41 +1,67 @@
 @media (max-width: 760px) {
   :root {
     --mobile-topbar-height: 56px;
-    --mobile-nav-height: 58px;
-    --mobile-nav-inset: calc(var(--mobile-nav-height) + env(safe-area-inset-bottom));
-    --mobile-floating-gap: 14px;
+    --mobile-gutter: clamp(12px, 3.3vw, 22px);
+    --mobile-nav-height: 62px;
+    --mobile-nav-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    --mobile-nav-inset: calc(var(--mobile-nav-height) + var(--mobile-nav-bottom));
+    --mobile-floating-gap: 10px;
+  }
+
+  html.qiushui-treehole-active,
+  html.qiushui-treehole-active body {
+    overscroll-behavior: none;
+  }
+
+  html.qiushui-treehole-active :is(button, [role='button']) {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
   }
 
   .app-shell {
     display: block;
     width: 100%;
-    padding-bottom: var(--mobile-nav-inset);
+  }
+
+  /* Fade the last few lines behind the floating bar without blurring the feed. */
+  .app-shell:not(.has-custom-background) .main-column::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: calc(var(--mobile-nav-inset) + var(--space-3));
+    z-index: 4;
+    pointer-events: none;
+    background: linear-gradient(
+      transparent,
+      color-mix(in srgb, var(--page) 36%, transparent) 55%,
+      var(--page)
+    );
   }
 
   .main-column {
     --feed-width: 100%;
-    --main-viewport-height: calc(100dvh - var(--mobile-nav-inset));
     width: 100%;
     border: 0;
-    padding-inline: 12px;
+    padding-inline: var(--mobile-gutter);
   }
 
   .left-rail {
     position: fixed;
     top: var(--mobile-topbar-height);
-    right: 0;
-    left: 0;
+    right: var(--space-2);
+    left: auto;
     bottom: auto;
     z-index: 90;
     display: none;
-    width: 100%;
+    width: min(400px, calc(100% - var(--space-4)));
     height: auto;
     max-height: calc(100dvh - var(--mobile-topbar-height) - var(--mobile-nav-inset));
     min-height: 0;
     margin: 0;
     border: 0;
-    border-radius: 0 0 10px 10px;
+    border-radius: var(--radius-lg);
     background: var(--surface-raised);
+    --frosted-fill: var(--popover-fill);
     --frosted-shadow: var(--popover-shadow);
     animation: mobile-drawer-in 170ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
   }
@@ -45,12 +71,13 @@
   }
 
   .left-rail-content {
-    padding: 10px 16px 14px;
+    --control-size: 40px;
+    padding: 8px 10px 12px;
   }
 
   .mobile-drawer-scrim {
     position: fixed;
-    inset: var(--mobile-topbar-height) 0 var(--mobile-nav-height);
+    inset: 0;
     z-index: 80;
     display: block;
     width: 100%;
@@ -101,5 +128,55 @@
 
   .side-tag-submenu {
     width: min(280px, calc(100vw - 32px));
+    max-height: min(360px, calc(100dvh - var(--mobile-topbar-height) - var(--mobile-nav-inset) - 16px));
+  }
+
+  .left-rail .side-options button,
+  .side-tag-submenu .dropdown-options button {
+    font-size: var(--type-label);
+  }
+
+  .left-rail .theme-button {
+    display: inline-flex;
+    width: auto;
+    gap: 6px;
+    padding-inline: var(--space-2);
+    color: var(--accent);
+    font: var(--weight-regular) var(--type-control) var(--body-font);
+  }
+
+  .left-rail .theme-button svg {
+    color: inherit;
+  }
+
+  .left-rail .side-bookmark-row .side-bookmark-select {
+    padding-inline-end: 44px;
+  }
+
+  .left-rail .side-bookmark-row > .side-bookmark-delete {
+    top: 0;
+    right: 0;
+    width: 40px;
+    min-height: 40px;
+    translate: none;
+    opacity: 1;
+  }
+
+  .left-rail .side-bookmark-row:hover > .side-bookmark-select small,
+  .left-rail .side-bookmark-row:has(> .side-bookmark-delete:focus-visible) > .side-bookmark-select small {
+    opacity: 1;
+  }
+
+  .left-rail .side-bookmark-form {
+    grid-template-columns: minmax(0, 1fr) 36px 36px;
+  }
+
+  .left-rail .side-bookmark-form :is(input, button) {
+    height: 36px;
+    font-size: var(--type-label);
+  }
+
+  .left-rail .side-bookmark-form button {
+    width: 36px;
   }
 }

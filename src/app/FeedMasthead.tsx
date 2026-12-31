@@ -1,6 +1,9 @@
 import { DropdownSelect } from '../components/DropdownSelect';
 import { AddRegular, CloseRegular, LeafRegular, Refresh3Regular } from '../components/icons';
-import { memo, type ComponentProps, type RefObject } from 'react';
+import { memo, useContext, useLayoutEffect, type ComponentProps, type RefObject } from 'react';
+import { MobileLayout } from '../lib/useMediaQuery';
+import { useOverlayLayer } from '../lib/useOverlayLayer';
+import { WindowCloseButton } from '../components/WindowCloseButton';
 import { useFeedComposerFold } from './useFeedComposerFold';
 import { ICON_SIZE } from '../components/iconSizes';
 import { Composer } from '../features/composer/Composer';
@@ -9,6 +12,8 @@ import type { FeedMode, PostingIdentity } from '../types';
 export const FeedMasthead = memo(function FeedMasthead({
     mode,
     showComposer,
+    composing,
+    onCloseComposer,
     identity,
     tags,
     identities,
@@ -22,6 +27,8 @@ export const FeedMasthead = memo(function FeedMasthead({
 }: ComponentProps<typeof Composer> & {
     mode: FeedMode;
     showComposer: boolean;
+    composing: boolean;
+    onCloseComposer: () => void;
     identity?: PostingIdentity;
     leafBalance: number | string;
     leafStatus?: string;
@@ -33,6 +40,11 @@ export const FeedMasthead = memo(function FeedMasthead({
         scrollRef,
         showComposer,
     );
+    const mobile = useContext(MobileLayout);
+    useOverlayLayer(editor, { open: composing, onClose: onCloseComposer, bodyClass: 'drawer-open' });
+    useLayoutEffect(() => {
+        if (composing) editor.current?.querySelector('textarea')?.focus({ preventScroll: true });
+    }, [composing, editor]);
     const headings: Record<FeedMode, string> = {
         mine: identity ? `${identity.exclusive_id}发布的` : '我的',
         latest: '最新树洞',
@@ -41,18 +53,50 @@ export const FeedMasthead = memo(function FeedMasthead({
     };
 
     return (
-        <section className="feed-masthead" data-collapsed={collapsed || undefined}>
+        <section
+            className="feed-masthead"
+            data-collapsed={(!mobile && collapsed) || undefined}
+            data-composing={composing || undefined}
+        >
             <div className="feed-composer-frame" ref={frame}>
-                <div className="feed-composer-content" ref={editor} id="feed-composer" inert={collapsed}>
-                    <Composer
-                        tags={tags}
-                        identities={identities}
-                        onNotice={onNotice}
-                        onPublished={(hole) => {
-                            if (!showComposer) closeComposer();
-                            onPublished(hole);
-                        }}
-                    />
+                {/* Keep the same editor mounted across dismissals and rotation, including unsent files. */}
+                <div
+                    className={mobile ? 'composer-layer drawer-layer' : 'feed-composer-content'}
+                    ref={editor}
+                    id="feed-composer"
+                    inert={mobile ? !composing : collapsed}
+                    hidden={mobile && !composing}
+                    role={mobile ? 'dialog' : undefined}
+                    aria-modal={composing || undefined}
+                    aria-labelledby={mobile ? 'compose-title' : undefined}
+                >
+                    {mobile && (
+                        <button
+                            type="button"
+                            className="drawer-scrim"
+                            tabIndex={-1}
+                            aria-hidden="true"
+                            onClick={onCloseComposer}
+                        />
+                    )}
+                    <div className="composer-sheet">
+                        {mobile && (
+                            <header>
+                                <h2 id="compose-title">发布树洞</h2>
+                                <WindowCloseButton label="收起发帖框" onClick={onCloseComposer} />
+                            </header>
+                        )}
+                        <Composer
+                            tags={tags}
+                            identities={identities}
+                            onNotice={onNotice}
+                            onPublished={(hole) => {
+                                if (mobile) onCloseComposer();
+                                else if (!showComposer) closeComposer();
+                                onPublished(hole);
+                            }}
+                        />
+                    </div>
                 </div>
             </div>
             <div className="feed-heading">
@@ -81,26 +125,33 @@ export const FeedMasthead = memo(function FeedMasthead({
                     )}
                 </div>
                 <div className="feed-heading-actions">
-                    <button type="button" className="feed-action-button" onClick={onRefresh}>
+                    <button
+                        type="button"
+                        className="feed-action-button"
+                        aria-label="刷新"
+                        onClick={onRefresh}
+                    >
                         <Refresh3Regular size={ICON_SIZE.action} />
-                        刷新
+                        <span>刷新</span>
                     </button>
-                    <div className="feed-compose-slot" inert={!collapsed && showComposer}>
-                        <button
-                            type="button"
-                            className="feed-action-button feed-compose-button"
-                            aria-label={collapsed ? '发布树洞' : '收起发帖框'}
-                            aria-expanded={!collapsed}
-                            aria-controls="feed-composer"
-                            onClick={collapsed ? openComposer : closeComposer}
-                        >
-                            {collapsed ? (
-                                <AddRegular size={ICON_SIZE.action} />
-                            ) : (
-                                <CloseRegular size={ICON_SIZE.action} />
-                            )}
-                        </button>
-                    </div>
+                    {!mobile && (
+                        <div className="feed-compose-slot" inert={!collapsed && showComposer}>
+                            <button
+                                type="button"
+                                className="feed-action-button feed-compose-button"
+                                aria-label={collapsed ? '发布树洞' : '收起发帖框'}
+                                aria-expanded={!collapsed}
+                                aria-controls="feed-composer"
+                                onClick={collapsed ? openComposer : closeComposer}
+                            >
+                                {collapsed ? (
+                                    <AddRegular size={ICON_SIZE.action} />
+                                ) : (
+                                    <CloseRegular size={ICON_SIZE.action} />
+                                )}
+                            </button>
+                        </div>
+                    )}
                 </div>
             </div>
         </section>
