@@ -47,6 +47,21 @@ function renderPanel(thread = hole, preferences = defaultBrowsing.thread) {
 }
 
 describe('CommentsPanel', () => {
+    it('opens confirmation without starting a reply when the owner selects an answer', async () => {
+        const { onBestAnswerSelected } = renderPanel(
+            { ...hole, pid: 39402510, kind: 1, islz: 1, reward_cost: 8 },
+            { ...defaultBrowsing.thread, showActions: false },
+        );
+        const buttons = await screen.findAllByRole('button', { name: '设为最佳答案' });
+        expect(buttons[0].getAttribute('aria-haspopup')).toBe('dialog');
+        fireEvent.click(buttons[0]);
+        expect(screen.getByRole('alertdialog').textContent).toContain('悬赏发放后不可更改');
+        fireEvent.click(screen.getByRole('button', { name: '取消' }));
+        await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
+        expect(screen.queryByRole('textbox', { name: /^回复 / })).toBeNull();
+        expect(onBestAnswerSelected).not.toHaveBeenCalled();
+    });
+
     it('uses the source comment id when two people share a display name', () => {
         const reply = {
             pid: hole.pid,

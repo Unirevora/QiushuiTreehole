@@ -1,5 +1,5 @@
 import {
-    CoinRegular,
+    AwardRegular,
     Delete2Regular,
     HashtagRegular,
     Loading3Regular,
@@ -96,8 +96,10 @@ export function Composer({
             )}
             {bounty.enabled && (
                 <div className="composer-bounty-options">
-                    <CoinRegular size={ICON_SIZE.chrome} />
-                    <label htmlFor="composer-reward-cost">悬赏</label>
+                    <label htmlFor="composer-reward-cost">
+                        <AwardRegular size={ICON_SIZE.chrome} aria-hidden="true" />
+                        悬赏
+                    </label>
                     <input
                         id="composer-reward-cost"
                         type="number"
@@ -107,9 +109,12 @@ export function Composer({
                         value={bounty.cost}
                         onChange={(event) => setBounty({ ...bounty, cost: event.target.value })}
                         aria-label="悬赏树叶数"
+                        aria-describedby="composer-reward-note"
                     />
                     <span>树叶</span>
-                    <small>发布后立即扣除，未采纳或删除均不返还；可用数额以账户余额为准。</small>
+                    <small id="composer-reward-note">
+                        发布后立即扣除，未采纳或删除均不返还。可用数额以账户余额为准。
+                    </small>
                 </div>
             )}
             <div className="composer-footer">
@@ -140,7 +145,7 @@ export function Composer({
                         title={bounty.enabled ? '取消悬赏' : '发布悬赏树洞'}
                         onClick={() => setBounty((current) => ({ ...current, enabled: !current.enabled }))}
                     >
-                        <CoinRegular size={ICON_SIZE.action} />
+                        <AwardRegular size={ICON_SIZE.action} aria-hidden="true" />
                         <span>悬赏</span>
                     </button>
                     <input {...imageInput} />

@@ -36,7 +36,7 @@ html.qiushui-treehole-active::view-transition-new(root) {
   --positive: #16825d;
   --positive-soft: #dce6df;
   --warning: #9a6700;
-  --warning-soft: #fff8df;
+  --bounty-fill: color-mix(in srgb, var(--warning) 9%, transparent);
   --focus: 0 0 0 3px color-mix(in srgb, var(--accent) 40%, transparent);
   --source-han-font:
     QiushuiBody, 'Source Han Sans SC', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', system-ui,
@@ -207,7 +207,6 @@ html.qiushui-treehole-active::view-transition-new(root) {
   --positive: #61c59f;
   --positive-soft: #102b21;
   --warning: #e8bd55;
-  --warning-soft: #2d2512;
   --focus: 0 0 0 3px rgba(237, 237, 237, 0.16);
   --chrome-fill: rgb(52 45 40 / 78%);
   --glass-panel-fill: rgba(42, 35, 31, 0.88);
