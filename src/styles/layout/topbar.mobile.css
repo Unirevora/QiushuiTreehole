@@ -1,11 +1,39 @@
-@media (max-width: 760px) {
+@media (max-width: 760px), (max-width: 1060px) and (max-height: 500px) and (pointer: coarse) {
   .main-column {
     --topbar-height: var(--mobile-topbar-height);
   }
 
   .topbar {
+    --control-size: 40px;
     z-index: 100;
+    gap: 0;
     padding: 0;
+    margin-inline: -4px;
+  }
+
+  .mobile-account-menu {
+    display: block;
+  }
+
+  .mobile-home-button {
+    display: grid;
+    place-items: center;
+    width: var(--control-size);
+    height: var(--control-size);
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+  }
+
+  .mobile-pku-logo {
+    display: block;
+    width: 28px;
+    height: 28px;
+  }
+
+  .topbar .mobile-menu-button {
+    display: inline-flex;
   }
 
   .topbar-actions > .icon-button {
@@ -14,41 +42,82 @@
     height: var(--control-size);
   }
 
-  .mobile-menu-button {
-    display: inline-flex;
+  .app-shell:not(.has-custom-background) .topbar-actions::before {
+    display: none;
   }
 
-  .mobile-account-menu {
-    display: block;
+  .topbar-actions,
+  .search-box {
+    --frosted-shadow: none;
   }
 
-  .mobile-home-button,
-  .mobile-pku-logo {
-    display: block;
-    flex: 0 0 28px;
-    width: 28px;
-    height: 28px;
-  }
-
-  .mobile-home-button {
-    padding: 0;
-    border: 0;
-    background: transparent;
-  }
-
-  .mobile-pku-logo {
-    object-fit: contain;
+  .notification-badge {
+    top: 2px;
+    right: 1px;
+    height: 16px;
+    min-width: 16px;
+    border: 1px solid var(--surface);
+    background: var(--pku-red);
+    font-size: var(--font-size-10);
   }
 
   .search-box {
-    --search-inset: var(--space-1);
-    height: 36px;
+    --glass-fill: var(--wallpaper-chrome, var(--surface-hover));
+    --search-inset: 0px;
+    height: 38px;
+    margin-inline: var(--space-2) var(--space-1);
+    border-radius: var(--radius-md);
+  }
+
+  .search-box:focus-within {
+    --glass-fill: var(--surface-raised);
+    box-shadow: 0 0 0 2px var(--tint-fill);
+  }
+
+  .search-box input {
+    padding: 0 var(--space-1) 0 0;
+    font-size: var(--type-action);
+  }
+
+  .search-box .search-submit {
+    order: -1;
+    background: transparent;
+    color: var(--text-tertiary);
+  }
+
+  .search-box:focus-within .search-submit {
+    color: var(--accent);
+  }
+
+  .search-box .search-clear {
+    --control-size: 36px;
   }
 
   .search-history {
     position: fixed;
-    top: calc(var(--mobile-topbar-height) - 3px);
-    right: 10px;
-    left: 10px;
+    top: calc(var(--mobile-topbar-height) - 2px);
+    inset-inline: var(--mobile-gutter);
+  }
+
+  .search-history,
+  .mobile-account-menu .account-popover {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    max-height: calc(100dvh - var(--mobile-topbar-height) - var(--mobile-nav-inset) - 12px);
+  }
+
+  .search-history-heading,
+  .search-history-heading button {
+    height: 36px;
+    font-size: var(--type-control);
+  }
+
+  .search-history-query {
+    font-size: var(--type-label);
+  }
+
+  .mobile-home-button:active,
+  .topbar .icon-button:active {
+    background: var(--surface-pressed);
   }
 }

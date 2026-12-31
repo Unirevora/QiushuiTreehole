@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useContext, useState } from 'react';
+import { MobileLayout } from '../../lib/useMediaQuery';
 import { ToggleSwitch } from '../../components/ToggleSwitch';
 import { PreferenceChoices } from './PreferenceChoices';
 import { SettingsDialog } from './SettingsDialog';
@@ -23,6 +24,7 @@ export function BrowsingDialog({
     save,
 }: ReturnType<typeof useBrowsingPreferences> & { close: () => void }) {
     const [draft, setDraft] = useState(preferences);
+    const mobile = useContext(MobileLayout);
     const [inline, setInline] = useState(commentViewMode === 'inline');
     const mode = inline ? 'inline' : 'modal';
     const changed = JSON.stringify(preferences) !== JSON.stringify(draft);
@@ -75,8 +77,8 @@ export function BrowsingDialog({
                                 onChange={(checked) => setDraft({ ...draft, [key]: checked })}
                             >
                                 <span>
-                                    {title}
-                                    {help && <small>{help}</small>}
+                                    {mobile && key === 'showComposer' ? '宽屏显示首页发帖框' : title}
+                                    {help && <small>{mobile ? '手机上点底栏中间的加号发帖' : help}</small>}
                                 </span>
                             </ToggleSwitch>
                         ))}

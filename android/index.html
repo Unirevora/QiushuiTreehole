@@ -20,7 +20,7 @@
         .welcome {
           min-height: 100vh;
           min-height: 100dvh;
-          padding: 44px 24px 36px;
+          padding: calc(44px + var(--status-bar-height)) 24px 36px;
           text-align: center;
           background: var(--page);
           color: var(--text);
@@ -31,7 +31,7 @@
           gap: 16px;
         }
         .welcome h1 {
-          font: 600 54px/1.3 var(--heading-font);
+          font: 600 46px/1.3 var(--heading-font);
           margin: 0;
         }
         .welcome p {
@@ -45,13 +45,14 @@
           margin: clamp(12px, 6vh, 72px) 0;
         }
         .welcome button {
-          width: min(306px, 100%);
-          padding: 15px;
+          width: min(244px, 100%);
+          padding: 12px;
           border: 0;
-          border-radius: 28px;
+          border-radius: var(--radius-md);
           color: white;
           background: var(--pku-red);
-          font: 600 16px/1.4 var(--body-font);
+          font: 600 var(--type-body)/1.4 var(--body-font);
+          box-shadow: var(--primary-shadow);
         }
         .welcome button:active {
           background: var(--primary-action-pressed);
@@ -64,14 +65,14 @@
       <main class="welcome">
         <h1>秋水</h1>
         <p>北大树洞第三方客户端</p>
-        <svg viewBox="0 0 320 110" fill="none" aria-hidden="true">
-          <g stroke="#a43125">
+        <svg viewBox="0 0 320 110" fill="none" aria-hidden="true" style="color: var(--accent)">
+          <g stroke="currentColor">
             <ellipse cx="160" cy="80" rx="156" ry="26" opacity=".14" />
             <ellipse cx="160" cy="80" rx="104" ry="17" opacity=".28" />
             <ellipse cx="160" cy="80" rx="54" ry="9" opacity=".55" />
             <path d="M144 80q16 5 32 0" />
           </g>
-          <path fill="#a43125" d="M160 3C157 18 142 32 142 44a18 18 0 1 0 36 0C178 32 163 18 160 3Z" />
+          <path fill="currentColor" d="M160 3C157 18 142 32 142 44a18 18 0 1 0 36 0C178 32 163 18 160 3Z" />
           <path stroke="#f7f3ee" stroke-width="2" stroke-linecap="round" d="M149 45q1 7 8 10" />
         </svg>
         <p role="alert" hidden>尚未检测到登录状态，请在官网完成验证。</p>

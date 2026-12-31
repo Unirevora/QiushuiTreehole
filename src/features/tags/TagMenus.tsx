@@ -62,13 +62,11 @@ export function TagPicker({
     const activeGroup = groups.find((group) => group.id === activeGroupId) ?? groups[0];
 
     const toggle = () => {
-        setOpen((current) => {
-            if (!current) {
-                const selectedGroup = groups.find((group) => group.options.some((tag) => tag.id === value));
-                setActiveGroupId(selectedGroup?.id ?? groups[0]?.id);
-            }
-            return !current;
-        });
+        if (!open) {
+            const selectedGroup = groups.find((group) => group.options.some((tag) => tag.id === value));
+            setActiveGroupId(selectedGroup?.id ?? groups[0]?.id);
+        }
+        setOpen(!open);
     };
 
     useEffect(() => {
@@ -77,13 +75,16 @@ export function TagPicker({
             if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
         };
         const closeWithEscape = (event: KeyboardEvent) => {
-            if (event.key === 'Escape') setOpen(false);
+            if (event.key !== 'Escape') return;
+            event.preventDefault();
+            setOpen(false);
+            rootRef.current?.querySelector('button')?.focus({ preventScroll: true });
         };
         document.addEventListener('pointerdown', closeWhenOutside);
-        document.addEventListener('keydown', closeWithEscape);
+        document.addEventListener('keydown', closeWithEscape, true);
         return () => {
             document.removeEventListener('pointerdown', closeWhenOutside);
-            document.removeEventListener('keydown', closeWithEscape);
+            document.removeEventListener('keydown', closeWithEscape, true);
         };
     }, [open]);
 
@@ -204,13 +205,15 @@ export function SideTagMenu({
                 setOpenGroupId(undefined);
         };
         const closeWithEscape = (event: KeyboardEvent) => {
-            if (event.key === 'Escape') setOpenGroupId(undefined);
+            if (event.key !== 'Escape') return;
+            event.preventDefault();
+            setOpenGroupId(undefined);
         };
         document.addEventListener('pointerdown', closeWhenOutside);
-        document.addEventListener('keydown', closeWithEscape);
+        document.addEventListener('keydown', closeWithEscape, true);
         return () => {
             document.removeEventListener('pointerdown', closeWhenOutside);
-            document.removeEventListener('keydown', closeWithEscape);
+            document.removeEventListener('keydown', closeWithEscape, true);
             window.clearTimeout(closeTimer.current);
         };
     }, [openGroupId]);

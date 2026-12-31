@@ -110,6 +110,8 @@ export const CommentRow = memo(function CommentRow({
                         <button
                             type="button"
                             className="set-best-answer"
+                            aria-haspopup="dialog"
+                            aria-label="设为最佳答案"
                             disabled={settingBest}
                             onClick={(event) => {
                                 event.stopPropagation();
@@ -119,9 +121,10 @@ export const CommentRow = memo(function CommentRow({
                             {settingBest ? (
                                 <Loading3Regular className="spin" size={ICON_SIZE.compact} />
                             ) : (
-                                <AwardRegular size={ICON_SIZE.compact} />
+                                <AwardRegular size={ICON_SIZE.action} aria-hidden="true" />
                             )}
-                            设为最佳答案
+                            <span>设为最佳答案</span>
+                            <span className="accept-short">采纳</span>
                         </button>
                     )}
                     {thread.showActions && (

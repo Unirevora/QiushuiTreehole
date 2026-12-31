@@ -12,12 +12,11 @@ import { ICON_SIZE } from '../components/iconSizes';
 interface FeedSectionProps extends FeedItemsProps {
     mode: FeedMode;
     mineIdentity?: PostingIdentity;
-    identitiesLoading: boolean;
     identitiesError: string;
     activeQuery: ParsedQuery;
     holes: Hole[];
     hasMore: boolean;
-    loading: boolean;
+    pending: boolean;
     feedError: string;
     isSearching: boolean;
     feedSentinelRef: RefObject<HTMLDivElement | null>;
@@ -27,12 +26,11 @@ interface FeedSectionProps extends FeedItemsProps {
 export const FeedSection = memo(function FeedSection({
     mode,
     mineIdentity,
-    identitiesLoading,
     identitiesError,
     activeQuery,
     holes,
     hasMore,
-    loading,
+    pending,
     feedError,
     isSearching,
     feedSentinelRef,
@@ -41,7 +39,6 @@ export const FeedSection = memo(function FeedSection({
 }: FeedSectionProps) {
     const { visibleHoles, browsing } = items;
     const missingIdentity = mode === 'mine' && !mineIdentity;
-    const pending = loading || (missingIdentity && identitiesLoading);
     const noResults = !visibleHoles.length && !hasMore;
     const blockingError = missingIdentity ? identitiesError : noResults ? feedError : '';
     const loginExpired = blockingError.includes('登录');

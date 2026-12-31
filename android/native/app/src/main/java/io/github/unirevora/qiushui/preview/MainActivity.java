@@ -20,6 +20,7 @@ public final class MainActivity extends BridgeActivity {
         });
 
     @Override protected void onCreate(Bundle state) {
+        registerPlugin(SystemBarsPlugin.class);
         super.onCreate(state);
         if (bridge == null) return;
         bridge.setWebViewClient(new BridgeWebViewClient(bridge) {

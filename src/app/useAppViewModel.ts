@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { MobileLayout } from '../lib/useMediaQuery';
 import { isDemo, type ReportTarget } from '../api';
 import { useTreeholeAccount } from '../features/account/useTreeholeAccount';
 import { useAppearancePreferences } from '../features/settings/useAppearancePreferences';
@@ -14,6 +15,7 @@ export function useAppViewModel(controller: AppController) {
     const {
         mode,
         themeMode,
+        cycleTheme,
         commentViewMode,
         blockingStatus,
         setMobileMenuOpen,
@@ -51,8 +53,19 @@ export function useAppViewModel(controller: AppController) {
         appearance;
     const { updateAvailable } = useReleaseUpdate();
     const [scoresOpen, setScoresOpen] = useState(false);
-    const [reportTarget, setReportTarget] = useState<ReportTarget | null>(null);
     const [accountMenu, setAccountMenu] = useState<'desktop' | 'mobile' | null>(null);
+    const mobile = useContext(MobileLayout);
+    const [composing, setComposing] = useState(false);
+    const openComposer = useCallback(() => setComposing(true), []);
+    const closeComposer = useCallback(() => setComposing(false), []);
+    useEffect(() => {
+        if (!mobile) {
+            setComposing(false);
+            setMobileMenuOpen(false);
+        }
+        setAccountMenu(null);
+    }, [mobile, setMobileMenuOpen]);
+    const [reportTarget, setReportTarget] = useState<ReportTarget | null>(null);
     const sheetHole = currentDetailHole ?? (commentViewMode === 'modal' ? selectedHole : null);
 
     useEffect(() => {
@@ -64,7 +77,10 @@ export function useAppViewModel(controller: AppController) {
         setMobileMenuOpen(false);
     }, [closePostMenus, setMobileMenuOpen]);
 
-    const toggleMobileMenu = useCallback(() => setMobileMenuOpen((open) => !open), [setMobileMenuOpen]);
+    const toggleMobileMenu = useCallback(() => {
+        closePostMenus();
+        setMobileMenuOpen((open) => !open);
+    }, [closePostMenus, setMobileMenuOpen]);
 
     const openScores = useCallback(() => setScoresOpen(true), []);
     const closeScores = useCallback(() => setScoresOpen(false), []);
@@ -172,6 +188,7 @@ export function useAppViewModel(controller: AppController) {
             filterSummary,
             commentViewMode,
             themeMode,
+            onCycleTheme: cycleTheme,
             backgroundLabel,
             themeColor: savedThemeColor,
             typography: savedTypography,
@@ -188,6 +205,7 @@ export function useAppViewModel(controller: AppController) {
             filterSummary,
             commentViewMode,
             themeMode,
+            cycleTheme,
             bookmarkBusy,
             bookmarkGroups,
             createEmptyBookmark,
@@ -208,6 +226,10 @@ export function useAppViewModel(controller: AppController) {
 
     return {
         accountState,
+        mobile,
+        composing: mobile && composing,
+        openComposer,
+        closeComposer,
         accountMenu,
         ...appearance,
         browsing,

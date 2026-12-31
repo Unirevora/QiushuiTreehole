@@ -14,9 +14,18 @@ export function useFocusTrap(containerRef: RefObject<HTMLElement | null>, active
         if (!container) return;
 
         const opener = document.activeElement;
-        const siblings = [...(container.parentElement?.children ?? [])].filter(
-            (node): node is HTMLElement => node instanceof HTMLElement && node !== container,
-        );
+        // The phone composer stays in the masthead to preserve its draft. Cover siblings
+        // along the path to the app shell, leaving the host page outside this scope.
+        const shell = container.closest('.app-shell');
+        const siblings: HTMLElement[] = [];
+        let child: HTMLElement = container;
+        while (child.parentElement) {
+            for (const node of child.parentElement.children) {
+                if (node instanceof HTMLElement && node !== child) siblings.push(node);
+            }
+            child = child.parentElement;
+            if (!shell || child === shell) break;
+        }
         const previousInert = siblings.map((node) => node.inert);
         siblings.forEach((node) => {
             node.inert = true;

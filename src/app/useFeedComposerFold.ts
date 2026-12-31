@@ -1,6 +1,8 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
+import { useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
+import { MobileLayout } from '../lib/useMediaQuery';
 
 export function useFeedComposerFold(scrollRef: RefObject<HTMLDivElement | null>, showComposer = true) {
+    const mobile = useContext(MobileLayout);
     const [collapsed, setCollapsed] = useState(!showComposer);
     const frame = useRef<HTMLDivElement>(null);
     const editor = useRef<HTMLDivElement>(null);
@@ -24,12 +26,12 @@ export function useFeedComposerFold(scrollRef: RefObject<HTMLDivElement | null>,
     }, []);
 
     useLayoutEffect(() => {
-        setFold(!showComposer || Boolean(scrollRef.current?.scrollTop));
-    }, [showComposer, scrollRef, setFold]);
+        if (!mobile) setFold(!showComposer || Boolean(scrollRef.current?.scrollTop));
+    }, [mobile, showComposer, scrollRef, setFold]);
 
     useEffect(() => {
         const node = editor.current;
-        if (!node) return;
+        if (!node || mobile) return;
         const measure = () => {
             const height = node.offsetHeight;
             if (composerHeight.current === height) return;
@@ -40,7 +42,7 @@ export function useFeedComposerFold(scrollRef: RefObject<HTMLDivElement | null>,
         const observer = new ResizeObserver(measure);
         observer.observe(node);
         return () => observer.disconnect();
-    }, []);
+    }, [mobile]);
 
     useEffect(() => {
         const viewport = scrollRef.current;
@@ -100,15 +102,18 @@ export function useFeedComposerFold(scrollRef: RefObject<HTMLDivElement | null>,
         const onScroll = () => {
             const offset = viewport.scrollTop;
             updateEdge(offset);
+            if (mobile) return;
             if (offset > 0 && !folded.current) setFold(true);
             if (showComposer && offset === 0 && folded.current && performance.now() >= settledAt.current)
                 setFold(false);
         };
         window.addEventListener('resize', measureEdge);
         window.visualViewport?.addEventListener('resize', measureEdge);
-        viewport.addEventListener('wheel', onWheel, { passive: false });
-        viewport.addEventListener('touchstart', onTouchStart, { passive: true });
-        viewport.addEventListener('touchmove', onTouchMove, { passive: false });
+        if (!mobile) {
+            viewport.addEventListener('wheel', onWheel, { passive: false });
+            viewport.addEventListener('touchstart', onTouchStart, { passive: true });
+            viewport.addEventListener('touchmove', onTouchMove, { passive: false });
+        }
         viewport.addEventListener('scroll', onScroll, { passive: true });
         onScroll();
         return () => {
@@ -121,7 +126,7 @@ export function useFeedComposerFold(scrollRef: RefObject<HTMLDivElement | null>,
             viewport.removeAttribute('data-past-start');
             viewport.style.removeProperty('--feed-edge-progress');
         };
-    }, [scrollRef, setFold, showComposer]);
+    }, [mobile, scrollRef, setFold, showComposer]);
 
     useLayoutEffect(() => {
         if (collapsed || !focusEditor.current) return;

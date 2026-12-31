@@ -1,6 +1,8 @@
 import { HashtagRegular, Settings3Regular } from '../components/icons';
 import { preferencePages, type PreferencePage } from '../features/settings/preferencePages';
-import { memo } from 'react';
+import { memo, useContext } from 'react';
+import { MobileLayout } from '../lib/useMediaQuery';
+import { ThemeButton } from './TopBar';
 import { SideBookmarkMenu } from '../features/bookmarks/BookmarkDialogs';
 import { SideTagMenu } from '../features/tags/TagMenus';
 import { themeColorPresets, type ThemeColors } from '../lib/themeColor';
@@ -21,6 +23,7 @@ export interface SideToolsProps {
     filterSummary: string;
     commentViewMode: CommentViewMode;
     themeMode: ThemeMode;
+    onCycleTheme: () => void;
     imageLayout: BrowsingPreferences['imageLayout'];
     backgroundLabel: string;
     themeColor: ThemeColors;
@@ -44,6 +47,7 @@ export const SideTools = memo(function SideTools({
     filterSummary,
     commentViewMode,
     themeMode,
+    onCycleTheme,
     imageLayout,
     backgroundLabel,
     themeColor,
@@ -54,6 +58,7 @@ export const SideTools = memo(function SideTools({
     onRequestDeleteBookmark,
     onSelectTag,
 }: SideToolsProps) {
+    const mobile = useContext(MobileLayout);
     const themeName = themeColor.separate
         ? '分色'
         : (themeColorPresets.find(
@@ -121,7 +126,11 @@ export const SideTools = memo(function SideTools({
             <section className="side-settings-section">
                 <div className="side-heading">
                     <span>偏好</span>
-                    <Settings3Regular size={ICON_SIZE.heading} />
+                    {mobile ? (
+                        <ThemeButton themeMode={themeMode} onCycleTheme={onCycleTheme} />
+                    ) : (
+                        <Settings3Regular size={ICON_SIZE.heading} />
+                    )}
                 </div>
                 <div className="side-options">
                     {preferencePages.map(({ id, title, icon: Icon }) => (

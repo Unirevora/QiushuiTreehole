@@ -7,7 +7,8 @@ import {
     Search2Regular,
     SunRegular,
 } from '../components/icons';
-import { type FormEvent, memo, type RefObject, useState } from 'react';
+import { type FormEvent, memo, type RefObject, useContext, useState } from 'react';
+import { MobileLayout } from '../lib/useMediaQuery';
 import { useSearchHints } from './useSearchHints';
 import { TextWithHoleIds } from '../components/HoleId';
 import { IconButton } from '../components/IconButton';
@@ -40,6 +41,18 @@ export interface TopBarProps {
     onCycleTheme: () => void;
 }
 
+export function ThemeButton({ themeMode, onCycleTheme }: Pick<TopBarProps, 'themeMode' | 'onCycleTheme'>) {
+    const mobile = useContext(MobileLayout);
+    const Icon = themeMode === 'light' ? SunRegular : themeMode === 'dark' ? MoonRegular : ComputerRegular;
+    const themeLabel = themeMode === 'light' ? '浅色' : themeMode === 'dark' ? '深色' : '跟随系统';
+    return (
+        <IconButton label={`外观：${themeLabel}，点击切换`} className="theme-button" onClick={onCycleTheme}>
+            <Icon size={ICON_SIZE.chrome} />
+            {mobile && <span>{themeLabel}</span>}
+        </IconButton>
+    );
+}
+
 export const TopBar = memo(function TopBar({
     mobileMenuOpen,
     onToggleMobileMenu,
@@ -67,15 +80,11 @@ export const TopBar = memo(function TopBar({
 
     useSearchHints(searchRef);
 
-    const themeIcon =
-        themeMode === 'light' ? (
-            <SunRegular size={ICON_SIZE.chrome} />
-        ) : themeMode === 'dark' ? (
-            <MoonRegular size={ICON_SIZE.chrome} />
-        ) : (
-            <ComputerRegular size={ICON_SIZE.chrome} />
-        );
-    const themeLabel = themeMode === 'light' ? '浅色' : themeMode === 'dark' ? '深色' : '跟随系统';
+    const mobile = useContext(MobileLayout);
+    const finishSearch = () => {
+        setSearchHistoryOpen(false);
+        if (mobile) searchRef.current?.blur();
+    };
 
     return (
         <header className="topbar">
@@ -90,26 +99,14 @@ export const TopBar = memo(function TopBar({
                 onOpenChange={onAccountMenuOpenChange}
                 onOpenScores={onOpenScores}
             />
-            <IconButton
-                label={mobileMenuOpen ? '关闭菜单' : '打开菜单'}
-                className="mobile-menu-button"
-                aria-expanded={mobileMenuOpen}
-                onClick={(event) => {
-                    event.stopPropagation();
-                    onToggleMobileMenu();
-                }}
-            >
-                {mobileMenuOpen ? (
-                    <CloseRegular size={ICON_SIZE.mobile} />
-                ) : (
-                    <MenuRegular size={ICON_SIZE.mobile} />
-                )}
-            </IconButton>
             <form
                 className="search-box glass-surface"
                 onSubmit={(event) => {
                     onSubmitSearch(event);
-                    setSearchHistoryOpen(false);
+                    finishSearch();
+                }}
+                onKeyDown={(event) => {
+                    if (mobile && event.key === 'Escape') finishSearch();
                 }}
                 onFocus={() => setSearchHistoryOpen(true)}
                 onBlur={(event) => {
@@ -120,6 +117,7 @@ export const TopBar = memo(function TopBar({
             >
                 <input
                     ref={searchRef}
+                    enterKeyHint="search"
                     onClick={() => setSearchHistoryOpen(true)}
                     aria-label="搜索树洞"
                     aria-expanded={searchHistoryOpen && recentSearches.length > 0}
@@ -163,7 +161,7 @@ export const TopBar = memo(function TopBar({
                                         title={query}
                                         onClick={() => {
                                             onSelectRecentSearch(query);
-                                            setSearchHistoryOpen(false);
+                                            finishSearch();
                                         }}
                                     >
                                         <Search2Regular size={ICON_SIZE.compact} />
@@ -188,23 +186,40 @@ export const TopBar = memo(function TopBar({
                     </div>
                 )}
             </form>
-            <div className="topbar-actions glass-surface">
-                <IconButton label={`外观：${themeLabel}，点击切换`} onClick={onCycleTheme}>
-                    {themeIcon}
-                </IconButton>
-            </div>
+            {!mobile && (
+                <div className="topbar-actions glass-surface">
+                    <ThemeButton themeMode={themeMode} onCycleTheme={onCycleTheme} />
+                </div>
+            )}
             <div className="topbar-actions glass-surface">
                 <IconButton
                     label={unreadNotifications ? `${unreadNotifications} 条未读消息` : '消息通知'}
                     className={`notification-button ${unreadNotifications ? 'has-unread' : ''}`}
                     onClick={onOpenNotifications}
                 >
-                    <NotificationRegular size={ICON_SIZE.chrome} />
+                    <NotificationRegular size={mobile ? ICON_SIZE.mobile : ICON_SIZE.chrome} />
                     {unreadNotifications > 0 && (
                         <span className="notification-badge">{Math.min(unreadNotifications, 99)}</span>
                     )}
                 </IconButton>
             </div>
+            {mobile && (
+                <IconButton
+                    label={mobileMenuOpen ? '关闭菜单' : '打开菜单'}
+                    className="mobile-menu-button"
+                    aria-expanded={mobileMenuOpen}
+                    onClick={(event) => {
+                        event.stopPropagation();
+                        onToggleMobileMenu();
+                    }}
+                >
+                    {mobileMenuOpen ? (
+                        <CloseRegular size={ICON_SIZE.mobile} />
+                    ) : (
+                        <MenuRegular size={ICON_SIZE.mobile} />
+                    )}
+                </IconButton>
+            )}
         </header>
     );
 });

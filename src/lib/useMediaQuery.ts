@@ -1,4 +1,7 @@
-import { useEffect, useState } from 'react';
+import { createContext, useEffect, useState } from 'react';
+
+// Subscribe once at the root, even when hundreds of post menus use the same layout.
+export const MobileLayout = createContext(false);
 
 export function useMediaQuery(query: string) {
     const [matches, setMatches] = useState(() =>

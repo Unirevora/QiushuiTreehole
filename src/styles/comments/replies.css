@@ -157,21 +157,41 @@
 .set-best-answer {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-1);
-  min-height: 28px;
+  justify-content: center;
+  flex-shrink: 0;
+  gap: 5px;
+  min-height: 32px;
   margin-inline-start: auto;
-  padding: 2px 7px;
-  border: 1px solid color-mix(in srgb, var(--warning) 32%, transparent);
-  border-radius: var(--radius-xs);
-  background: transparent;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--sheet-control-radius);
+  background: var(--bounty-fill);
   color: var(--warning);
-  font-size: var(--type-caption);
+  font-size: var(--type-control);
   font-weight: var(--weight-emphasis);
   white-space: nowrap;
 }
 
 .set-best-answer:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--warning) 10%, transparent);
+  background: color-mix(in srgb, var(--warning) 15%, transparent);
+}
+
+.set-best-answer:active:not(:disabled) {
+  background: color-mix(in srgb, var(--warning) 21%, transparent);
+}
+
+.set-best-answer .accept-short {
+  display: none;
+}
+
+@media (max-width: 380px) {
+  .set-best-answer > span:first-of-type {
+    display: none;
+  }
+
+  .set-best-answer .accept-short {
+    display: inline;
+  }
 }
 
 .comment-main p {

@@ -19,7 +19,7 @@ export type BackgroundEffects = Record<SliderEffect, number> & {
 export const defaultBackgroundEffects: BackgroundEffects = {
     controlBlur: 22,
     controlFade: 86,
-    backgroundBlur: 10,
+    backgroundBlur: import.meta.env.MODE === 'android' ? 0 : 10,
     transparency: 37,
     positionX: 50,
     positionY: 50,

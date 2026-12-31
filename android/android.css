@@ -1,0 +1,99 @@
+@import './fonts/names.css';
+
+/* Keep the shared first-paint subset and load additional title glyphs on demand. */
+@font-face {
+  font-family: QiushuiLabels;
+  src: url('./fonts/qiushui-labels.woff2') format('woff2');
+  font-weight: 600;
+  font-display: swap;
+}
+
+:root {
+  --status-bar-height: env(safe-area-inset-top, 0px);
+  --heading-font: QiushuiHeading, QiushuiLabels, QiushuiNames, 'Source Han Serif SC', serif;
+  --sheet-gap: 24px;
+  --close-gap: 16px;
+  background: var(--page);
+}
+
+:root,
+:root * {
+  -webkit-tap-highlight-color: transparent;
+}
+
+:root.qiushui-treehole-active {
+  overflow: hidden;
+  -webkit-text-size-adjust: 100%;
+}
+
+:is(button, a, label, [role='button']) {
+  touch-action: manipulation;
+}
+
+button {
+  user-select: none;
+}
+
+/* The system has already resized the WebView for the keyboard. Keep focused
+   content scrollable even in a short landscape or split-screen window. */
+:root[data-ime] .settings-content {
+  scroll-padding-block: var(--space-3);
+}
+
+/* Keep the wallpaper continuous while ensuring contrast behind the system icons. */
+.app-shell > .custom-background::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc(var(--status-bar-height) + 12px);
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--page) 65%, transparent), transparent);
+}
+
+.app-shell {
+  --desktop-rail-inset: calc(68px + var(--status-bar-height));
+}
+
+.topbar {
+  padding-top: calc(8px + var(--status-bar-height));
+}
+
+.comments-layer,
+.notification-layer {
+  padding-top: calc(var(--sheet-gap) + var(--status-bar-height));
+}
+
+.discussion-sheet {
+  --discussion-vertical-inset: calc(2 * var(--sheet-gap) + var(--status-bar-height));
+}
+
+.preferences-dialog {
+  top: var(--status-bar-height);
+  max-height: calc(100dvh - var(--status-bar-height) - 32px);
+}
+
+.image-lightbox-stage {
+  top: calc(56px + var(--status-bar-height));
+}
+
+.image-lightbox-close {
+  top: calc(var(--close-gap) + var(--status-bar-height));
+}
+
+/* Tag submenus also read the computed height in pixels. */
+@property --mobile-topbar-height {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+
+@media (max-width: 760px), (max-width: 1060px) and (max-height: 500px) and (pointer: coarse) {
+  :root {
+    --mobile-topbar-height: calc(56px + var(--status-bar-height));
+    --sheet-gap: 8px;
+    --close-gap: 12px;
+  }
+
+  .topbar {
+    padding-top: var(--status-bar-height);
+  }
+}

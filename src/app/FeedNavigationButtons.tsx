@@ -1,4 +1,5 @@
 import { BookmarkRegular, CoinRegular, Home4Regular, User4Regular } from '../components/icons';
+import { Fragment, type ReactNode } from 'react';
 import type { FeedMode } from '../types';
 
 export const destinations = [
@@ -12,20 +13,24 @@ export function FeedNavigationButtons({
     mode,
     iconSize,
     onSwitchMode,
+    centerAction,
 }: {
     mode: FeedMode;
     iconSize: number;
     onSwitchMode: (mode: FeedMode) => void;
+    centerAction?: ReactNode;
 }) {
-    return destinations.map(({ mode: destination, label, Icon }) => (
-        <button
-            key={destination}
-            type="button"
-            aria-current={mode === destination ? 'page' : undefined}
-            onClick={() => onSwitchMode(destination)}
-        >
-            <Icon size={iconSize} />
-            <span>{label}</span>
-        </button>
+    return destinations.map(({ mode: destination, label, Icon }, index) => (
+        <Fragment key={destination}>
+            {index === destinations.length / 2 && centerAction}
+            <button
+                type="button"
+                aria-current={mode === destination ? 'page' : undefined}
+                onClick={() => onSwitchMode(destination)}
+            >
+                <Icon size={iconSize} />
+                <span>{label}</span>
+            </button>
+        </Fragment>
     ));
 }

@@ -6,6 +6,7 @@ import { FeedSection } from '../../app/FeedSection';
 import { useBlockingWords } from '../../app/useBlockingWords';
 import { ManualImageLoading } from '../../components/MediaImages';
 import { parseQuery } from '../../search';
+import { MobileLayout } from '../../lib/useMediaQuery';
 import { createBlockingFilter } from '../../lib/blockingWords';
 import { createDiscussionCache } from '../../lib/discussionCache';
 import type { Hole } from '../../types';
@@ -55,6 +56,55 @@ function props(): FeedItemsProps {
 }
 
 describe('FeedItems', () => {
+    it('keeps direct phone actions and moves folder, copy and report into one menu', () => {
+        const items = props();
+        const view = (menu: 'more' | 'folder' | null) => (
+            <MobileLayout value>
+                <FeedItems
+                    {...items}
+                    copyMenuPid={menu === 'more' ? hole.pid : null}
+                    bookmarkMenuPid={menu === 'folder' ? hole.pid : null}
+                />
+            </MobileLayout>
+        );
+        const { container, rerender } = render(view(null));
+        expect(container.querySelectorAll('.hole-actions button')).toHaveLength(4);
+        expect(screen.queryByLabelText('举报帖子')).toBeNull();
+        fireEvent.click(screen.getByLabelText('收藏'));
+        expect(items.actions.changeBookmark).toHaveBeenCalledWith(hole, undefined);
+        fireEvent.click(screen.getByLabelText('更多操作'));
+        expect(items.actions.setCopyMenuPid).toHaveBeenCalledOnce();
+        rerender(view('more'));
+        fireEvent.click(screen.getByText('正文和评论'));
+        expect(items.actions.copyHole).toHaveBeenCalledWith(hole, true);
+        fireEvent.click(screen.getByText('举报帖子'));
+        expect(items.onReport).toHaveBeenCalledWith({ pid: hole.pid });
+        fireEvent.click(screen.getByText('选择收藏夹'));
+        expect(items.actions.setBookmarkMenuPid).toHaveBeenCalledWith(expect.any(Function));
+        rerender(view('folder'));
+        expect(screen.getByLabelText('更多操作').getAttribute('aria-expanded')).toBe('true');
+        expect(screen.getByText('新建收藏夹')).toBeTruthy();
+        expect(items.onOpenComments).not.toHaveBeenCalled();
+    });
+
+    it('leaves the floating navigation clear when placing a phone menu', () => {
+        const { container, rerender } = render(
+            <div className="feed-viewport" style={{ scrollPaddingBottom: '82px' }}>
+                <FeedItems {...props()} />
+            </div>,
+        );
+        const feed = container.firstElementChild!;
+        const anchor = container.querySelector('.copy-anchor')!;
+        vi.spyOn(feed, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 100, 390, 420));
+        vi.spyOn(anchor, 'getBoundingClientRect').mockReturnValue(new DOMRect(300, 220, 40, 40));
+        rerender(
+            <div className="feed-viewport" style={{ scrollPaddingBottom: '82px' }}>
+                <FeedItems {...props()} copyMenuPid={hole.pid} />
+            </div>,
+        );
+        expect(screen.getByRole('menu').style.maxHeight).toBe('162px');
+    });
+
     it('updates only the pending card when bookmarking in a long feed', () => {
         const items = props();
         items.visibleHoles = Array.from({ length: 40 }, (_, i) => ({ ...hole, pid: i + 1 }));
@@ -157,11 +207,10 @@ describe('FeedItems', () => {
             visibleHoles: [],
             holes: [hole],
             mode: 'latest' as const,
-            identitiesLoading: false,
             identitiesError: '',
             activeQuery: parseQuery('-:帖子'),
             hasMore: true,
-            loading: false,
+            pending: false,
             feedError: '',
             isSearching: true,
             feedSentinelRef: { current: null },

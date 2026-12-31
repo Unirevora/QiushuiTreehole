@@ -1,5 +1,5 @@
 import {
-    CoinRegular,
+    AwardRegular,
     Delete2Regular,
     HashtagRegular,
     Loading3Regular,
@@ -96,8 +96,10 @@ export function Composer({
             )}
             {bounty.enabled && (
                 <div className="composer-bounty-options">
-                    <CoinRegular size={ICON_SIZE.chrome} />
-                    <label htmlFor="composer-reward-cost">悬赏</label>
+                    <label htmlFor="composer-reward-cost">
+                        <AwardRegular size={ICON_SIZE.chrome} aria-hidden="true" />
+                        悬赏
+                    </label>
                     <input
                         id="composer-reward-cost"
                         type="number"
@@ -107,43 +109,52 @@ export function Composer({
                         value={bounty.cost}
                         onChange={(event) => setBounty({ ...bounty, cost: event.target.value })}
                         aria-label="悬赏树叶数"
+                        aria-describedby="composer-reward-note"
                     />
                     <span>树叶</span>
-                    <small>发布后立即扣除，未采纳或删除均不返还；可用数额以账户余额为准。</small>
+                    <small id="composer-reward-note">
+                        发布后立即扣除，未采纳或删除均不返还。可用数额以账户余额为准。
+                    </small>
                 </div>
             )}
             <div className="composer-footer">
                 <div className="composer-tools">
-                    <TagPicker
-                        tags={tags}
-                        value={label}
-                        onChange={setLabel}
-                        icon={<HashtagRegular size={ICON_SIZE.action} />}
-                        placeholder="标签"
-                        emptyLabel="不添加标签"
-                        ariaLabel="发布标签"
-                        className="composer-tag-picker"
-                    />
-                    <button
-                        type="button"
-                        className="composer-tool"
-                        title="添加图片"
-                        onClick={() => imageInput.ref.current?.click()}
-                    >
-                        <PicRegular size={ICON_SIZE.action} />
-                        <span>图片</span>
-                    </button>
-                    <button
-                        type="button"
-                        className={`composer-tool ${bounty.enabled ? 'active' : ''}`}
-                        aria-pressed={bounty.enabled}
-                        title={bounty.enabled ? '取消悬赏' : '发布悬赏树洞'}
-                        onClick={() => setBounty((current) => ({ ...current, enabled: !current.enabled }))}
-                    >
-                        <CoinRegular size={ICON_SIZE.action} />
-                        <span>悬赏</span>
-                    </button>
-                    <input {...imageInput} />
+                    <div className="post-tools">
+                        <TagPicker
+                            tags={tags}
+                            value={label}
+                            onChange={setLabel}
+                            icon={<HashtagRegular size={ICON_SIZE.action} />}
+                            placeholder="标签"
+                            emptyLabel="不添加标签"
+                            ariaLabel="发布标签"
+                            className="composer-tag-picker"
+                        />
+                        <button
+                            type="button"
+                            className="composer-tool"
+                            aria-label="图片"
+                            title="添加图片"
+                            onClick={() => imageInput.ref.current?.click()}
+                        >
+                            <PicRegular size={ICON_SIZE.action} />
+                            <span>图片</span>
+                        </button>
+                        <button
+                            type="button"
+                            className={`composer-tool ${bounty.enabled ? 'active' : ''}`}
+                            aria-pressed={bounty.enabled}
+                            aria-label="悬赏"
+                            title={bounty.enabled ? '取消悬赏' : '发布悬赏树洞'}
+                            onClick={() =>
+                                setBounty((current) => ({ ...current, enabled: !current.enabled }))
+                            }
+                        >
+                            <AwardRegular size={ICON_SIZE.action} aria-hidden="true" />
+                            <span>悬赏</span>
+                        </button>
+                        <input {...imageInput} />
+                    </div>
                     <PostingIdentityControls
                         identities={identities}
                         exclusiveId={exclusiveId}

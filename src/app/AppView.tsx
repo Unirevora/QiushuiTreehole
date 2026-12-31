@@ -9,6 +9,7 @@ import { FeedMasthead } from './FeedMasthead';
 import { FeedSection } from './FeedSection';
 import { LeftRail } from './LeftRail';
 import { MobileNav } from './MobileNav';
+import { PullToRefresh } from './PullToRefresh';
 import { SideTools } from './SideTools';
 import { TopBar } from './TopBar';
 import type { AppController } from './useAppController';
@@ -80,6 +81,7 @@ export function AppView({ controller }: { controller: AppController }) {
     const view = useAppViewModel(controller);
     const postActions = usePostActions(controller);
     const compactSideTools = useMediaQuery('(max-width: 1060px)');
+    const feedPending = loading || (mode === 'mine' && !mineIdentity && identitiesLoading);
     const { accountMenu, accountState, background, backgroundEffects, snowing, sheetHole, sideTools } = view;
 
     return (
@@ -147,6 +149,8 @@ export function AppView({ controller }: { controller: AppController }) {
 
                     <FeedMasthead
                         mode={mode}
+                        composing={view.composing}
+                        onCloseComposer={view.closeComposer}
                         showComposer={view.browsing.preferences.showComposer}
                         identity={mineIdentity}
                         leafBalance={accountState.account?.leafBalance ?? (accountState.loading ? '…' : '—')}
@@ -170,23 +174,29 @@ export function AppView({ controller }: { controller: AppController }) {
                         <div className="feed-edge" aria-hidden="true">
                             {background && <Wallpaper src={background} />}
                         </div>
+                        {view.mobile && (
+                            <PullToRefresh
+                                scrollRef={feedViewportRef}
+                                pending={feedPending}
+                                onRefresh={view.refreshFeed}
+                            />
+                        )}
                         <FeedSection
                             browsing={view.browsing.preferences}
                             mode={mode}
                             mineIdentity={mineIdentity}
                             postingIdentities={postingIdentities}
-                            identitiesLoading={identitiesLoading}
                             identitiesError={identitiesError}
                             activeQuery={activeQuery}
                             holes={holes}
                             visibleHoles={visibleHoles}
                             hasMore={hasMore}
-                            loading={loading}
+                            pending={feedPending}
                             feedError={feedError}
                             isSearching={isSearching}
                             actions={postActions}
-                            bookmarkMenuPid={bookmarkMenuPid}
-                            copyMenuPid={copyMenuPid}
+                            bookmarkMenuPid={sheetHole ? null : bookmarkMenuPid}
+                            copyMenuPid={sheetHole ? null : copyMenuPid}
                             bookmarkGroups={bookmarkGroups}
                             isBookmarking={isBookmarking}
                             isLiking={isLiking}
@@ -215,7 +225,9 @@ export function AppView({ controller }: { controller: AppController }) {
                     </aside>
                 )}
 
-                <MobileNav mode={mode} onSwitchMode={switchMode} />
+                {view.mobile && (
+                    <MobileNav mode={mode} onSwitchMode={switchMode} onCompose={view.openComposer} />
+                )}
 
                 <AppOverlays
                     browsing={view.browsing}

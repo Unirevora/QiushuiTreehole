@@ -10,13 +10,14 @@ export function positionTagSubmenu(anchor: HTMLElement, panel: HTMLElement, plac
         const pixels = (name: string) => Number.parseFloat(style.getPropertyValue(name)) || 0;
         const gap = pixels('--space-2');
         const topBar = pixels('--mobile-topbar-height');
-        const nav = pixels('--mobile-nav-height');
+        const nav = document.querySelector('.mobile-nav')?.getBoundingClientRect();
+        const bottom = nav?.height ? nav.top : window.innerHeight;
         const width = panel.offsetWidth;
         const height = panel.offsetHeight;
         const side = placement === 'right' ? rect.right + gap : rect.left - width - gap;
         const top = topBar ? rect.bottom + pixels('--space-1') : rect.top;
         const left = topBar ? pixels('--space-4') : side;
-        panel.style.top = `${Math.max(topBar + gap, Math.min(top, window.innerHeight - height - nav - gap))}px`;
+        panel.style.top = `${Math.max(topBar + gap, Math.min(top, bottom - height - gap))}px`;
         panel.style.left = `${Math.max(gap, Math.min(left, window.innerWidth - width - gap))}px`;
     };
     const schedule = (event: Event) => {
@@ -41,7 +42,7 @@ export function useTagPickerPlacement(triggerRef: RefObject<HTMLElement | null>,
         const popover = popoverRef.current;
         if (!open || !trigger || !popover) return;
 
-        const masthead = trigger.closest('.feed-masthead');
+        const masthead = trigger.closest('.composer-layer, .feed-masthead');
         const column = trigger.closest('main');
         const viewport = window.visualViewport;
         const preferredHeight = popover.offsetHeight;
@@ -54,7 +55,8 @@ export function useTagPickerPlacement(triggerRef: RefObject<HTMLElement | null>,
             const anchor = trigger.getBoundingClientRect();
             const viewportTop = viewport?.offsetTop ?? 0;
             const viewportBottom = viewportTop + (viewport?.height ?? window.innerHeight);
-            const top = Math.max(viewportTop, masthead?.getBoundingClientRect().top ?? viewportTop);
+            const status = parseFloat(styles.getPropertyValue('--status-bar-height')) || 0;
+            const top = Math.max(viewportTop + status, masthead?.getBoundingClientRect().top ?? viewportTop);
             const bottom = Math.min(viewportBottom, column?.getBoundingClientRect().bottom ?? viewportBottom);
             const above = anchor.top - top;
             const below = bottom - anchor.bottom;
@@ -69,11 +71,13 @@ export function useTagPickerPlacement(triggerRef: RefObject<HTMLElement | null>,
         if (masthead) observer.observe(masthead);
         if (column) observer.observe(column);
         window.addEventListener('resize', fitPopover);
+        masthead?.addEventListener('scroll', fitPopover);
         window.addEventListener('scroll', fitPopover);
         viewport?.addEventListener('resize', fitPopover);
         viewport?.addEventListener('scroll', fitPopover);
         return () => {
             observer.disconnect();
+            masthead?.removeEventListener('scroll', fitPopover);
             window.removeEventListener('resize', fitPopover);
             window.removeEventListener('scroll', fitPopover);
             viewport?.removeEventListener('resize', fitPopover);

@@ -3,6 +3,18 @@ import { usePreviewUrl } from '../../lib/mediaResource';
 
 const supportedImages = ['image/jpeg', 'image/png', 'image/webp', 'image/avif'];
 const maxFileSize = 24 * 1024 * 1024;
+const android = import.meta.env.MODE === 'android';
+
+export function wallpaperSize(width: number, height: number, highDensity: boolean) {
+    // Long phone screens need more detail, but a square photo should not allocate a 3200² canvas.
+    const maxSide = highDensity ? 3200 : 1600;
+    const maxPixels = highDensity ? 6_000_000 : 1600 * 1600;
+    const scale = Math.min(1, maxSide / Math.max(width, height), Math.sqrt(maxPixels / (width * height)));
+    return {
+        width: Math.max(1, Math.round(width * scale)),
+        height: Math.max(1, Math.round(height * scale)),
+    };
+}
 
 function canvasToBlob(canvas: HTMLCanvasElement, type: string, quality: number) {
     return new Promise<Blob | null>((resolve) => {
@@ -14,20 +26,21 @@ async function resizeBackground(file: File): Promise<Blob> {
     const canvas = document.createElement('canvas');
     const image = await createImageBitmap(file);
     try {
-        const scale = Math.min(1, 1600 / Math.max(image.width, image.height));
-        canvas.width = Math.max(1, Math.round(image.width * scale));
-        canvas.height = Math.max(1, Math.round(image.height * scale));
+        const size = wallpaperSize(image.width, image.height, android);
+        canvas.width = size.width;
+        canvas.height = size.height;
         const context = canvas.getContext('2d');
         if (!context) throw new Error('Canvas unavailable');
+        if (android) context.imageSmoothingQuality = 'high';
         context.fillStyle = '#f7f3ee';
         context.fillRect(0, 0, canvas.width, canvas.height);
         context.drawImage(image, 0, 0, canvas.width, canvas.height);
     } finally {
         image.close();
     }
-    const webp = await canvasToBlob(canvas, 'image/webp', 0.78);
+    const webp = await canvasToBlob(canvas, 'image/webp', android ? 0.93 : 0.78);
     if (webp?.type === 'image/webp') return webp;
-    const jpeg = await canvasToBlob(canvas, 'image/jpeg', 0.76);
+    const jpeg = await canvasToBlob(canvas, 'image/jpeg', android ? 0.92 : 0.76);
     if (jpeg) return jpeg;
     throw new Error('Failed to encode background');
 }

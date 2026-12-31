@@ -8,9 +8,12 @@ import {
     BookmarkFilled,
     HeartFilled,
     Message3Filled,
+    More1Regular,
+    FolderRegular,
 } from '../../components/icons';
 import type { CSSProperties, MouseEvent as ReactMouseEvent } from 'react';
-import { memo, useCallback, useEffect, useState, useSyncExternalStore } from 'react';
+import { memo, useCallback, useContext, useEffect, useState, useSyncExternalStore } from 'react';
+import { MobileLayout } from '../../lib/useMediaQuery';
 import type { ReportTarget } from '../../api';
 import { BountyBanner } from '../../components/BountyBanner';
 import { BlockedContentBanner } from './BlockedContentBanner';
@@ -96,6 +99,7 @@ export const HoleRow = memo(function HoleRow({
     className?: string;
 }) {
     const blockedWord = blocking.match(hole);
+    const mobile = useContext(MobileLayout);
     const nickname = displayText(hole.exclusive_id_info?.exclusive_id).trim();
     const anonymous = nickname && anonymousName(hole, nickname, THREAD_OWNER);
     const [showBlockedContent, setShowBlockedContent] = useState(false);
@@ -107,7 +111,8 @@ export const HoleRow = memo(function HoleRow({
     useEffect(() => setShowBlockedContent(false), [blockedWord, hole.pid]);
     const openCopyMenu = (event: ReactMouseEvent) => {
         event.stopPropagation();
-        if (event.altKey) onCopy(true);
+        if (mobile && bookmarkOpen) onOpenBookmarkMenu();
+        else if (event.altKey) onCopy(true);
         else onOpenCopyMenu();
     };
 
@@ -122,6 +127,19 @@ export const HoleRow = memo(function HoleRow({
     const bountyResolved = Number(hole.has_reward_good) === 1;
 
     if (blocking.hides(hole)) return null;
+
+    const bookmarkMenu = bookmarkOpen && (
+        <BookmarkMenu
+            hole={hole}
+            groups={bookmarkGroups}
+            busy={bookmarkBusy}
+            groupBusy={groupBusy}
+            onSelect={onChangeBookmark}
+            onCreate={onChangeBookmark}
+        />
+    );
+    const commentLabel = hole.reply > 0 ? `${hole.reply} 条评论` : '评论';
+    const iconSize = mobile ? ICON_SIZE.chrome : ICON_SIZE.action;
 
     return (
         <article
@@ -213,18 +231,15 @@ export const HoleRow = memo(function HoleRow({
                 <button
                     type="button"
                     className={`comment-action${commented ? ' is-commented' : ''}`}
+                    aria-label={commentLabel}
                     aria-description={commented ? '你已评论' : undefined}
                     onClick={(event) => {
                         event.stopPropagation();
                         onOpenComments();
                     }}
                 >
-                    {commented ? (
-                        <Message3Filled size={ICON_SIZE.action} />
-                    ) : (
-                        <Message3Regular size={ICON_SIZE.action} />
-                    )}
-                    <span>{hole.reply > 0 ? `${hole.reply} 条评论` : '评论'}</span>
+                    {commented ? <Message3Filled size={iconSize} /> : <Message3Regular size={iconSize} />}
+                    <span>{mobile ? hole.reply : commentLabel}</span>
                 </button>
                 <div className="bookmark-anchor">
                     <button
@@ -242,38 +257,31 @@ export const HoleRow = memo(function HoleRow({
                         }}
                     >
                         {hole.is_follow ? (
-                            <BookmarkFilled size={ICON_SIZE.action} />
+                            <BookmarkFilled size={iconSize} />
                         ) : (
-                            <BookmarkRegular size={ICON_SIZE.action} />
+                            <BookmarkRegular size={iconSize} />
                         )}
-                        <span>{hole.is_follow ? '已收藏' : '收藏'}</span>
+                        {!mobile && <span>{hole.is_follow ? '已收藏' : '收藏'}</span>}
                         {totalBookmarks !== undefined && (
                             <span className="bookmark-count">{totalBookmarks}</span>
                         )}
                     </button>
-                    <button
-                        type="button"
-                        className="bookmark-menu-trigger"
-                        aria-label="选择收藏夹"
-                        aria-expanded={bookmarkOpen}
-                        disabled={bookmarkBusy}
-                        onClick={(event) => {
-                            event.stopPropagation();
-                            onOpenBookmarkMenu();
-                        }}
-                    >
-                        <DropdownCaret />
-                    </button>
-                    {bookmarkOpen && (
-                        <BookmarkMenu
-                            hole={hole}
-                            groups={bookmarkGroups}
-                            busy={bookmarkBusy}
-                            groupBusy={groupBusy}
-                            onSelect={onChangeBookmark}
-                            onCreate={onChangeBookmark}
-                        />
+                    {!mobile && (
+                        <button
+                            type="button"
+                            className="bookmark-menu-trigger"
+                            aria-label="选择收藏夹"
+                            aria-expanded={bookmarkOpen}
+                            disabled={bookmarkBusy}
+                            onClick={(event) => {
+                                event.stopPropagation();
+                                onOpenBookmarkMenu();
+                            }}
+                        >
+                            <DropdownCaret />
+                        </button>
                     )}
+                    {!mobile && bookmarkMenu}
                 </div>
                 <button
                     type="button"
@@ -286,11 +294,7 @@ export const HoleRow = memo(function HoleRow({
                         onTogglePraise();
                     }}
                 >
-                    {hole.is_praise ? (
-                        <HeartFilled size={ICON_SIZE.action} />
-                    ) : (
-                        <HeartRegular size={ICON_SIZE.action} />
-                    )}
+                    {hole.is_praise ? <HeartFilled size={iconSize} /> : <HeartRegular size={iconSize} />}
                     <span>{praiseCount}</span>
                 </button>
                 <div className="hole-end-actions">
@@ -298,23 +302,45 @@ export const HoleRow = memo(function HoleRow({
                         <button
                             type="button"
                             className="copy-hole"
-                            aria-label="复制"
+                            aria-label={mobile ? '更多操作' : '复制'}
                             aria-haspopup="menu"
-                            aria-expanded={copyOpen}
+                            aria-expanded={copyOpen || (mobile && bookmarkOpen)}
                             onClick={openCopyMenu}
-                            title="选择复制范围；桌面端可按 Alt/Option 点击直接复制正文和评论"
+                            title={
+                                mobile
+                                    ? '更多操作'
+                                    : '选择复制范围；桌面端可按 Alt/Option 点击直接复制正文和评论'
+                            }
                         >
-                            <Copy2Regular size={ICON_SIZE.action} />
-                            <span>复制</span>
+                            {mobile ? (
+                                <More1Regular size={ICON_SIZE.state} />
+                            ) : (
+                                <>
+                                    <Copy2Regular size={ICON_SIZE.action} />
+                                    <span>复制</span>
+                                </>
+                            )}
                         </button>
+                        {mobile && bookmarkMenu}
                         {copyOpen && (
                             <div
                                 ref={postMenuRef}
                                 className="popover copy-popover dropdown-panel dropdown-options"
                                 role="menu"
-                                aria-label="选择复制范围"
+                                aria-label={mobile ? '更多操作' : '选择复制范围'}
                                 onClick={(event) => event.stopPropagation()}
                             >
+                                {mobile && (
+                                    <button
+                                        type="button"
+                                        role="menuitem"
+                                        disabled={bookmarkBusy}
+                                        onClick={onOpenBookmarkMenu}
+                                    >
+                                        <FolderRegular size={ICON_SIZE.action} />
+                                        <strong>选择收藏夹</strong>
+                                    </button>
+                                )}
                                 <button type="button" role="menuitem" onClick={() => onCopy(false)}>
                                     <Copy2Regular size={ICON_SIZE.action} />
                                     <span>
@@ -329,22 +355,39 @@ export const HoleRow = memo(function HoleRow({
                                         <small>同时复制这条树洞的评论</small>
                                     </span>
                                 </button>
+                                {mobile && (
+                                    <button
+                                        type="button"
+                                        role="menuitem"
+                                        className="report-post"
+                                        aria-haspopup="dialog"
+                                        onClick={() => {
+                                            onOpenCopyMenu();
+                                            onReport({ pid: hole.pid });
+                                        }}
+                                    >
+                                        <Flag1Regular size={ICON_SIZE.action} />
+                                        <strong>举报帖子</strong>
+                                    </button>
+                                )}
                             </div>
                         )}
                     </div>
-                    <button
-                        type="button"
-                        className="report-hole"
-                        aria-label="举报帖子"
-                        aria-haspopup="dialog"
-                        onClick={(event) => {
-                            event.stopPropagation();
-                            onReport({ pid: hole.pid });
-                        }}
-                    >
-                        <Flag1Regular size={ICON_SIZE.action} />
-                        <span>举报</span>
-                    </button>
+                    {!mobile && (
+                        <button
+                            type="button"
+                            className="report-hole"
+                            aria-label="举报帖子"
+                            aria-haspopup="dialog"
+                            onClick={(event) => {
+                                event.stopPropagation();
+                                onReport({ pid: hole.pid });
+                            }}
+                        >
+                            <Flag1Regular size={ICON_SIZE.action} />
+                            <span>举报</span>
+                        </button>
+                    )}
                 </div>
             </div>
         </article>

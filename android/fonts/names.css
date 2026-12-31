@@ -1,0 +1,103 @@
+@font-face {
+  font-family: QiushuiNames;
+  src: url('./qiushui-names-0.woff2') format('woff2');
+  unicode-range: U+0-2FFF;
+  font-weight: 600;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: QiushuiNames;
+  src: url('./qiushui-names-3000.woff2') format('woff2');
+  unicode-range: U+3000-3FFF;
+  font-weight: 600;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: QiushuiNames;
+  src: url('./qiushui-names-4000.woff2') format('woff2');
+  unicode-range: U+4000-4FFF;
+  font-weight: 600;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: QiushuiNames;
+  src: url('./qiushui-names-5000.woff2') format('woff2');
+  unicode-range: U+5000-5FFF;
+  font-weight: 600;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: QiushuiNames;
+  src: url('./qiushui-names-6000.woff2') format('woff2');
+  unicode-range: U+6000-6FFF;
+  font-weight: 600;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: QiushuiNames;
+  src: url('./qiushui-names-7000.woff2') format('woff2');
+  unicode-range: U+7000-7FFF;
+  font-weight: 600;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: QiushuiNames;
+  src: url('./qiushui-names-8000.woff2') format('woff2');
+  unicode-range: U+8000-8FFF;
+  font-weight: 600;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: QiushuiNames;
+  src: url('./qiushui-names-9000.woff2') format('woff2');
+  unicode-range: U+9000-9FFF;
+  font-weight: 600;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: QiushuiNames;
+  src: url('./qiushui-names-a000.woff2') format('woff2');
+  unicode-range: U+A000-AFFF;
+  font-weight: 600;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: QiushuiNames;
+  src: url('./qiushui-names-b000.woff2') format('woff2');
+  unicode-range: U+B000-BFFF;
+  font-weight: 600;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: QiushuiNames;
+  src: url('./qiushui-names-c000.woff2') format('woff2');
+  unicode-range: U+C000-CFFF;
+  font-weight: 600;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: QiushuiNames;
+  src: url('./qiushui-names-d000.woff2') format('woff2');
+  unicode-range: U+D000-DFFF;
+  font-weight: 600;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: QiushuiNames;
+  src: url('./qiushui-names-f000.woff2') format('woff2');
+  unicode-range: U+F000-2FFFF;
+  font-weight: 600;
+  font-display: swap;
+}

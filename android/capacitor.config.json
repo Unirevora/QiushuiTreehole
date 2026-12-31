@@ -5,7 +5,7 @@
   "android": {
     "path": "native",
     "resolveServiceWorkerRequests": false,
-    "adjustMarginsForEdgeToEdge": "force",
+    "adjustMarginsForEdgeToEdge": "disable",
     "webContentsDebuggingEnabled": false
   },
   "server": {
